@@ -144,6 +144,8 @@ def build_season(
     # write/publish (stable, NA last).
     if "game_date" in out.columns:
         out = out.sort("game_date", descending=True, nulls_last=True, maintain_order=True)
+    if spec.reshaper in reshapers.SEASON_POSTPROCESS:
+        out = reshapers.SEASON_POSTPROCESS[spec.reshaper](out, base=base)
     io.write_dataset(out, spec, season, base=base)
     if publish_release or dry_run:
         publish.publish_dataset(spec, season, base=base, dry_run=dry_run)
