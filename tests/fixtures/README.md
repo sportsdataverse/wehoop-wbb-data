@@ -68,3 +68,11 @@ All released oracles below are downloaded from the matching
   `released/team_season_stats_2026.parquet` (90 rows),
   `released/player_season_stats_2026.parquet` (210 rows, athlete-filtered),
   `released/standings_2026.parquet` (1848 rows, group_id-filtered).
+
+## Captured 2026-11-30 (second-chance columns, sportsdataverse-py #1412)
+
+- **`released/second_chance_401724564_{pbp,team_box,player_box}.parquet`**: game 401724564 (2024-25,
+  team 153 vs team 2390) sliced from the released `wbb/{pbp,team_box,player_box}/parquet/*_2025.parquet`
+  (repo `main` at 5cd5aad1), before the second-chance columns existed. Chosen because sportsdataverse-py
+  hand-counted it play by play (`tests/fixtures/second_chance/hand_counts.yaml`, key `wbb_401724564`);
+  `tests/wbb_data_build/test_second_chance.py` asserts the producer's columns against that count.

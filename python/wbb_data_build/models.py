@@ -126,6 +126,13 @@ class Pbp(WbbDataset):
     athlete_name_1: Optional[str] = None
     athlete_name_2: Optional[str] = None
     athlete_name_3: Optional[str] = None
+    # sportsdataverse-py #1412: second-chance play flags (reshapers.pbp_with_second_chance)
+    possession_number: Optional[int] = None
+    offense_team_id: Optional[int] = None
+    chance_number: Optional[int] = None
+    is_second_chance_possession: Optional[bool] = None
+    is_second_chance_play: Optional[bool] = None
+    sc_play_pts: Optional[int] = None
 
 class Schedules(WbbDataset):
     """Released as ``espn_womens_college_basketball_schedules`` / ``wbb_schedule_{season}``."""
@@ -302,6 +309,36 @@ class TeamBox(WbbDataset):
     opponent_team_alternate_color: Optional[str] = None
     opponent_team_logo: Optional[str] = None
     opponent_team_score: Optional[int] = None
+    # sportsdataverse-py #1412: second-chance team columns (reshapers.team_box_with_second_chance)
+    sc_poss: Optional[int] = None
+    sc_fga: Optional[int] = None
+    sc_fgm: Optional[int] = None
+    sc_fg3a: Optional[int] = None
+    sc_fg3m: Optional[int] = None
+    sc_fta: Optional[int] = None
+    sc_ftm: Optional[int] = None
+    sc_fg_pts: Optional[int] = None
+    sc_ft_pts: Optional[int] = None
+    sc_pts: Optional[int] = None
+    sc_ast: Optional[int] = None
+    sc_pts_unattributed: Optional[int] = None
+    sc_fg_pct: Optional[float] = None
+    sc_fg3_pct: Optional[float] = None
+    sc_ft_pct: Optional[float] = None
+    sc_ppp: Optional[float] = None
+    opp_sc_poss: Optional[int] = None
+    opp_sc_fga: Optional[int] = None
+    opp_sc_fgm: Optional[int] = None
+    opp_sc_fg3a: Optional[int] = None
+    opp_sc_fg3m: Optional[int] = None
+    opp_sc_fta: Optional[int] = None
+    opp_sc_ftm: Optional[int] = None
+    opp_sc_fg_pts: Optional[int] = None
+    opp_sc_ft_pts: Optional[int] = None
+    opp_sc_pts: Optional[int] = None
+    opp_sc_ast: Optional[int] = None
+    opp_sc_fg_pct: Optional[float] = None
+    opp_sc_ppp: Optional[float] = None
 
 class PlayerBox(WbbDataset):
     """Released as ``espn_womens_college_basketball_player_boxscores`` / ``player_box_{season}``."""
@@ -361,6 +398,18 @@ class PlayerBox(WbbDataset):
     opponent_team_color: Optional[str] = None
     opponent_team_alternate_color: Optional[str] = None
     opponent_team_score: Optional[int] = None
+    # sportsdataverse-py #1412: second-chance player columns (reshapers.player_box_with_second_chance)
+    sc_fga: Optional[int] = None
+    sc_fgm: Optional[int] = None
+    sc_fg3a: Optional[int] = None
+    sc_fg3m: Optional[int] = None
+    sc_fta: Optional[int] = None
+    sc_ftm: Optional[int] = None
+    sc_fg_pts: Optional[int] = None
+    sc_ft_pts: Optional[int] = None
+    sc_pts: Optional[int] = None
+    sc_ast: Optional[int] = None
+    sc_fg_pct: Optional[float] = None
 
 class Rosters(WbbDataset):
     """Released as ``espn_womens_college_basketball_rosters`` / ``rosters_{season}``."""

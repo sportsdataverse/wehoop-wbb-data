@@ -91,6 +91,17 @@
 | `opponent_team_color` | String | Opponent primary colour as a hex string. |
 | `opponent_team_alternate_color` | String | Opponent secondary colour as a hex string. |
 | `opponent_team_score` | Int64 | Final points scored by the opponent. |
+| `sc_fga` | Int64 | Second-chance field-goal attempts (a missed end-of-period heave left out, as the box leaves it out); a player's are the attempts the player took. |
+| `sc_fgm` | Int64 | Second-chance field goals made. |
+| `sc_fg3a` | Int64 | Second-chance three-point attempts. |
+| `sc_fg3m` | Int64 | Second-chance threes made. |
+| `sc_fta` | Int64 | Second-chance free-throw attempts. |
+| `sc_ftm` | Int64 | Second-chance free throws made. |
+| `sc_fg_pts` | Int64 | Second-chance field-goal points: 2 * sc_fgm + sc_fg3m. |
+| `sc_ft_pts` | Int64 | Second-chance free-throw points: sc_ftm. |
+| `sc_pts` | Int64 | Second-chance points. Team box: from the running score (the rise of the offense's highest score so far on each second-chance play), the game story's second_chance_points. Player box: sc_fg_pts + sc_ft_pts. |
+| `sc_ast` | Int64 | Assisted second-chance field goals (the make's text credits an assist and names the passer, athlete_id_2); a player's are the passes the player made. |
+| `sc_fg_pct` | Float64 | sc_fgm / sc_fga; null without an attempt. |
 
 ## Coverage
 
