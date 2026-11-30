@@ -708,6 +708,18 @@ def team_box_with_second_chance(out: pl.DataFrame, pbp: pl.DataFrame | None) -> 
     return _join_second_chance(out, sc, _SC_BOX_KEYS)
 
 
+def _names_players(pbp: pl.DataFrame) -> bool:
+    """The plays name a shooter and a passer somewhere: both id columns exist and carry a value.
+
+    A column the writer padded as a typed null (``models.add_declared_columns``) counts as absent,
+    so a rebuilt 2004 / 2005 pbp still ships null player columns rather than zeros.
+    """
+    return all(
+        c in pbp.columns and pbp.get_column(c).null_count() < pbp.height
+        for c in ("athlete_id_1", "athlete_id_2")
+    )
+
+
 def player_box_with_second_chance(out: pl.DataFrame, pbp: pl.DataFrame | None) -> pl.DataFrame:
     """The season player box plus sdv-py's second-chance player columns, counted from ``pbp``.
 
@@ -717,7 +729,7 @@ def player_box_with_second_chance(out: pl.DataFrame, pbp: pl.DataFrame | None) -
     """
     if out.width <= 1 or not set(_SC_PLAYER_KEYS) <= set(out.columns):
         return out
-    if pbp is not None and not {"athlete_id_1", "athlete_id_2"} <= set(pbp.columns):
+    if pbp is not None and not _names_players(pbp):
         # a season whose plays name no shooter / passer (2004, 2005): no player counts (null, not zero)
         log.warning(
             "the built pbp has no athlete_id_1 / athlete_id_2: player second-chance columns ship null"

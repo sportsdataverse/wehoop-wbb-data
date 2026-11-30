@@ -185,3 +185,24 @@ def test_the_offense_id_follows_the_frame_team_id_dtype():
     """2004-2008 pbp ids are Int64: the offense id keeps one dtype with team_id in the frame."""
     pbp = _fixture("pbp").with_columns(pl.col("team_id").cast(pl.Int64))
     assert pbp_with_second_chance(pbp).schema["offense_team_id"] == pl.Int64
+
+
+def test_a_passer_column_the_writer_padded_null_still_ships_null_player_columns(tmp_path):
+    """A rebuilt 2004 / 2005 pbp goes through io.write_dataset, which pads athlete_id_2 as a typed null."""
+    from wbb_data_build.config import REGISTRY
+    from wbb_data_build.io import write_dataset
+
+    pbp = pbp_with_second_chance(_fixture("pbp").drop("athlete_id_2"))
+    write_dataset(pbp, REGISTRY["pbp"], 2025, base=tmp_path)
+    written = pl.read_parquet(tmp_path / "pbp" / "parquet" / "play_by_play_2025.parquet")
+    assert written["athlete_id_2"].null_count() == written.height  # padded, not absent
+    out = player_box_season_postprocess(_fixture("player_box"), base=tmp_path)
+    assert out.height == _fixture("player_box").height
+    assert out["sc_pts"].null_count() == out.height and out["sc_ast"].null_count() == out.height
+
+
+def test_a_boxed_player_without_events_is_zero_when_the_plays_name_players(base):
+    out = player_box_season_postprocess(_fixture("player_box"), base=base)
+    named = out.filter(pl.col("athlete_id").is_not_null())
+    assert named["sc_pts"].null_count() == 0
+    assert (named["sc_pts"] == 0).sum() > 0
