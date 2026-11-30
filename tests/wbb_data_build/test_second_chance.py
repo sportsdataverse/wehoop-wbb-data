@@ -153,3 +153,35 @@ def test_the_models_declare_the_columns_with_the_dtypes_the_count_writes(dataset
         written = SEASON_POSTPROCESS[dataset](_fixture(dataset), base=base)
     cols = second_chance_columns()[dataset]
     assert {c: declared.get(c) for c in cols} == {c: written.schema[c] for c in cols}
+
+
+def test_a_game_the_plays_do_not_cover_is_null_and_a_covered_one_is_not(base):
+    box = _fixture("team_box")
+    other = box.with_columns(pl.lit(1, dtype=pl.Int32).alias("game_id"))  # a game with no plays
+    out = team_box_season_postprocess(pl.concat([box, other]), base=base)
+    assert out.height == 2 * box.height
+    assert out.filter(pl.col("game_id") == GAME)["sc_pts"].null_count() == 0
+    assert out.filter(pl.col("game_id") == 1)["sc_pts"].null_count() == box.height
+
+
+def test_a_rebuilt_player_box_is_counted_afresh(base):
+    once = player_box_season_postprocess(_fixture("player_box"), base=base)
+    twice = player_box_season_postprocess(once, base=base)
+    assert twice.columns == once.columns and twice.equals(once)
+
+
+def test_plays_without_a_passer_column_ship_null_player_columns():
+    """2004 and 2005 pbp carry no athlete_id_2: the player columns are null, not zero."""
+    pbp = _fixture("pbp").drop("athlete_id_2")
+    out = player_box_with_second_chance(_fixture("player_box"), pbp)
+    assert out.height == _fixture("player_box").height
+    assert out["sc_ast"].null_count() == out.height and out["sc_pts"].null_count() == out.height
+    # the team box still counts (an assist read from the text alone)
+    team = team_box_with_second_chance(_fixture("team_box"), pbp)
+    assert team["sc_pts"].to_list() == [HAND_TEAMS[t]["sc_pts"] for t in team["team_id"]]
+
+
+def test_the_offense_id_follows_the_frame_team_id_dtype():
+    """2004-2008 pbp ids are Int64: the offense id keeps one dtype with team_id in the frame."""
+    pbp = _fixture("pbp").with_columns(pl.col("team_id").cast(pl.Int64))
+    assert pbp_with_second_chance(pbp).schema["offense_team_id"] == pl.Int64
