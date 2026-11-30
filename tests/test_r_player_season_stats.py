@@ -63,6 +63,37 @@ def _run_r(tmp_path: Path, raw_base: Path, ident: dict | None = None) -> pl.Data
     ).with_columns(pl.col("athlete_id", "team_id").cast(pl.Int32))
 
 
+def _split_off_made_attempted_rows(py: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """``(py without the #1201 count rows, the count rows)``, each count checked against its parent.
+
+    A parent is a ``fooMade-fooAttempted`` text row; its two count rows are named for its halves and
+    carry the matching half of its ``display_value``.
+    """
+    parents = py.filter(pl.col("stat_name").str.count_matches("-") == 1)
+    names = sorted({p for n in parents["stat_name"].unique().to_list() for p in n.split("-")})
+    is_count = pl.col("stat_name").is_in(names)
+    derived, rest = py.filter(is_count), py.filter(~is_count)
+    assert names and derived.height == 2 * parents.height, (
+        len(names),
+        derived.height,
+        parents.height,
+    )
+    key = ["athlete_id", "team_id", "category"]
+    halves = parents.with_columns(
+        _name=pl.col("stat_name").str.split("-"), _val=pl.col("display_value").str.split("-")
+    )
+    got = derived.select(*key, sn=pl.col("stat_name"), v=pl.col("display_value").cast(pl.Float64))
+    for i in (0, 1):
+        want = halves.select(
+            *key,
+            sn=pl.col("_name").list.get(i),
+            v=pl.col("_val").list.get(i).cast(pl.Float64),
+        )
+        missing = want.join(got, on=[*key, "sn", "v"], how="anti", nulls_equal=True)
+        assert missing.is_empty(), f"count rows disagree with their text:\n{missing.head()}"
+    return rest, derived
+
+
 def test_r_player_season_stats_matches_the_python_build(tmp_path):
     r = _run_r(tmp_path, RAW)
     py = pl.concat(
@@ -75,6 +106,11 @@ def test_r_player_season_stats_matches_the_python_build(tmp_path):
     ).select(COLS)
     assert r.schema["athlete_id"] == py.schema["athlete_id"]
     assert r.schema["team_id"] == py.schema["team_id"]
+    # sportsdataverse-py #1201 follows each made-attempted text row with numeric made and attempted
+    # rows; the R stage does not emit them yet (hoopR-nba/mbb-data ported it to their R chains). Check
+    # them against their parent text here, and keep full parity with R on every other row.
+    py, derived = _split_off_made_attempted_rows(py)
+    assert r.filter(pl.col("stat_name").is_in(derived["stat_name"].unique().to_list())).is_empty()
     assert r.sort(COLS, nulls_last=True).equals(py.sort(COLS, nulls_last=True))
     # The season line, not the career one: no college season reaches 42 games.
     gp = r.filter(pl.col("stat_name") == "gamesPlayed")
