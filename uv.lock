@@ -2839,7 +2839,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "polars", specifier = ">=1.0" },
+    { name = "polars", specifier = ">=2.0,<3" },
     { name = "pyarrow", specifier = ">=15.0" },
     { name = "pydantic", specifier = ">=2.13.4" },
     { name = "pyyaml", specifier = ">=6.0.3" },
