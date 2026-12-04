@@ -3,13 +3,26 @@
 from __future__ import annotations
 
 import argparse
+import os
 
-from wbb_data_build import publish
+from wbb_data_build import ingest, publish
 from wbb_data_build._logging import get_logger
 from wbb_data_build.build import SeasonBuildError, build_season
 from wbb_data_build.config import REGISTRY
 
 log = get_logger()
+
+
+def _schedule_lists_no_games(season: int, raw_root: str | None) -> bool:
+    """True only when the season schedule LOADED and lists 0 ``game_json`` games.
+
+    The one situation in which an empty build is legitimate (an off-season date). An unreadable
+    schedule, or one that lists games, with nothing built is a failure, never "nothing built".
+    """
+    try:
+        return ingest.listed_game_ids(season, raw_root=ingest.raw_root(raw_root)) == []
+    except Exception:  # noqa: BLE001 - unreadable is not empty
+        return False
 
 
 # Exit code for a failed release check after a successful build + publish. The
@@ -57,7 +70,14 @@ def main(argv: list[str] | None = None) -> int:
             "a failed game or a season whose listed games reshape to nothing always is"
         ),
     )
+    p.add_argument(
+        "--skip-games",
+        default=os.environ.get("SDV_WBB_SKIP_GAMES", ""),
+        help="Comma-separated game ids allowed to fail (a permanently bad payload); off by default, "
+        "each is logged. Also read from SDV_WBB_SKIP_GAMES.",
+    )
     a = p.parse_args(argv)
+    skip = frozenset(int(x) for x in a.skip_games.replace(" ", "").split(",") if x)
     failed: list[int] = []
     built_any = False
     for season in range(a.start, a.end + 1):
@@ -70,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
                 publish_release=a.publish,
                 dry_run=a.dry_run,
                 allow_empty=a.allow_empty,
+                skip_games=skip,
             )
         except SeasonBuildError as exc:
             log.error("%s", exc)
@@ -77,6 +98,16 @@ def main(argv: list[str] | None = None) -> int:
             continue
         except Exception:  # noqa: BLE001 - a write/publish error fails this season, not the range
             log.exception("%s %s: build failed", a.dataset, season)
+            failed.append(season)
+            continue
+        if df.height == 0 and not _schedule_lists_no_games(season, a.raw_root):
+            # A season-level builder (schedules, shots, ...) with 0 rows, or a per-game build
+            # whose schedule cannot be read: not an off-season date, so a failure (exit 1).
+            log.error(
+                "%s %s: built 0 rows but the schedule is unreadable or lists games; failing the season",
+                a.dataset,
+                season,
+            )
             failed.append(season)
             continue
         built_any = built_any or df.height > 0
@@ -100,7 +131,8 @@ def main(argv: list[str] | None = None) -> int:
         return GAP_RC
     if not built_any:
         log.warning(
-            "%s: nothing built for season(s) %s-%s; the tree keeps its previous files",
+            "NOTHING_BUILT_RC=4 %s: the schedule loaded and lists no game_json game for season(s) %s-%s; "
+            "the tree keeps its previous files",
             a.dataset,
             a.start,
             a.end,

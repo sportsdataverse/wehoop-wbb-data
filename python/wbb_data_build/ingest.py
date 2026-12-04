@@ -81,20 +81,40 @@ def raw_root(explicit: str | Path | None = None) -> Path | str:
 
 
 #: Statuses worth retrying: throttling + transient server errors. A 404 is a
-#: genuinely-missing file and stays an immediate ``None``.
+#: genuinely-missing file and stays an immediate ``None``; a rate-limit 403 (below) retries too.
 _RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 _RETRY_ATTEMPTS = 5
+#: ``Retry-After`` is honoured up to this many seconds, so a hostile or odd header cannot stall a run.
+_RETRY_AFTER_CAP = 120.0
+
+
+class RawFetchError(OSError):
+    """A raw fetch that FAILED (retries exhausted, or a non-404 refusal): the answer is unknown.
+
+    Distinct from ``None`` (a 404, the file is not there): a failed fetch must never be read as
+    a missing game or an unlisted season.
+    """
+
+
+def _is_rate_limit_403(resp) -> bool:
+    if resp.status_code != 403:
+        return False
+    h = resp.headers
+    if h.get("Retry-After") or str(h.get("X-RateLimit-Remaining", "")) == "0":
+        return True
+    return "rate limit" in (resp.text or "")[:500].lower()
 
 
 def _http_get_bytes(url: str) -> bytes | None:
-    """GET ``url`` -> bytes; ``None`` on genuine absence or exhausted retries.
+    """GET ``url`` -> bytes; ``None`` only for a 404; ``RawFetchError`` when the fetch failed.
 
     Throttling is NOT absence: a bulk backfill at 16 workers gets 429s from
     raw.githubusercontent, and the original any-non-200 -> ``None`` treated
     those as "game does not exist" -- the 2003:2013 re-extraction silently
-    compiled 2012/2013 to ~40 games each. 429/5xx now retry with exponential
-    backoff (honoring ``Retry-After``), and exhausted retries are LOGGED so
-    throttling can never silently thin a season again.
+    compiled 2012/2013 to ~40 games each. A ``requests.RequestException`` (reset, truncated
+    body), 429, 5xx and a rate-limit 403 retry with exponential backoff (``Retry-After``
+    honoured, capped at :data:`_RETRY_AFTER_CAP`); once the attempts run out, or on any other
+    non-200 (401, a plain 403), it raises :class:`RawFetchError` instead of returning ``None``.
     """
     import time
 
@@ -104,27 +124,32 @@ def _http_get_bytes(url: str) -> bytes | None:
     pat = os.environ.get("GITHUB_PAT") or os.environ.get("GH_TOKEN")
     if pat and url.startswith("https://api.github.com/"):
         headers["Authorization"] = f"token {pat}"
+    status: object = "request-error"
     for attempt in range(_RETRY_ATTEMPTS):
+        resp = None
         try:
             resp = requests.get(url, headers=headers, timeout=60)
-        except requests.RequestException:
-            resp = None
-        if resp is not None and resp.status_code == 200:
-            return resp.content
-        if resp is not None and resp.status_code not in _RETRY_STATUSES:
-            return None  # 404 etc: genuinely absent, not transient
+        except requests.RequestException as exc:
+            status = type(exc).__name__
+        if resp is not None:
+            status = resp.status_code
+            if resp.status_code == 200:
+                return resp.content
+            if resp.status_code == 404:
+                return None  # genuinely absent, not transient
+            if resp.status_code not in _RETRY_STATUSES and not _is_rate_limit_403(resp):
+                raise RawFetchError(f"GET {url}: HTTP {resp.status_code}")
         if attempt == _RETRY_ATTEMPTS - 1:
             break
         retry_after = 0.0
         if resp is not None:
             try:
-                retry_after = float(resp.headers.get("Retry-After", 0))
+                retry_after = min(float(resp.headers.get("Retry-After", 0)), _RETRY_AFTER_CAP)
             except (TypeError, ValueError):
                 retry_after = 0.0
         time.sleep(max(retry_after, 2.0 * (2**attempt)))
-    status = resp.status_code if resp is not None else "request-error"
     log.warning("GET %s failed after %d attempts (last: %s)", url, _RETRY_ATTEMPTS, status)
-    return None
+    raise RawFetchError(f"GET {url}: failed after {_RETRY_ATTEMPTS} attempts (last: {status})")
 
 
 def _cache_root() -> Path:

@@ -180,3 +180,11 @@ def test_a_game_with_an_unusable_order_index_keeps_array_order(order_on, broken)
     )
     pbp = pbp.with_columns(bad.cast(pbp.schema["order_index"]).alias("order_index"))
     assert _sc_pts(pbp_with_second_chance(pbp)) == {46: 9, 2379: 12}
+
+
+@pytest.mark.parametrize("dtype", [pl.Categorical, pl.String])
+def test_a_text_or_categorical_order_index_counts_in_event_order(order_on, dtype):
+    """sdv-py casts a Categorical/Enum order_index through String; the count must still follow it."""
+    pbp = pbp_reshaper(_final(), season=2024, game_id=GAME)
+    pbp = pbp.with_columns(pl.col("order_index").cast(pl.Int64).cast(pl.String).cast(dtype))
+    assert _sc_pts(pbp_with_second_chance(pbp)) == {46: 11, 2379: 12}

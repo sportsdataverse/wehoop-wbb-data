@@ -43,7 +43,7 @@ def _run(tmp_path: Path, fail: str, rc: int = 1, wp: bool = False) -> dict[str, 
         # uv run python -m <pkg> --dataset <ds> ...: record the build, exit $RC for the chosen one;
         # uv run python -m <lg>_model_03_wp_enrich ...: record "wp_enrich"
         'uv() { if [ "$5" != "--dataset" ]; then echo wp_enrich >> "$BUILT"; return 0; fi; '
-        'echo "$6" >> "$BUILT"; [ "$6" = "$FAIL" ] && return "$RC"; return 0; }',
+        'echo "$*" >> "$ARGS"; echo "$6" >> "$BUILT"; [ "$6" = "$FAIL" ] && return "$RC"; return 0; }',
         _cut(sh, "run_py() {"),
         f"for ds in {' '.join(ORDER)}; do run_py \"$ds\"; done",
         _cut(sh, 'if [ "${WP_INPUT_RC:-0}" != "0" ]; then') if wp else ":",
@@ -52,16 +52,24 @@ def _run(tmp_path: Path, fail: str, rc: int = 1, wp: bool = False) -> dict[str, 
     ])  # fmt: skip
     (tmp_path / "python").mkdir()
     (tmp_path / "built.txt").write_text("")
+    (tmp_path / "args.txt").write_text("")
     proc = subprocess.run(
         [BASH, "-c", script],
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        env={"FAIL": fail, "RC": str(rc), "BUILT": str(tmp_path / "built.txt"), "PATH": ""},
+        env={
+            "FAIL": fail,
+            "RC": str(rc),
+            "BUILT": str(tmp_path / "built.txt"),
+            "ARGS": str(tmp_path / "args.txt"),
+            "PATH": "",
+        },
     )
     assert proc.returncode == 0, proc.stderr
     out = dict(re.findall(r"^(\w+)=(.*)$", proc.stdout, flags=re.M))
     out["built"] = (tmp_path / "built.txt").read_text().split()
+    out["args"] = (tmp_path / "args.txt").read_text().splitlines()
     out["stdout"] = proc.stdout
     return out
 
@@ -98,13 +106,34 @@ def test_nothing_failing_runs_wp_enrich(tmp_path):
     assert r["built"] == [*ORDER, "wp_enrich"]
 
 
-def test_a_pbp_that_built_nothing_skips_shots_and_wp_enrich_without_failing(tmp_path):
+def test_the_daily_processor_passes_allow_empty_and_publishes_all_but_pbp(tmp_path):
+    r = _run(tmp_path, "")
+    assert r["args"] and all("--allow-empty" in a.split() for a in r["args"])
+    pbp = next(a for a in r["args"] if a.split()[5] == "pbp")
+    assert "--publish" not in pbp.split()  # pbp's only writer is the WP stage
+    assert all("--publish" in a.split() for a in r["args"] if a.split()[5] != "pbp")
+
+
+def test_a_pbp_that_built_nothing_skips_its_readers_and_wp_enrich_without_failing(tmp_path):
     r = _run(tmp_path, "pbp", rc=4, wp=True)
-    # the tree pbp is the previous run's: shots and wp_enrich would republish it as fresh
-    assert r["built"] == [d for d in ORDER if d != "shots"]
-    assert set(r["EMPTY"].split()) == {"pbp", "shots"}
+    # everything that reads the tree pbp would publish the previous run's file as fresh; schedules is
+    # exempt (it builds from the raw schedule and must keep refreshing before the first game is final)
+    skipped = {"team_box", "player_box", "player_core", "shots", "player_season_stats"}
+    assert r["built"] == [d for d in ORDER if d not in skipped]
+    assert set(r["EMPTY"].split()) == skipped | {"pbp"}
     assert r["SEASON_RC"] == "0" and r["WP_INPUT_RC"] == "0" and r["FAILED"] == ""
-    assert "skipping wp_enrich" in r["stdout"]
+    assert "skipping wp_enrich" in r["stdout"] and "wp_enrich" not in r["built"]
+
+
+@pytest.mark.parametrize("empty", ["schedules", "team_box", "player_box"])
+def test_an_empty_wp_input_or_box_holds_wp_enrich_and_its_readers_back(tmp_path, empty):
+    r = _run(tmp_path, empty, rc=4, wp=True)
+    assert empty in r["EMPTY"].split()
+    if empty != "player_box":  # player_box is not a wp_enrich input
+        assert "wp_enrich" not in r["built"] and "skipping wp_enrich" in r["stdout"]
+    if empty == "player_box":
+        assert "player_core" not in r["built"] and "player_season_stats" not in r["built"]
+    assert r["SEASON_RC"] == "0" and r["FAILED"] == ""
 
 
 def test_a_failed_pbp_still_fails_and_holds_wp_enrich_back(tmp_path):

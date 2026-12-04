@@ -46,6 +46,7 @@ def build_season(
     publish_release: bool = False,
     dry_run: bool = False,
     allow_empty: bool = False,
+    skip_games: frozenset[int] = frozenset(),
 ) -> pl.DataFrame:
     """Build one dataset/season from the raw checkout: reshape, union, write, (opt) publish.
 
@@ -60,6 +61,9 @@ def build_season(
             games (an off-season date) returns an empty frame instead of raising.
             It never excuses a failed game or a season whose listed games all
             reshape to nothing.
+        skip_games: Game ids a caller explicitly lets fail (a permanently bad payload that would
+            otherwise block its season every day). Off by default; each id that is skipped is
+            logged. Only a listed game that failed or is unreadable can be skipped.
 
     Returns:
         pl.DataFrame: The built season frame, or an empty frame (season-level
@@ -115,7 +119,12 @@ def build_season(
             time.monotonic() - started,
         )
         return out
-    game_ids = ingest.listed_game_ids(season, raw_root=root)
+    try:
+        game_ids = ingest.listed_game_ids(season, raw_root=root)
+    except ingest.RawFetchError as exc:
+        raise SeasonBuildError(
+            f"{dataset} {season}: the season schedule fetch failed: {exc}; nothing built"
+        ) from exc
     if game_ids is None:
         # Absent or unreadable (a 429/5xx past the retries) is not an off-season date:
         # allow_empty never excuses it, or the daily would run green on yesterday's tree.
@@ -146,7 +155,10 @@ def build_season(
     failed: list[tuple[int, str]] = []
 
     def _read_reshape(gid: int):
-        final = ingest.read_final(gid, raw_root=root)
+        try:
+            final = ingest.read_final(gid, raw_root=root)
+        except ingest.RawFetchError as e:
+            return ("failed", None, gid, repr(e))
         if final is None:
             return ("missing", None, gid, None)
         try:
@@ -186,6 +198,17 @@ def build_season(
             shown,
             more,
         )
+    if skip_games and failed:
+        for g, e in failed:
+            if g in skip_games:
+                log.warning(
+                    "%s %s: game %s skipped by request (%s); the season ships without it",
+                    dataset,
+                    season,
+                    g,
+                    e,
+                )
+        failed = [(g, e) for g, e in failed if g not in skip_games]
     if failed:
         shown = ", ".join(f"{g} ({e})" for g, e in failed[:_SHOW_FAILED])
         more = f" and {len(failed) - _SHOW_FAILED} more" if len(failed) > _SHOW_FAILED else ""

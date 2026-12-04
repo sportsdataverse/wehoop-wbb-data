@@ -9,6 +9,7 @@ monkeypatched to serve the committed fixture bytes.
 import json
 from pathlib import Path
 
+import pytest
 from wbb_data_build import ingest
 
 FX = Path(__file__).parent.parent / "fixtures"
@@ -84,3 +85,79 @@ def test_season_dir_ids_http_truncated_tree_raises(monkeypatch, tmp_path):
     _fake_transport(monkeypatch, {f"{_TREES}wbb/team_rosters/json/2026": listing.encode()})
     with pytest.raises(RuntimeError, match="truncated"):
         ingest.season_dir_ids("team_rosters", 2026, raw_root=BASE)
+
+
+class _Resp:
+    def __init__(self, status, headers=None, body=b"", text=""):
+        self.status_code, self.headers, self.content, self.text = status, headers or {}, body, text
+
+
+def _serve(monkeypatch, seq):
+    """requests.get serves ``seq`` in order (a response, or an exception to raise); sleeps are recorded."""
+    import requests
+
+    calls, sleeps = [], []
+    it = iter(seq)
+
+    def fake_get(url, **kw):
+        calls.append(url)
+        r = next(it)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+    monkeypatch.setattr(requests, "get", fake_get)
+    monkeypatch.setattr("time.sleep", sleeps.append)
+    return calls, sleeps
+
+
+def test_http_get_retries_429_5xx_resets_and_rate_limit_403_then_succeeds(monkeypatch):
+    import requests
+
+    calls, sleeps = _serve(
+        monkeypatch,
+        [
+            _Resp(429),
+            _Resp(503),
+            requests.exceptions.ChunkedEncodingError("reset"),
+            _Resp(403, {"X-RateLimit-Remaining": "0"}),
+            _Resp(200, body=b"ok"),
+        ],
+    )
+    assert ingest._http_get_bytes("https://x.test/a") == b"ok"
+    assert len(calls) == 5 and len(sleeps) == 4
+
+
+def test_http_get_404_is_none_without_retry(monkeypatch):
+    calls, sleeps = _serve(monkeypatch, [_Resp(404)])
+    assert ingest._http_get_bytes("https://x.test/a") is None
+    assert len(calls) == 1 and sleeps == []
+
+
+def test_http_get_exhausted_retries_raise_not_none(monkeypatch):
+    calls, _ = _serve(monkeypatch, [_Resp(503)] * ingest._RETRY_ATTEMPTS)
+    with pytest.raises(ingest.RawFetchError, match="failed after"):
+        ingest._http_get_bytes("https://x.test/a")
+    assert len(calls) == ingest._RETRY_ATTEMPTS
+
+
+def test_http_get_a_plain_403_or_401_raises_at_once(monkeypatch):
+    calls, _ = _serve(monkeypatch, [_Resp(403, text="forbidden"), _Resp(401)])
+    with pytest.raises(ingest.RawFetchError, match="HTTP 403"):
+        ingest._http_get_bytes("https://x.test/a")
+    with pytest.raises(ingest.RawFetchError, match="HTTP 401"):
+        ingest._http_get_bytes("https://x.test/b")
+    assert len(calls) == 2
+
+
+def test_http_get_honours_retry_after_but_caps_it(monkeypatch):
+    _, sleeps = _serve(
+        monkeypatch,
+        [
+            _Resp(429, {"Retry-After": "30"}),
+            _Resp(429, {"Retry-After": "99999"}),
+            _Resp(200, body=b"x"),
+        ],
+    )
+    assert ingest._http_get_bytes("https://x.test/a") == b"x"
+    assert sleeps == [30.0, ingest._RETRY_AFTER_CAP]
