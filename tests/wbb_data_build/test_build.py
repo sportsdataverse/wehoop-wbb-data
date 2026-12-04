@@ -45,6 +45,14 @@ def test_build_refuses_withdrawn_player_season_stats(tmp_path):
     assert not (tmp_path / "out").exists()
 
 
+@pytest.mark.parametrize("dataset", ["pbp", "team_box", "player_box"])
+def test_build_refuses_seasons_before_espn_has_game_payloads(tmp_path, dataset):
+    # 2001-2003 list games whose payloads reshape to nothing; the floor names the cause up front.
+    with pytest.raises(ValueError, match="2004 floor"):
+        build_season(dataset, 2003, base=tmp_path / "out", raw_root=tmp_path)
+    assert not (tmp_path / "out").exists()
+
+
 def test_one_failed_game_fails_the_season_and_writes_nothing(tmp_path, monkeypatch):
     real = reshapers.RESHAPERS["pbp"]
 
