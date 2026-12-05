@@ -221,7 +221,7 @@ def _schedule(root: Path, flags: list[bool]) -> None:
     )
 
 
-@pytest.mark.parametrize("dataset", ["schedules", "shots", "player_core", "game_rosters"])
+@pytest.mark.parametrize("dataset", ["pbp", "team_box", "player_box", "schedules", "shots", "player_core", "game_rosters"])
 def test_cli_an_empty_build_is_rc4_only_when_the_schedule_lists_no_games(
     tmp_path, monkeypatch, dataset
 ):
@@ -338,8 +338,9 @@ def test_cli_an_outage_is_not_nothing_built(tmp_path):
         assert rc == cli.BUILD_FAILED_RC, ds
 
 
-def test_cli_a_malformed_skip_games_names_the_variable(monkeypatch, capsys):
-    monkeypatch.setenv("SDV_WBB_SKIP_GAMES", "12,abc")
+@pytest.mark.parametrize("bad", ["12,abc", "1_000", "-5", "0", "+7", "1.5", "٣"])
+def test_cli_a_malformed_skip_games_names_the_variable(monkeypatch, capsys, bad):
+    monkeypatch.setenv("SDV_WBB_SKIP_GAMES", bad)
     with pytest.raises(SystemExit) as exc:
         cli.main(["--dataset", "pbp", "-s", "2025", "-e", "2025"])
     assert exc.value.code == 2

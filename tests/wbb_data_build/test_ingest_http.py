@@ -55,6 +55,12 @@ def test_season_game_ids_http(monkeypatch, tmp_path):
     ]
 
 
+def test_season_ids_http_200_with_a_non_parquet_body_raise_raw_fetch_error(monkeypatch):
+    _fake_transport(monkeypatch, {f"{BASE}/wbb/schedules/parquet/wbb_schedule_2025.parquet": b"<html>oops</html>"})
+    with pytest.raises(ingest.RawFetchError, match="not readable parquet"):
+        ingest.season_game_ids(2025, raw_root=BASE)
+
+
 def test_season_game_ids_http_missing_schedule(monkeypatch, tmp_path):
     _fake_transport(monkeypatch, {})  # a 404 on the schedule is not "no games"
     with pytest.raises(ingest.RawFetchError, match="missing or unreadable"):

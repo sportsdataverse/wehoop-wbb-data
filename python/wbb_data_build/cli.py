@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import os
 
-from wbb_data_build import ingest, publish, reshapers
+from wbb_data_build import ingest, publish
 from wbb_data_build._logging import get_logger
 from wbb_data_build.build import SeasonBuildError, build_season
 from wbb_data_build.config import REGISTRY
@@ -18,12 +18,11 @@ def _empty_is_expected(dataset: str, season: int, raw_root: str | None) -> bool:
     games, and passes :data:`ingest.EMPTY_GRACE_HOURS`' plausibility rule (no completed game, or none
     started more than that long ago; an unknown start counts as started).
 
-    A per-game dataset has already been through that rule inside ``build_season`` (which raises
-    otherwise); a season-level builder (schedules, shots, ...) is checked here. An unreadable
-    schedule, or one that lists games, with nothing built is a failure, never "nothing built".
+    Checked for every dataset, per-game ones included (one parquet read), so a per-game build that
+    comes back empty while the schedule lists games is a failure here even if ``build_season``
+    ever stops raising. An unreadable schedule, or one that lists games, with nothing built is a
+    failure, never "nothing built".
     """
-    if dataset not in reshapers.SEASON_BUILDERS:
-        return True
     try:
         ids, ok = ingest.schedule_listing(season, raw_root=ingest.raw_root(raw_root))
     except Exception:  # noqa: BLE001 - unreadable is not empty
@@ -84,7 +83,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     a = p.parse_args(argv)
     try:
-        skip = frozenset(int(x) for x in a.skip_games.replace(" ", "").split(",") if x)
+        parts = [x for x in a.skip_games.replace(" ", "").split(",") if x]
+        if not all(x.isascii() and x.isdigit() and int(x) > 0 for x in parts):
+            raise ValueError(a.skip_games)
+        skip = frozenset(int(x) for x in parts)
     except ValueError:
         p.error(
             f"--skip-games / SDV_WBB_SKIP_GAMES must be comma-separated integer game ids, got {a.skip_games!r}"
@@ -115,7 +117,8 @@ def main(argv: list[str] | None = None) -> int:
             # A season-level builder (schedules, shots, ...) with 0 rows, or a per-game build
             # whose schedule cannot be read: not an off-season date, so a failure (exit 1).
             log.error(
-                "%s %s: built 0 rows (--allow-empty not given, or the schedule is unreadable, lists games, or shows an outage); failing the season",
+                "%s %s: built 0 rows (no --allow-empty, or the schedule is unreadable, lists "
+                "games, or shows an outage); failing the season",
                 a.dataset,
                 season,
             )

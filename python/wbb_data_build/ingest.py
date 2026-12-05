@@ -162,11 +162,18 @@ def _read_season_schedule(season: int, root: Path | str) -> pl.DataFrame | None:
     rel = f"wbb/schedules/parquet/wbb_schedule_{season}.parquet"
     if isinstance(root, Path):
         f = root / rel
-        return pl.read_parquet(f) if f.exists() else None
-    body = _http_get_bytes(f"{root}/{rel}")
-    if body is None:
-        return None
-    return pl.read_parquet(io.BytesIO(body))
+        if not f.exists():
+            return None
+        source: Path | io.BytesIO = f
+    else:
+        body = _http_get_bytes(f"{root}/{rel}")
+        if body is None:
+            return None
+        source = io.BytesIO(body)
+    try:
+        return pl.read_parquet(source)
+    except Exception as exc:  # noqa: BLE001 - corrupt file or a non-parquet 200 body
+        raise RawFetchError(f"season {season}: the raw schedule at {root}/{rel} is not readable parquet: {exc}") from exc
 
 
 def season_schedule(season: int, *, raw_root: str | Path | None = None) -> pl.DataFrame | None:
@@ -206,9 +213,10 @@ def _completed_filter(df: pl.DataFrame) -> pl.Expr | None:
 def _empty_listing_is_plausible(df: pl.DataFrame, now: datetime | None = None) -> bool:
     """True when a schedule that lists no ``game_json`` game can be an off-season date.
 
-    Plausible when the schedule has no completed game, or no listed game started more than
-    :data:`EMPTY_GRACE_HOURS` ago. A missing or unparseable start counts as started, so an
-    outage in January never reads like October.
+    Plausible when the schedule has no completed game, or no COMPLETED game started more than
+    :data:`EMPTY_GRACE_HOURS` ago. Only completed games count: an old game that never finished
+    (cancelled, postponed) must not turn an early-season day into a failure. A missing or
+    unparseable start counts as started, so an outage in January never reads like October.
     """
     done = _completed_filter(df)
     if done is None or df.filter(done).height == 0:

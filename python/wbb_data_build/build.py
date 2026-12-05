@@ -138,10 +138,10 @@ def build_season(
                 "(pass --allow-empty for an off-season date)"
             )
         if not empty_ok:
-            # The schedule loaded but a game started more than EMPTY_GRACE_HOURS ago (or a start
-            # is unknown) and some game is completed: a mid-season scraper outage, not October.
+            # The schedule loaded but a COMPLETED game started more than EMPTY_GRACE_HOURS ago (or its
+            # start is unknown): a mid-season scraper outage, not October.
             raise SeasonBuildError(
-                f"{dataset} {season}: no game_json games although the schedule has completed games that "
+                f"{dataset} {season}: no game_json games although the schedule has a completed game that "
                 f"started over {ingest.EMPTY_GRACE_HOURS} h ago; looks like a scraper outage, not an "
                 "off-season date; nothing built"
             )

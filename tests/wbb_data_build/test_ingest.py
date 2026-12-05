@@ -77,6 +77,17 @@ def test_season_ids_raise_on_a_missing_schedule_never_empty(tmp_path):
     assert ingest.schedule_listing(2025, raw_root=tmp_path) == (None, False)
 
 
+def test_a_corrupt_or_non_parquet_schedule_raises_raw_fetch_error(tmp_path):
+    d = tmp_path / "wbb" / "schedules" / "parquet"
+    d.mkdir(parents=True)
+    (d / "wbb_schedule_2025.parquet").write_bytes(b"<html>not parquet</html>")
+    for fn in (ingest.season_game_ids, ingest.season_completed_game_ids):
+        with pytest.raises(ingest.RawFetchError, match="not readable parquet"):
+            fn(2025, raw_root=tmp_path)
+    with pytest.raises(ingest.RawFetchError):
+        ingest.schedule_listing(2025, raw_root=tmp_path)
+
+
 def _sched(root, rows):
     d = root / "wbb" / "schedules" / "parquet"
     d.mkdir(parents=True, exist_ok=True)
@@ -101,6 +112,15 @@ NOW = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
         # an unknown start counts as started
         ({"game_id": [1, 2], "game_json": [False, False], "status_type_completed": [True, False],
           "start_date": [None, "2026-01-16T17:00Z"]}, False),
+        # a game completed 10 h ago plus an old game that never finished: only COMPLETED games
+        # count, so this is plausible (the scraper has not run yet), not an outage
+        ({"game_id": [1, 2], "game_json": [False, False], "status_type_completed": [True, False],
+          "start_date": ["2026-01-15T02:00Z", "2026-01-10T17:00Z"]}, True),
+        # exactly 36 h ago: not "more than" 36 h, so plausible; one minute older is an outage
+        ({"game_id": [1], "game_json": [False], "status_type_completed": [True],
+          "start_date": ["2026-01-14T00:00Z"]}, True),
+        ({"game_id": [1], "game_json": [False], "status_type_completed": [True],
+          "start_date": ["2026-01-13T23:59Z"]}, False),
         # no completed game at all: plausible whatever the starts
         ({"game_id": [1], "game_json": [False], "status_type_completed": [False],
           "start_date": ["2025-11-02T17:00Z"]}, True),

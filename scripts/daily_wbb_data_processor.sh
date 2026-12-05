@@ -162,7 +162,8 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
       # after a failure, without failing the run. schedules is the one exception, and only for
       # an EMPTY dependency: it reads the pbp/box game ids for its flags, so after a FAILED
       # dependency it skips (stale ids would ship, loop above); after an empty one no
-      # game_json game is listed, its flags are false by construction, and it must keep
+      # game_json game is listed, so its flags can only be stale tree leftovers from the
+      # previous run (the tree files are not removed), and it must keep
       # refreshing before the first game is final. schedules can itself exit 4 only when its
       # schedule lists no game, which holds wp_enrich back (a wp_enrich input built nothing).
       if [ "$ds" != "schedules" ]; then
