@@ -8,7 +8,7 @@
 | **Release tag** | [`espn_womens_college_basketball_player_core`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_player_core) |
 | **File stem** | `player_core_{season}.{parquet,csv,rds}` |
 | **Seasons built** | 2005–2027 (23 seasons) |
-| **Last published** | 2026-12-04 (newest release asset) |
+| **Last published** | 2026-12-05 (newest release asset) |
 | **Tag created** | 2026-07-17 |
 | **Release assets** | 76 |
 
@@ -97,4 +97,4 @@
 | 2024 | 9,330 | 2026-11-13 13:19:09 UTC |
 | 2025 | 10,962 | 2026-11-13 13:19:39 UTC |
 | 2026 | 9,870 | 2026-11-13 13:20:12 UTC |
-| 2027 | 8,755 | 2026-12-04 16:00:21 UTC |
+| 2027 | 8,863 | 2026-12-05 12:11:38 UTC |
