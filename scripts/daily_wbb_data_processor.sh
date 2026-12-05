@@ -95,9 +95,21 @@ sdv_commit_push() {
   # cfb_player_stats_logfile_2026.log at 105 MB). A no-op where the droplet helper is absent.
   [ -x "${SDV_ROTATE_LOGS:-/mnt/sdv_repos/bin/rotate_tracked_logs.sh}" ] && "${SDV_ROTATE_LOGS:-/mnt/sdv_repos/bin/rotate_tracked_logs.sh}" -- "$@"
   git add -- "$@" >/dev/null 2>&1 || true
+  # Never commit a file over 95 MiB: GitHub rejects any blob over 100 MiB and the rejected
+  # commit then rides along in every later push. play_by_play_2027 is projected at ~85-105 MB
+  # by season's end (F5, owner 2026-12-05: guard, then split the season file if this fires).
+  # The tree copy stays stale (the release still publishes) and the job fails loudly.
+  local big oversize=0
+  big=$(find "$@" -type f -size +95M 2>/dev/null)
+  if [ -n "$big" ]; then
+    echo "::error ::over 95 MiB, left unstaged -- split the season file (F5): $(echo $big)"
+    # shellcheck disable=SC2086  # repo paths carry no spaces
+    git reset -q -- $big
+    oversize=1
+  fi
   if git diff --cached --quiet; then
     echo "nothing to commit for: $msg"
-    return 0
+    return $oversize
   fi
   git commit -m "$msg" >/dev/null || { echo "::warning ::commit failed: $msg"; return 1; }
 
@@ -105,7 +117,7 @@ sdv_commit_push() {
   for attempt in 1 2 3; do
     if git push origin HEAD >/dev/null 2>&1; then
       echo "pushed: $msg (attempt $attempt)"
-      return 0
+      return $oversize
     fi
     echo "push rejected (attempt $attempt); syncing with origin"
     git fetch --quiet origin main || true
