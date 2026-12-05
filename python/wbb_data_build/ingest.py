@@ -22,6 +22,7 @@ import io
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import polars as pl
@@ -179,23 +180,78 @@ def season_schedule(season: int, *, raw_root: str | Path | None = None) -> pl.Da
     return _read_season_schedule(season, _resolve_root(raw_root))
 
 
-def listed_game_ids(season: int, *, raw_root: str | Path | None = None) -> list[int] | None:
-    """Game ids for ``season`` that have a final.json, or ``None`` if the schedule could not be read.
+#: An empty ``game_json`` listing is only plausible (an off-season date) when no listed game started
+#: more than this many hours ago; a mid-season outage that flips every ``game_json`` to False is not.
+EMPTY_GRACE_HOURS = 36
 
-    ``None`` (the schedule file is absent, or the HTTP fetch failed) is distinct from
-    ``[]`` (the schedule loaded and lists no ``game_json`` game, an off-season date):
-    the build fails the first and only excuses the second under ``allow_empty``.
+
+def _empty_listing_is_plausible(df: pl.DataFrame, now: datetime | None = None) -> bool:
+    """True when a schedule that lists no ``game_json`` game can be an off-season date.
+
+    Plausible when the schedule has no completed game, or no listed game started more than
+    :data:`EMPTY_GRACE_HOURS` ago. A missing or unparseable start counts as started, so an
+    outage in January never reads like October.
+    """
+    if (
+        "status_type_completed" not in df.columns
+        or not df.select(
+            (pl.col("status_type_completed") == True).any()  # noqa: E712
+        ).item()
+    ):
+        return True
+    cutoff = (now or datetime.now(timezone.utc)) - timedelta(hours=EMPTY_GRACE_HOURS)
+    if "start_date" not in df.columns:
+        return False
+    start = (
+        pl.col("start_date")
+        .cast(pl.String)
+        .str.to_datetime("%Y-%m-%dT%H:%MZ", time_zone="UTC", strict=False)
+    )
+    return not df.select((start.is_null() | (start < pl.lit(cutoff))).any()).item()
+
+
+def schedule_listing(
+    season: int, *, raw_root: str | Path | None = None, now: datetime | None = None
+) -> tuple[list[int] | None, bool]:
+    """``(ids, empty_ok)``: the ``game_json`` game ids, or ``None``, and whether an empty list is plausible.
+
+    ``ids`` is ``None`` when the schedule is absent or its fetch failed (never an off-season date).
+    ``empty_ok`` is True only for ``ids == []`` on a schedule that passes
+    :func:`_empty_listing_is_plausible`.
     """
     df = _read_season_schedule(season, _resolve_root(raw_root))
     if df is None:
-        return None
-    df = df.filter(pl.col("game_json") == True)  # noqa: E712
-    return df.get_column("game_id").cast(pl.Int64).to_list()
+        return None, False
+    ids = df.filter(pl.col("game_json") == True).get_column("game_id").cast(pl.Int64).to_list()  # noqa: E712
+    return ids, (not ids) and _empty_listing_is_plausible(df, now)
+
+
+def listed_game_ids(season: int, *, raw_root: str | Path | None = None) -> list[int] | None:
+    """Game ids for ``season`` that have a final.json, or ``None`` if the schedule could not be read.
+
+    ``None`` (the schedule file is absent, or a 404) is distinct from ``[]`` (the schedule loaded and
+    lists no ``game_json`` game): the build fails the first, and excuses the second only under
+    ``allow_empty`` and :func:`schedule_listing`'s plausibility rule.
+    """
+    return schedule_listing(season, raw_root=raw_root)[0]
+
+
+def _require_schedule(season: int, raw_root: str | Path | None) -> pl.DataFrame:
+    root = _resolve_root(raw_root)
+    df = _read_season_schedule(season, root)
+    if df is None:
+        raise RawFetchError(f"season {season}: the raw schedule is missing or unreadable at {root}")
+    return df
 
 
 def season_game_ids(season: int, *, raw_root: str | Path | None = None) -> list[int]:
-    """Game ids for ``season`` that have a final.json (R: ``game_json == TRUE``); ``[]`` if unreadable."""
-    return listed_game_ids(season, raw_root=raw_root) or []
+    """Game ids for ``season`` that have a final.json (R: ``game_json == TRUE``).
+
+    Raises:
+        RawFetchError: The schedule is missing (a 404 included) or unreadable; never ``[]``.
+    """
+    df = _require_schedule(season, raw_root)
+    return df.filter(pl.col("game_json") == True).get_column("game_id").cast(pl.Int64).to_list()  # noqa: E712
 
 
 def season_completed_game_ids(season: int, *, raw_root: str | Path | None = None) -> list[str]:
@@ -205,9 +261,12 @@ def season_completed_game_ids(season: int, *, raw_root: str | Path | None = None
     filters to completed games (``status_type_completed`` truthy, with the
     ``status_type_name`` regex fallback) and returns ids as strings, matching
     the R producer's ``as.character(unique(game_id))``.
+
+    Raises:
+        RawFetchError: The schedule is missing (a 404 included) or unreadable; never ``[]``.
     """
-    df = _read_season_schedule(season, _resolve_root(raw_root))
-    if df is None or "game_id" not in df.columns:
+    df = _require_schedule(season, raw_root)
+    if "game_id" not in df.columns:
         return []
     if "status_type_completed" in df.columns:
         df = df.filter(pl.col("status_type_completed") == True)  # noqa: E712
@@ -239,13 +298,13 @@ def season_dir_ids(subdir: str, season: int, *, raw_root: str | Path | None = No
         return [int(n) for n in names if n.isdigit()]
     body = _http_get_bytes(f"{_RAW_TREES_API}wbb/{subdir}/json/{season}")
     if body is None:
-        return []
+        return []  # a 404: the directory is not there
     try:
         listing = json.loads(body)
-    except json.JSONDecodeError:
-        return []
+    except json.JSONDecodeError as exc:
+        raise RawFetchError(f"git tree listing of wbb/{subdir}/json/{season} is not JSON") from exc
     if not isinstance(listing, dict) or not isinstance(listing.get("tree"), list):
-        return []
+        raise RawFetchError(f"git tree listing of wbb/{subdir}/json/{season} has no tree")
     if listing.get("truncated"):
         raise RuntimeError(f"git tree listing of wbb/{subdir}/json/{season} is truncated")
     stems = sorted(

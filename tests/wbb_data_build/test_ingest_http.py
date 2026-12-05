@@ -56,8 +56,19 @@ def test_season_game_ids_http(monkeypatch, tmp_path):
 
 
 def test_season_game_ids_http_missing_schedule(monkeypatch, tmp_path):
-    _fake_transport(monkeypatch, {})
-    assert ingest.season_game_ids(1999, raw_root=BASE) == []
+    _fake_transport(monkeypatch, {})  # a 404 on the schedule is not "no games"
+    with pytest.raises(ingest.RawFetchError, match="missing or unreadable"):
+        ingest.season_game_ids(1999, raw_root=BASE)
+    with pytest.raises(ingest.RawFetchError, match="missing or unreadable"):
+        ingest.season_completed_game_ids(1999, raw_root=BASE)
+    assert ingest.schedule_listing(1999, raw_root=BASE) == (None, False)
+
+
+@pytest.mark.parametrize("body", [b"not json", b"[1, 2]", b'{"nope": 1}'])
+def test_season_dir_ids_http_unparseable_tree_raises(monkeypatch, body):
+    _fake_transport(monkeypatch, {f"{_TREES}wbb/team_rosters/json/2026": body})
+    with pytest.raises(ingest.RawFetchError, match="git tree listing"):
+        ingest.season_dir_ids("team_rosters", 2026, raw_root=BASE)
 
 
 _TREES = "https://api.github.com/repos/sportsdataverse/wehoop-wbb-raw/git/trees/main:"

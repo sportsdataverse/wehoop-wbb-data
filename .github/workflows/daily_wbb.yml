@@ -28,6 +28,7 @@ on:
     inputs:
       start_year:
         required: false
+        description: "First season (end year). pbp, team_box and player_box have a 2004 floor: an earlier start fails them."
         type: string
       end_year:
         required: false

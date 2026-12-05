@@ -157,10 +157,14 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
               return
           fi
       done
-      # An empty dependency (rc 4: the schedule loaded and lists no final game) leaves the
-      # tree holding the previous run's file too, so its readers skip like they do after a
-      # failure, without failing the run. schedules is exempt: it is built from the raw
-      # schedule and must keep refreshing before the first game is final.
+      # An empty dependency (rc 4: the schedule loaded, lists no final game, and shows no outage)
+      # leaves the tree holding the previous run's file too, so its readers skip like they do
+      # after a failure, without failing the run. schedules is the one exception, and only for
+      # an EMPTY dependency: it reads the pbp/box game ids for its flags, so after a FAILED
+      # dependency it skips (stale ids would ship, loop above); after an empty one no
+      # game_json game is listed, its flags are false by construction, and it must keep
+      # refreshing before the first game is final. schedules can itself exit 4 only when its
+      # schedule lists no game, which holds wp_enrich back (a wp_enrich input built nothing).
       if [ "$ds" != "schedules" ]; then
         for dep in ${BUILD_DEPENDS_ON[$ds]:-}; do
           if [ -n "${DS_EMPTY[$dep]:-}" ]; then

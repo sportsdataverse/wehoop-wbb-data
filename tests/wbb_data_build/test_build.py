@@ -187,7 +187,7 @@ def test_cli_a_range_that_built_nothing_is_nothing_built_rc(monkeypatch):
     """An allowed-empty season wrote nothing: the tree keeps the previous run's file, so the
     daily must be told (rc 4) and keep wp_enrich / shots off it, without going red."""
     monkeypatch.setattr(cli, "build_season", lambda dataset, season, **kw: pl.DataFrame())
-    monkeypatch.setattr(cli, "_schedule_lists_no_games", lambda season, raw_root: True)
+    monkeypatch.setattr(cli, "_empty_is_expected", lambda dataset, season, raw_root: True)
     assert (
         cli.main(["--dataset", "pbp", "-s", "2025", "-e", "2025", "--allow-empty"])
         == cli.NOTHING_BUILT_RC
@@ -198,7 +198,7 @@ def test_cli_a_range_that_built_nothing_is_nothing_built_rc(monkeypatch):
 def test_cli_one_built_season_is_success(monkeypatch):
     frames = {2024: pl.DataFrame(), 2025: pl.DataFrame({"x": [1]})}
     monkeypatch.setattr(cli, "build_season", lambda dataset, season, **kw: frames[season])
-    monkeypatch.setattr(cli, "_schedule_lists_no_games", lambda season, raw_root: True)
+    monkeypatch.setattr(cli, "_empty_is_expected", lambda dataset, season, raw_root: True)
     assert cli.main(["--dataset", "pbp", "-s", "2024", "-e", "2025", "--allow-empty"]) == 0
 
 
@@ -207,7 +207,7 @@ def test_cli_a_gap_with_nothing_built_fails(monkeypatch):
         raise cli.publish.SeasonGapError("hole")
 
     monkeypatch.setattr(cli, "build_season", lambda dataset, season, **kw: pl.DataFrame())
-    monkeypatch.setattr(cli, "_schedule_lists_no_games", lambda season, raw_root: True)
+    monkeypatch.setattr(cli, "_empty_is_expected", lambda dataset, season, raw_root: True)
     monkeypatch.setattr(cli.publish, "check_release_contiguous", gap)
     rc = cli.main(["--dataset", "shots", "-s", "2025", "-e", "2025", "--publish", "--allow-empty"])
     assert rc == cli.BUILD_FAILED_RC
@@ -221,7 +221,7 @@ def _schedule(root: Path, flags: list[bool]) -> None:
     )
 
 
-@pytest.mark.parametrize("dataset", ["schedules", "shots", "player_core", "team_box"])
+@pytest.mark.parametrize("dataset", ["schedules", "shots", "player_core", "game_rosters"])
 def test_cli_an_empty_build_is_rc4_only_when_the_schedule_lists_no_games(
     tmp_path, monkeypatch, dataset
 ):
@@ -302,3 +302,37 @@ def test_cli_skip_games_reaches_the_build_and_is_off_by_default(monkeypatch):
     assert cli.main(["--dataset", "pbp", "-s", "2025", "-e", "2025"]) == 0
     assert cli.main(["--dataset", "pbp", "-s", "2025", "-e", "2025", "--skip-games", "7, 9"]) == 0
     assert seen == [frozenset(), frozenset({7, 9})]
+
+
+def test_a_mid_season_outage_fails_even_with_allow_empty(tmp_path):
+    """Every game_json False on a schedule with long-past completed games is an outage, not October."""
+    sched = tmp_path / "wbb" / "schedules" / "parquet"
+    sched.mkdir(parents=True)
+    pl.DataFrame(
+        {"game_id": [1, 2], "game_json": [False, False], "status_type_completed": [True, False],
+         "start_date": ["2025-01-02T17:00Z", "2025-01-03T17:00Z"]}
+    ).write_parquet(sched / "wbb_schedule_2025.parquet")  # fmt: skip
+    with pytest.raises(SeasonBuildError, match="scraper outage"):
+        build_season("pbp", 2025, base=tmp_path / "out", raw_root=tmp_path, allow_empty=True)
+
+
+def test_cli_an_outage_is_not_nothing_built(tmp_path):
+    """The same schedule: pbp fails in build_season, and a season-level builder fails in the CLI check."""
+    sched = tmp_path / "wbb" / "schedules" / "parquet"
+    sched.mkdir(parents=True)
+    pl.DataFrame(
+        {"game_id": [1], "game_json": [False], "status_type_completed": [True],
+         "start_date": ["2025-01-02T17:00Z"]}
+    ).write_parquet(sched / "wbb_schedule_2025.parquet")  # fmt: skip
+    for ds in ("pbp", "shots"):
+        rc = cli.main(["--dataset", ds, "-s", "2025", "-e", "2025", "--raw-root", str(tmp_path),
+                       "--base", str(tmp_path / "out"), "--allow-empty"])  # fmt: skip
+        assert rc == cli.BUILD_FAILED_RC, ds
+
+
+def test_cli_a_malformed_skip_games_names_the_variable(monkeypatch, capsys):
+    monkeypatch.setenv("SDV_WBB_SKIP_GAMES", "12,abc")
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["--dataset", "pbp", "-s", "2025", "-e", "2025"])
+    assert exc.value.code == 2
+    assert "SDV_WBB_SKIP_GAMES" in capsys.readouterr().err
