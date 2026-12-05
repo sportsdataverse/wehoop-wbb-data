@@ -111,11 +111,11 @@ def main(argv: list[str] | None = None) -> int:
             log.exception("%s %s: build failed", a.dataset, season)
             failed.append(season)
             continue
-        if df.height == 0 and not _empty_is_expected(a.dataset, season, a.raw_root):
+        if df.height == 0 and not (a.allow_empty and _empty_is_expected(a.dataset, season, a.raw_root)):
             # A season-level builder (schedules, shots, ...) with 0 rows, or a per-game build
             # whose schedule cannot be read: not an off-season date, so a failure (exit 1).
             log.error(
-                "%s %s: built 0 rows but the schedule is unreadable, lists games, or shows an outage; failing the season",
+                "%s %s: built 0 rows (--allow-empty not given, or the schedule is unreadable, lists games, or shows an outage); failing the season",
                 a.dataset,
                 season,
             )

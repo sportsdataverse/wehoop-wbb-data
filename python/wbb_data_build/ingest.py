@@ -185,6 +185,24 @@ def season_schedule(season: int, *, raw_root: str | Path | None = None) -> pl.Da
 EMPTY_GRACE_HOURS = 36
 
 
+def _completed_filter(df: pl.DataFrame) -> pl.Expr | None:
+    """The "completed game" predicate: the Boolean column, else the ``status_type_name`` fallback.
+
+    ``None`` when the schedule carries neither column.
+    """
+    if "status_type_completed" in df.columns:
+        return pl.col("status_type_completed") == True  # noqa: E712
+    if "status_type_name" in df.columns:
+        return (
+            pl.col("status_type_name")
+            .str.to_uppercase()
+            .str.contains("POSTPONED|CANCEL|SUSPENDED|FORFEIT")
+            .fill_null(False)
+            == False  # noqa: E712
+        )
+    return None
+
+
 def _empty_listing_is_plausible(df: pl.DataFrame, now: datetime | None = None) -> bool:
     """True when a schedule that lists no ``game_json`` game can be an off-season date.
 
@@ -192,20 +210,19 @@ def _empty_listing_is_plausible(df: pl.DataFrame, now: datetime | None = None) -
     :data:`EMPTY_GRACE_HOURS` ago. A missing or unparseable start counts as started, so an
     outage in January never reads like October.
     """
-    if (
-        "status_type_completed" not in df.columns
-        or not df.select(
-            (pl.col("status_type_completed") == True).any()  # noqa: E712
-        ).item()
-    ):
+    done = _completed_filter(df)
+    if done is None or df.filter(done).height == 0:
         return True
+    df = df.filter(done)
     cutoff = (now or datetime.now(timezone.utc)) - timedelta(hours=EMPTY_GRACE_HOURS)
     if "start_date" not in df.columns:
         return False
-    start = (
-        pl.col("start_date")
-        .cast(pl.String)
-        .str.to_datetime("%Y-%m-%dT%H:%MZ", time_zone="UTC", strict=False)
+    # ISO 8601 UTC with or without seconds; anything else stays null and counts as started.
+    raw = pl.col("start_date").cast(pl.String)
+    start = pl.coalesce(
+        raw.str.to_datetime("%Y-%m-%dT%H:%MZ", time_zone="UTC", strict=False),
+        raw.str.to_datetime("%Y-%m-%dT%H:%M:%SZ", time_zone="UTC", strict=False),
+        raw.str.to_datetime("%Y-%m-%dT%H:%M:%S%.fZ", time_zone="UTC", strict=False),
     )
     return not df.select((start.is_null() | (start < pl.lit(cutoff))).any()).item()
 
@@ -268,16 +285,9 @@ def season_completed_game_ids(season: int, *, raw_root: str | Path | None = None
     df = _require_schedule(season, raw_root)
     if "game_id" not in df.columns:
         return []
-    if "status_type_completed" in df.columns:
-        df = df.filter(pl.col("status_type_completed") == True)  # noqa: E712
-    elif "status_type_name" in df.columns:
-        df = df.filter(
-            pl.col("status_type_name")
-            .str.to_uppercase()
-            .str.contains("POSTPONED|CANCEL|SUSPENDED|FORFEIT")
-            .fill_null(False)
-            == False  # noqa: E712
-        )
+    done = _completed_filter(df)
+    if done is not None:
+        df = df.filter(done)
     ids = df.get_column("game_id").cast(pl.Int64).cast(pl.Utf8).unique(maintain_order=True)
     return [i for i in ids.to_list() if i]
 

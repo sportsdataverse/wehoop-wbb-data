@@ -246,6 +246,14 @@ def test_cli_an_empty_build_is_rc4_only_when_the_schedule_lists_no_games(
     assert cli.main(args) == cli.BUILD_FAILED_RC
 
 
+def test_cli_an_empty_season_level_build_without_allow_empty_fails(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, "build_season", lambda d, s, **kw: pl.DataFrame())
+    _schedule(tmp_path, [False, False])
+    args = ["--dataset", "game_rosters", "-s", "2025", "-e", "2025", "--raw-root", str(tmp_path)]
+    assert cli.main(args) == cli.BUILD_FAILED_RC
+    assert cli.main([*args, "--allow-empty"]) == cli.NOTHING_BUILT_RC
+
+
 def test_cli_an_empty_build_with_an_unreadable_schedule_fails(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "build_season", lambda d, s, **kw: pl.DataFrame())
     (tmp_path / "wbb").mkdir()

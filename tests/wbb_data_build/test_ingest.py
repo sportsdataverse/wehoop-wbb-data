@@ -104,6 +104,18 @@ NOW = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
         # no completed game at all: plausible whatever the starts
         ({"game_id": [1], "game_json": [False], "status_type_completed": [False],
           "start_date": ["2025-11-02T17:00Z"]}, True),
+        # start dates with seconds (and fractions) parse: an off-season listing stays plausible
+        ({"game_id": [1, 2], "game_json": [False, False], "status_type_completed": [True, False],
+          "start_date": ["2026-01-14T17:00:00Z", "2026-01-14T18:00:00.000Z"]}, True),
+        # ... and an old completed game with seconds is still an outage
+        ({"game_id": [1], "game_json": [False], "status_type_completed": [True],
+          "start_date": ["2026-01-02T17:00:00Z"]}, False),
+        # no Boolean column: the status_type_name fallback finds the old final, so an outage
+        ({"game_id": [1], "game_json": [False], "status_type_name": ["STATUS_FINAL"],
+          "start_date": ["2026-01-02T17:00Z"]}, False),
+        # no Boolean column and every game postponed: nothing completed, plausible
+        ({"game_id": [1], "game_json": [False], "status_type_name": ["STATUS_POSTPONED"],
+          "start_date": ["2026-01-02T17:00Z"]}, True),
     ],
 )  # fmt: skip
 def test_schedule_listing_empty_is_plausible_only_off_season(tmp_path, rows, ok):
