@@ -14,6 +14,8 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from sportsdataverse._basketball_pbp_flags import DESCRIPTOR_SCHEMA
+from sportsdataverse._espn_basketball_roles import ROLE_COLUMNS
 from wbb_data_build.build import build_season
 from wbb_data_build.reshapers import EVENT_ORDER_ENV, second_chance_columns
 
@@ -24,6 +26,9 @@ FX = Path(__file__).parent.parent / "fixtures"
 KEYS = ["game_id", "game_play_number"]
 
 NAME_COLS = ("athlete_name_1", "athlete_name_2", "athlete_name_3")
+
+# sdv-py enrich_release_pbp (#1524): labeled actor roles, shot_distance and the play-text flags
+ENRICH_COLS = (*ROLE_COLUMNS, *DESCRIPTOR_SCHEMA)
 # Deliberately additive (2026-08): ESPN's winprobability section joined onto
 # each play. The released oracle predates it, so it cannot carry these. Listed
 # explicitly rather than widened to a wildcard -- an UNintended new column must
@@ -43,13 +48,20 @@ def _assert_no_invented_line(py: pl.DataFrame) -> None:
     no_line = py.filter(pl.col("game_spread_available") == False)  # noqa: E712
     for c in ("game_spread", "home_team_spread"):
         assert no_line.get_column(c).null_count() == no_line.height, f"{c} set on a no-line row"
+
+
 # sportsdataverse-py #1412: the second-chance play flags the pbp build appends (test_second_chance.py
 # checks their values against a hand count).
 # sportsdataverse-py #1482 (order_repairs), only with SDV_PBP_EVENT_ORDER set: the repaired event
 # order. Absent with the switch off; the parity run covers both.
 ORDER_COLS = ("order_index", "order_source", "order_repair")
 ADDITIVE_COLS = (
-    NAME_COLS + WP_COLS + ("score_source",) + second_chance_columns()["pbp"] + ORDER_COLS
+    NAME_COLS
+    + WP_COLS
+    + ("score_source",)
+    + second_chance_columns()["pbp"]
+    + ORDER_COLS
+    + ENRICH_COLS
 )
 
 
@@ -70,7 +82,11 @@ def test_pbp_parity(season, event_order, tmp_path, monkeypatch):
     oracle = ft_on_the_line_oracle(
         FX / "released" / f"play_by_play_{season}.parquet", tmp_path / "oracle"
     )
-    sample = [c for c in pl.read_parquet_schema(str(oracle)) if c not in KEYS and c not in SCORE_COLS + LINE_COLS]
+    sample = [
+        c
+        for c in pl.read_parquet_schema(str(oracle))
+        if c not in KEYS and c not in SCORE_COLS + LINE_COLS
+    ]
     assert "score_source" in py.columns
     present = set(ORDER_COLS) & set(py.columns)
     assert present == (set(ORDER_COLS) if event_order else set()), present
