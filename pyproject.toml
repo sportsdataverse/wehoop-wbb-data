@@ -33,8 +33,10 @@ docs = [
 # event-order republish: the published order was diffed at 5c82945c (sdv-py
 # #1482 order_repairs, #1493 the WP compile following order_index), then re-pinned to 0373295 (sdv-py #1498), and a later
 # commit needs a re-diff before it may publish. Move the pin deliberately.
+# Moved to a086acc (sdv-py #1524/#1528, the pbp descriptor flags): the only basketball commits since
+# 0373295 append columns after the order step (#1524, #1528) or drop player injuries (#1508); no row moves.
 [tool.uv.sources]
-sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", rev = "0373295986b39414d31436ec99b2c3c3bbc3b633" }
+sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", rev = "a086acc5a925c8134c5c994c5d90d84e229b3bd8" }
 
 [build-system]
 requires = ["setuptools>=68"]
