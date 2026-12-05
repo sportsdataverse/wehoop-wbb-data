@@ -15,7 +15,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 from wbb_data_build.build import build_season
-from wbb_data_build.reshapers import second_chance_columns
+from wbb_data_build.reshapers import EVENT_ORDER_ENV, second_chance_columns
 
 from tests.wbb_data_build._parity_helpers import assert_parquet_parity, ft_on_the_line_oracle
 
@@ -45,11 +45,18 @@ def _assert_no_invented_line(py: pl.DataFrame) -> None:
         assert no_line.get_column(c).null_count() == no_line.height, f"{c} set on a no-line row"
 # sportsdataverse-py #1412: the second-chance play flags the pbp build appends (test_second_chance.py
 # checks their values against a hand count).
-ADDITIVE_COLS = NAME_COLS + WP_COLS + ("score_source",) + second_chance_columns()["pbp"]
+# sportsdataverse-py #1482 (order_repairs), only with SDV_PBP_EVENT_ORDER set: the repaired event
+# order. Absent with the switch off; the parity run covers both.
+ORDER_COLS = ("order_index", "order_source", "order_repair")
+ADDITIVE_COLS = (
+    NAME_COLS + WP_COLS + ("score_source",) + second_chance_columns()["pbp"] + ORDER_COLS
+)
 
 
+@pytest.mark.parametrize("event_order", ["", "1"], ids=["order_off", "order_on"])
 @pytest.mark.parametrize("season", [2025, 2026])
-def test_pbp_parity(season, tmp_path):
+def test_pbp_parity(season, event_order, tmp_path, monkeypatch):
+    monkeypatch.setenv(EVENT_ORDER_ENV, event_order)
     # Production path: build_season owns the R arrange(desc(game_date)) sort.
     py = build_season("pbp", season, base=tmp_path, raw_root=FX / "raw")
     # Additive name columns (2026-07): joined per game from boxscore.players.
@@ -65,6 +72,8 @@ def test_pbp_parity(season, tmp_path):
     )
     sample = [c for c in pl.read_parquet_schema(str(oracle)) if c not in KEYS and c not in SCORE_COLS + LINE_COLS]
     assert "score_source" in py.columns
+    present = set(ORDER_COLS) & set(py.columns)
+    assert present == (set(ORDER_COLS) if event_order else set()), present
     _assert_no_invented_line(py)
     for c in SCORE_COLS + LINE_COLS:  # left the value comparison; keep the dtype contract
         assert py.schema[c] == pl.read_parquet_schema(str(oracle))[c], c

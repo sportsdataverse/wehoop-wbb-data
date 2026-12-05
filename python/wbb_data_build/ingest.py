@@ -22,6 +22,7 @@ import io
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import polars as pl
@@ -81,20 +82,40 @@ def raw_root(explicit: str | Path | None = None) -> Path | str:
 
 
 #: Statuses worth retrying: throttling + transient server errors. A 404 is a
-#: genuinely-missing file and stays an immediate ``None``.
+#: genuinely-missing file and stays an immediate ``None``; a rate-limit 403 (below) retries too.
 _RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 _RETRY_ATTEMPTS = 5
+#: ``Retry-After`` is honoured up to this many seconds, so a hostile or odd header cannot stall a run.
+_RETRY_AFTER_CAP = 120.0
+
+
+class RawFetchError(OSError):
+    """A raw fetch that FAILED (retries exhausted, or a non-404 refusal): the answer is unknown.
+
+    Distinct from ``None`` (a 404, the file is not there): a failed fetch must never be read as
+    a missing game or an unlisted season.
+    """
+
+
+def _is_rate_limit_403(resp) -> bool:
+    if resp.status_code != 403:
+        return False
+    h = resp.headers
+    if h.get("Retry-After") or str(h.get("X-RateLimit-Remaining", "")) == "0":
+        return True
+    return "rate limit" in (resp.text or "")[:500].lower()
 
 
 def _http_get_bytes(url: str) -> bytes | None:
-    """GET ``url`` -> bytes; ``None`` on genuine absence or exhausted retries.
+    """GET ``url`` -> bytes; ``None`` only for a 404; ``RawFetchError`` when the fetch failed.
 
     Throttling is NOT absence: a bulk backfill at 16 workers gets 429s from
     raw.githubusercontent, and the original any-non-200 -> ``None`` treated
     those as "game does not exist" -- the 2003:2013 re-extraction silently
-    compiled 2012/2013 to ~40 games each. 429/5xx now retry with exponential
-    backoff (honoring ``Retry-After``), and exhausted retries are LOGGED so
-    throttling can never silently thin a season again.
+    compiled 2012/2013 to ~40 games each. A ``requests.RequestException`` (reset, truncated
+    body), 429, 5xx and a rate-limit 403 retry with exponential backoff (``Retry-After``
+    honoured, capped at :data:`_RETRY_AFTER_CAP`); once the attempts run out, or on any other
+    non-200 (401, a plain 403), it raises :class:`RawFetchError` instead of returning ``None``.
     """
     import time
 
@@ -104,27 +125,32 @@ def _http_get_bytes(url: str) -> bytes | None:
     pat = os.environ.get("GITHUB_PAT") or os.environ.get("GH_TOKEN")
     if pat and url.startswith("https://api.github.com/"):
         headers["Authorization"] = f"token {pat}"
+    status: object = "request-error"
     for attempt in range(_RETRY_ATTEMPTS):
+        resp = None
         try:
             resp = requests.get(url, headers=headers, timeout=60)
-        except requests.RequestException:
-            resp = None
-        if resp is not None and resp.status_code == 200:
-            return resp.content
-        if resp is not None and resp.status_code not in _RETRY_STATUSES:
-            return None  # 404 etc: genuinely absent, not transient
+        except requests.RequestException as exc:
+            status = type(exc).__name__
+        if resp is not None:
+            status = resp.status_code
+            if resp.status_code == 200:
+                return resp.content
+            if resp.status_code == 404:
+                return None  # genuinely absent, not transient
+            if resp.status_code not in _RETRY_STATUSES and not _is_rate_limit_403(resp):
+                raise RawFetchError(f"GET {url}: HTTP {resp.status_code}")
         if attempt == _RETRY_ATTEMPTS - 1:
             break
         retry_after = 0.0
         if resp is not None:
             try:
-                retry_after = float(resp.headers.get("Retry-After", 0))
+                retry_after = min(float(resp.headers.get("Retry-After", 0)), _RETRY_AFTER_CAP)
             except (TypeError, ValueError):
                 retry_after = 0.0
         time.sleep(max(retry_after, 2.0 * (2**attempt)))
-    status = resp.status_code if resp is not None else "request-error"
     log.warning("GET %s failed after %d attempts (last: %s)", url, _RETRY_ATTEMPTS, status)
-    return None
+    raise RawFetchError(f"GET {url}: failed after {_RETRY_ATTEMPTS} attempts (last: {status})")
 
 
 def _cache_root() -> Path:
@@ -136,11 +162,18 @@ def _read_season_schedule(season: int, root: Path | str) -> pl.DataFrame | None:
     rel = f"wbb/schedules/parquet/wbb_schedule_{season}.parquet"
     if isinstance(root, Path):
         f = root / rel
-        return pl.read_parquet(f) if f.exists() else None
-    body = _http_get_bytes(f"{root}/{rel}")
-    if body is None:
-        return None
-    return pl.read_parquet(io.BytesIO(body))
+        if not f.exists():
+            return None
+        source: Path | io.BytesIO = f
+    else:
+        body = _http_get_bytes(f"{root}/{rel}")
+        if body is None:
+            return None
+        source = io.BytesIO(body)
+    try:
+        return pl.read_parquet(source)
+    except Exception as exc:  # noqa: BLE001 - corrupt file or a non-parquet 200 body
+        raise RawFetchError(f"season {season}: the raw schedule at {root}/{rel} is not readable parquet: {exc}") from exc
 
 
 def season_schedule(season: int, *, raw_root: str | Path | None = None) -> pl.DataFrame | None:
@@ -154,13 +187,96 @@ def season_schedule(season: int, *, raw_root: str | Path | None = None) -> pl.Da
     return _read_season_schedule(season, _resolve_root(raw_root))
 
 
-def season_game_ids(season: int, *, raw_root: str | Path | None = None) -> list[int]:
-    """Game ids for ``season`` that have a final.json (R: ``game_json == TRUE``)."""
+#: An empty ``game_json`` listing is only plausible (an off-season date) when no listed game started
+#: more than this many hours ago; a mid-season outage that flips every ``game_json`` to False is not.
+EMPTY_GRACE_HOURS = 36
+
+
+def _completed_filter(df: pl.DataFrame) -> pl.Expr | None:
+    """The "completed game" predicate: the Boolean column, else the ``status_type_name`` fallback.
+
+    ``None`` when the schedule carries neither column.
+    """
+    if "status_type_completed" in df.columns:
+        return pl.col("status_type_completed") == True  # noqa: E712
+    if "status_type_name" in df.columns:
+        return (
+            pl.col("status_type_name")
+            .str.to_uppercase()
+            .str.contains("POSTPONED|CANCEL|SUSPENDED|FORFEIT")
+            .fill_null(False)
+            == False  # noqa: E712
+        )
+    return None
+
+
+def _empty_listing_is_plausible(df: pl.DataFrame, now: datetime | None = None) -> bool:
+    """True when a schedule that lists no ``game_json`` game can be an off-season date.
+
+    Plausible when the schedule has no completed game, or no COMPLETED game started more than
+    :data:`EMPTY_GRACE_HOURS` ago. Only completed games count: an old game that never finished
+    (cancelled, postponed) must not turn an early-season day into a failure. A missing or
+    unparseable start counts as started, so an outage in January never reads like October.
+    """
+    done = _completed_filter(df)
+    if done is None or df.filter(done).height == 0:
+        return True
+    df = df.filter(done)
+    cutoff = (now or datetime.now(timezone.utc)) - timedelta(hours=EMPTY_GRACE_HOURS)
+    if "start_date" not in df.columns:
+        return False
+    # ISO 8601 UTC with or without seconds; anything else stays null and counts as started.
+    raw = pl.col("start_date").cast(pl.String)
+    start = pl.coalesce(
+        raw.str.to_datetime("%Y-%m-%dT%H:%MZ", time_zone="UTC", strict=False),
+        raw.str.to_datetime("%Y-%m-%dT%H:%M:%SZ", time_zone="UTC", strict=False),
+        raw.str.to_datetime("%Y-%m-%dT%H:%M:%S%.fZ", time_zone="UTC", strict=False),
+    )
+    return not df.select((start.is_null() | (start < pl.lit(cutoff))).any()).item()
+
+
+def schedule_listing(
+    season: int, *, raw_root: str | Path | None = None, now: datetime | None = None
+) -> tuple[list[int] | None, bool]:
+    """``(ids, empty_ok)``: the ``game_json`` game ids, or ``None``, and whether an empty list is plausible.
+
+    ``ids`` is ``None`` when the schedule is absent or its fetch failed (never an off-season date).
+    ``empty_ok`` is True only for ``ids == []`` on a schedule that passes
+    :func:`_empty_listing_is_plausible`.
+    """
     df = _read_season_schedule(season, _resolve_root(raw_root))
     if df is None:
-        return []
-    df = df.filter(pl.col("game_json") == True)  # noqa: E712
-    return df.get_column("game_id").cast(pl.Int64).to_list()
+        return None, False
+    ids = df.filter(pl.col("game_json") == True).get_column("game_id").cast(pl.Int64).to_list()  # noqa: E712
+    return ids, (not ids) and _empty_listing_is_plausible(df, now)
+
+
+def listed_game_ids(season: int, *, raw_root: str | Path | None = None) -> list[int] | None:
+    """Game ids for ``season`` that have a final.json, or ``None`` if the schedule could not be read.
+
+    ``None`` (the schedule file is absent, or a 404) is distinct from ``[]`` (the schedule loaded and
+    lists no ``game_json`` game): the build fails the first, and excuses the second only under
+    ``allow_empty`` and :func:`schedule_listing`'s plausibility rule.
+    """
+    return schedule_listing(season, raw_root=raw_root)[0]
+
+
+def _require_schedule(season: int, raw_root: str | Path | None) -> pl.DataFrame:
+    root = _resolve_root(raw_root)
+    df = _read_season_schedule(season, root)
+    if df is None:
+        raise RawFetchError(f"season {season}: the raw schedule is missing or unreadable at {root}")
+    return df
+
+
+def season_game_ids(season: int, *, raw_root: str | Path | None = None) -> list[int]:
+    """Game ids for ``season`` that have a final.json (R: ``game_json == TRUE``).
+
+    Raises:
+        RawFetchError: The schedule is missing (a 404 included) or unreadable; never ``[]``.
+    """
+    df = _require_schedule(season, raw_root)
+    return df.filter(pl.col("game_json") == True).get_column("game_id").cast(pl.Int64).to_list()  # noqa: E712
 
 
 def season_completed_game_ids(season: int, *, raw_root: str | Path | None = None) -> list[str]:
@@ -170,20 +286,16 @@ def season_completed_game_ids(season: int, *, raw_root: str | Path | None = None
     filters to completed games (``status_type_completed`` truthy, with the
     ``status_type_name`` regex fallback) and returns ids as strings, matching
     the R producer's ``as.character(unique(game_id))``.
+
+    Raises:
+        RawFetchError: The schedule is missing (a 404 included) or unreadable; never ``[]``.
     """
-    df = _read_season_schedule(season, _resolve_root(raw_root))
-    if df is None or "game_id" not in df.columns:
+    df = _require_schedule(season, raw_root)
+    if "game_id" not in df.columns:
         return []
-    if "status_type_completed" in df.columns:
-        df = df.filter(pl.col("status_type_completed") == True)  # noqa: E712
-    elif "status_type_name" in df.columns:
-        df = df.filter(
-            pl.col("status_type_name")
-            .str.to_uppercase()
-            .str.contains("POSTPONED|CANCEL|SUSPENDED|FORFEIT")
-            .fill_null(False)
-            == False  # noqa: E712
-        )
+    done = _completed_filter(df)
+    if done is not None:
+        df = df.filter(done)
     ids = df.get_column("game_id").cast(pl.Int64).cast(pl.Utf8).unique(maintain_order=True)
     return [i for i in ids.to_list() if i]
 
@@ -204,13 +316,13 @@ def season_dir_ids(subdir: str, season: int, *, raw_root: str | Path | None = No
         return [int(n) for n in names if n.isdigit()]
     body = _http_get_bytes(f"{_RAW_TREES_API}wbb/{subdir}/json/{season}")
     if body is None:
-        return []
+        return []  # a 404: the directory is not there
     try:
         listing = json.loads(body)
-    except json.JSONDecodeError:
-        return []
+    except json.JSONDecodeError as exc:
+        raise RawFetchError(f"git tree listing of wbb/{subdir}/json/{season} is not JSON") from exc
     if not isinstance(listing, dict) or not isinstance(listing.get("tree"), list):
-        return []
+        raise RawFetchError(f"git tree listing of wbb/{subdir}/json/{season} has no tree")
     if listing.get("truncated"):
         raise RuntimeError(f"git tree listing of wbb/{subdir}/json/{season} is truncated")
     stems = sorted(

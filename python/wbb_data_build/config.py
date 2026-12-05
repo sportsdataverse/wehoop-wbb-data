@@ -204,7 +204,16 @@ REGISTRY: dict[str, DatasetSpec] = {
 # payloads hold career totals, not one season; those assets were withdrawn on
 # 2026-11-13 (owner decision 2026-11-17), and the raw repo still has the JSON,
 # so without this floor a backfill would republish them.
-FIRST_SEASON: dict[str, int] = {"player_season_stats": 2010}
+#
+# ESPN ships no play-by-play or boxscore payload before the 2004 season (the raw repo lists
+# 2001-2003 games, every one reshapes to no rows, and the release assets start at 2004), so a
+# backfill from an earlier season now stops there with the floor named, not with "0 of N reshaped".
+FIRST_SEASON: dict[str, int] = {
+    "player_season_stats": 2010,
+    "pbp": 2004,
+    "team_box": 2004,
+    "player_box": 2004,
+}
 
 # Keyed by tag, not dataset -- several datasets can share one tag.
 # The publish tests assert every REGISTRY tag has an entry, so a new dataset

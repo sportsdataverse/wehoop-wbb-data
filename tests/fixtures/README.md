@@ -76,3 +76,14 @@ All released oracles below are downloaded from the matching
   (repo `main` at 5cd5aad1), before the second-chance columns existed. Chosen because sportsdataverse-py
   hand-counted it play by play (`tests/fixtures/second_chance/hand_counts.yaml`, key `wbb_401724564`);
   `tests/wbb_data_build/test_second_chance.py` asserts the producer's columns against that count.
+
+## Captured 2026-12-04 (ESPN event-order repair)
+
+- **`order_repair_401598160.json.gz`**: the raw ESPN payload of game `401598160`
+  (2023-24, team 46 vs team 2379, played 2023-11-07), gzipped verbatim from
+  `wehoop-wbb-raw` `wbb/json/final/401598160.json` (raw commit `33de7243512`,
+  2024-04-06). ESPN's scores are rebuilt for this game, and sdv-py's R2 repair
+  moves one putback rebound (array position 137) before the layup it set up
+  (136). Read by `tests/wbb_data_build/test_event_order.py`.
+- **Selection method**: the first 2024 games, scanned in schedule order, whose
+  repaired order changes a second-chance count (`401598160` was the first).
