@@ -153,4 +153,8 @@ jobs:
         shell: bash
         env:
           SDV_PY_DIR: ${{ github.workspace }}/.sdv-py
+          # SDV_PBP_EVENT_ORDER is pinned off here (it is on by default): the R oracle is ESPN's array
+          # order, so a Python pbp in the repaired event order (and the box second-chance counts read
+          # from it) would differ from it by design. The parity join is on (game_id, game_play_number).
+          SDV_PBP_EVENT_ORDER: "0"
         run: bash ops/output_parity.sh -d "${DATASET}" -s "${SEASON}"

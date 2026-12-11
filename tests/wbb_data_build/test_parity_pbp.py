@@ -53,7 +53,7 @@ def _assert_no_invented_line(py: pl.DataFrame) -> None:
 
 # sportsdataverse-py #1412: the second-chance play flags the pbp build appends (test_second_chance.py
 # checks their values against a hand count).
-# sportsdataverse-py #1482 (order_repairs), only with SDV_PBP_EVENT_ORDER set: the repaired event
+# sportsdataverse-py #1482 (order_repairs), on unless SDV_PBP_EVENT_ORDER=0: the repaired event
 # order. Absent with the switch off; the parity run covers both.
 ORDER_COLS = ("order_index", "order_source", "order_repair")
 ADDITIVE_COLS = (
@@ -66,7 +66,7 @@ ADDITIVE_COLS = (
 )
 
 
-@pytest.mark.parametrize("event_order", ["", "1"], ids=["order_off", "order_on"])
+@pytest.mark.parametrize("event_order", ["0", "1"], ids=["order_off", "order_on"])
 @pytest.mark.parametrize("season", [2025, 2026])
 def test_pbp_parity(season, event_order, tmp_path, monkeypatch):
     monkeypatch.setenv(EVENT_ORDER_ENV, event_order)
@@ -90,7 +90,7 @@ def test_pbp_parity(season, event_order, tmp_path, monkeypatch):
     ]
     assert "score_source" in py.columns
     present = set(ORDER_COLS) & set(py.columns)
-    assert present == (set(ORDER_COLS) if event_order else set()), present
+    assert present == (set(ORDER_COLS) if event_order == "1" else set()), present
     _assert_no_invented_line(py)
     for c in SCORE_COLS + LINE_COLS:  # left the value comparison; keep the dtype contract
         assert py.schema[c] == pl.read_parquet_schema(str(oracle))[c], c
