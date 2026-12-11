@@ -13,6 +13,7 @@ from pathlib import Path
 
 import polars as pl
 from wbb_data_build.build import build_season
+from wbb_data_build.reshapers import EVENT_ORDER_ENV
 
 from tests.wbb_data_build._parity_helpers import (
     assert_parquet_parity,
@@ -32,7 +33,9 @@ ADDITIVE_COLS = (
 )
 
 
-def test_shots_parity_2026(tmp_path):
+def test_shots_parity_2026(tmp_path, monkeypatch):
+    # The oracle is ESPN's array order: build the pbp with the event order off (it is on by default).
+    monkeypatch.setenv(EVENT_ORDER_ENV, "0")
     # Production path: shots read the built pbp parquet under the same base.
     build_season("pbp", 2026, base=tmp_path, raw_root=FX / "raw")
     py = build_season("shots", 2026, base=tmp_path, raw_root=FX / "raw")
