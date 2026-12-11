@@ -15,6 +15,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 from sportsdataverse._basketball_pbp_flags import DESCRIPTOR_SCHEMA
+from sportsdataverse._basketball_possession_context import ESPN_CONTEXT_SCHEMA
 from sportsdataverse._espn_basketball_roles import ROLE_COLUMNS
 from wbb_data_build.build import build_season
 from wbb_data_build.reshapers import EVENT_ORDER_ENV, second_chance_columns
@@ -28,7 +29,7 @@ KEYS = ["game_id", "game_play_number"]
 NAME_COLS = ("athlete_name_1", "athlete_name_2", "athlete_name_3")
 
 # sdv-py enrich_release_pbp (#1524): labeled actor roles, shot_distance and the play-text flags
-ENRICH_COLS = (*ROLE_COLUMNS, *DESCRIPTOR_SCHEMA)
+ENRICH_COLS = (*ROLE_COLUMNS, *DESCRIPTOR_SCHEMA, *ESPN_CONTEXT_SCHEMA)
 # Deliberately additive (2026-08): ESPN's winprobability section joined onto
 # each play. The released oracle predates it, so it cannot carry these. Listed
 # explicitly rather than widened to a wildcard -- an UNintended new column must
