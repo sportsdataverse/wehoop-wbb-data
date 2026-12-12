@@ -37,7 +37,7 @@ docs = [
 # touching code this build imports append columns after the order step (#1524, #1528) or drop player injuries
 # (#1508); no row moves.
 [tool.uv.sources]
-sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", rev = "f24a908be733e16f1642d6e6d83aa2db457d1a35" }
+sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", rev = "d790cf2581637c1b19396b62dbeb0f058fbd32fe" }
 
 [build-system]
 requires = ["setuptools>=68"]
