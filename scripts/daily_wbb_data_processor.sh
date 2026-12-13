@@ -115,6 +115,7 @@ sdv_commit_push() {
     if ! git rebase --merge origin/main >/dev/null 2>&1; then
       git rebase --abort >/dev/null 2>&1 || true
       echo "::error ::cannot rebase onto origin/main for: $msg"
+      git reset -q origin/main  # un-commit, as below
       return 1
     fi
   done
@@ -295,8 +296,11 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
     echo "season $i EXIT=$SEASON_RC"
     # Commit whatever datasets succeeded even if one step errored -- the
     # per-dataset tryCatch/warning handling keeps partial output usable.
-    sdv_commit_push "WBB Data update (Start: $i End: $i)" wbb || PUSH_RC=1
+    sdv_commit_push "WBB Data update (Start: $i End: $i)" wbb || echo 1 > "/tmp/_push_rc_${i}"
   } 2>&1 | tee "$TMPLOG"
+  # A pipeline stage is a subshell: a return code set inside the tee'd block is lost, so
+  # the block records a failed tree push in this file and the parent reads it back.
+  [ -s "/tmp/_push_rc_${i}" ] && PUSH_RC=1; rm -f "/tmp/_push_rc_${i}"
 
   RSCRIPT_RC=$(sed 's/RSCRIPT_RC=//' "/tmp/_rc_${i}" 2>/dev/null); rm -f "/tmp/_rc_${i}"
   cp "$TMPLOG" "$LOGFILE"
