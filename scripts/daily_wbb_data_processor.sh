@@ -302,6 +302,9 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
     echo "season $i EXIT=$SEASON_RC"
     # Commit whatever datasets succeeded even if one step errored -- the
     # per-dataset tryCatch/warning handling keeps partial output usable.
+    # Owner, 2026-12-13: warn, never fail, once a pbp parquet passes 97 MiB, the
+    # point to split the season file before GitHub's 100 MiB limit refuses the push.
+    find wbb/pbp -name '*.parquet' -size +97M -exec printf '::warning ::%s is over 97 MiB (GitHub refuses 100 MiB): split the season file\n' {} \; 2>/dev/null || true
     sdv_commit_push "WBB Data update (Start: $i End: $i)" wbb || echo 1 > "/tmp/_push_rc_${i}"
   } 2>&1 | tee "$TMPLOG"
   # A pipeline stage is a subshell: a return code set inside the tee'd block is lost, so
