@@ -11,6 +11,7 @@ WBB assets), and upserts the ``{league}_{dataset}_in_data_repo.csv`` manifest.
 
 from __future__ import annotations
 
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -28,6 +29,21 @@ from wbb_data_build.ids import canonicalize_ids
 from wbb_data_build.models import add_declared_columns
 
 _LEAGUE = "wbb"
+
+# NM-0206 / NM-0391 (owner: compress as hard as possible, no size guard). Benchmarked on
+# play_by_play_2026 (2.82M rows x 172 cols, see the PR): zstd 19 with polars' default
+# row groups wrote 99.6 MiB; 1M-row groups 96.1; 1M-row groups + 16 MiB data pages
+# 93.0, identical data, ~25 s per write. zstd 22 saves <0.1% for ~40% more time, and
+# pyarrow's writer (dictionary, DELTA_BINARY_PACKED, BYTE_STREAM_SPLIT) wrote 99.7-121 MiB.
+PARQUET_WRITE_OPTS = {
+    "compression": "zstd",
+    "compression_level": 19,
+    "row_group_size": 1_000_000,
+    "data_page_size": 16 * 1024 * 1024,
+}
+# Warn as a growing season nears GitHub's 100 MiB file limit. No refusal here: a file
+# over the limit is written, and the processor's push fails on it (GH001).
+GIT_FILE_WARN = 90 * 1024 * 1024
 
 log = get_logger()
 
@@ -92,9 +108,21 @@ def write_dataset(
     pq_dir = root / "parquet"
     pq_dir.mkdir(parents=True, exist_ok=True)
     pq = pq_dir / f"{spec.stem}_{season}.parquet"
-    # zstd 19, not the default 3: play_by_play_2026 is 91.9 MiB at 3 and 73.0 at 19
-    # (identical round-trip, ~35 s), and GitHub rejects any tracked file over 100 MiB.
-    df.write_parquet(pq, compression="zstd", compression_level=19)
+    # Temp + os.replace: a crashed write must never leave a partial file in the tree,
+    # because the daily processor commits the tree whatever the build's exit code.
+    for stale in pq_dir.glob(f"{pq.name}.*.tmp"):  # left by a killed run (OOM, SIGKILL)
+        stale.unlink(missing_ok=True)
+    tmp = pq.with_name(f"{pq.name}.{os.getpid()}.tmp")  # per-process: no shared temp
+    try:
+        df.write_parquet(tmp, **PARQUET_WRITE_OPTS)
+        size = tmp.stat().st_size
+        if size > GIT_FILE_WARN:
+            log.warning(
+                "%s is %s, within 10%% of GitHub's 100 MiB file limit", pq.name, human_size(size)
+            )
+        os.replace(tmp, pq)
+    finally:
+        tmp.unlink(missing_ok=True)  # a failed or interrupted write leaves no partial file
     csv = None
     if spec.write_tree_csv:
         csv_dir = root / "csv"
