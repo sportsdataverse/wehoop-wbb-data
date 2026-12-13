@@ -175,3 +175,5 @@ wbb/*/csv/
 **/.pytest_cache/
 .venv/
 **/.venv/
+# io.py atomic-write temps: never commit a partial parquet
+*.tmp

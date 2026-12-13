@@ -98,39 +98,39 @@ sdv_commit_push() {
   # cfb_player_stats_logfile_2026.log at 105 MB). A no-op where the droplet helper is absent.
   [ -x "${SDV_ROTATE_LOGS:-/mnt/sdv_repos/bin/rotate_tracked_logs.sh}" ] && "${SDV_ROTATE_LOGS:-/mnt/sdv_repos/bin/rotate_tracked_logs.sh}" -- "$@"
   git add -- "$@" >/dev/null 2>&1 || true
-  # Never commit a file over 95 MiB: GitHub rejects any blob over 100 MiB and the rejected
-  # commit then rides along in every later push. play_by_play_2027 is projected at ~85-105 MB
-  # by season's end (F5, owner 2026-12-05: guard, then split the season file if this fires).
-  # The tree copy stays stale (the release still publishes) and the job fails loudly.
-  local big oversize=0
-  big=$(find "$@" -type f -size +95M 2>/dev/null)
-  if [ -n "$big" ]; then
-    echo "::error ::over 95 MiB, left unstaged -- split the season file (F5): $(echo $big)"
-    # shellcheck disable=SC2086  # repo paths carry no spaces
-    git reset -q -- $big
-    oversize=1
-  fi
   if git diff --cached --quiet; then
     echo "nothing to commit for: $msg"
-    return $oversize
+    return 0
   fi
   git commit -m "$msg" >/dev/null || { echo "::warning ::commit failed: $msg"; return 1; }
 
-  local attempt
+  local attempt out
   for attempt in 1 2 3; do
-    if git push origin HEAD >/dev/null 2>&1; then
+    if out=$(git push origin HEAD 2>&1); then
       echo "pushed: $msg (attempt $attempt)"
-      return $oversize
+      return 0
     fi
+    case $out in *GH001*) break ;; esac  # a file over 100 MiB: retrying cannot succeed
     echo "push rejected (attempt $attempt); syncing with origin"
     git fetch --quiet origin main || true
     if ! git rebase --merge origin/main >/dev/null 2>&1; then
       git rebase --abort >/dev/null 2>&1 || true
       echo "::error ::cannot rebase onto origin/main for: $msg"
+      git reset -q --keep HEAD~1 || git reset -q HEAD~1  # drop our commit, as below
       return 1
     fi
   done
-  echo "::error ::push still rejected after 3 attempts: $msg"
+  # No size guard before the push (owner, NM-0206/NM-0391): a file over GitHub's 100 MiB limit
+  # is rejected here (GH001) and fails the run, with GitHub's reason in the annotation. Then
+  # drop our commit AND its file changes (--keep leaves unrelated edits alone): the release
+  # already has the file, and a rejected blob left in the tree would ride along in this run's
+  # later pushes. HEAD~1, never origin/main: after a failed rebase HEAD sits on the old base,
+  # and resetting to origin/main would leave files that undo other writers' pushes.
+  local reason
+  reason=$(printf '%s\n' "$out" | grep -m1 -E 'GH001|exceeds|declined|error:')
+  echo "::error ::push still rejected after $attempt attempt(s): $msg${reason:+ -- $reason}"
+  printf '%s\n' "$out" | tail -n 5
+  git reset -q --keep HEAD~1 || git reset -q HEAD~1
   return 1
 }
 
@@ -302,8 +302,11 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
     echo "season $i EXIT=$SEASON_RC"
     # Commit whatever datasets succeeded even if one step errored -- the
     # per-dataset tryCatch/warning handling keeps partial output usable.
-    sdv_commit_push "WBB Data update (Start: $i End: $i)" wbb || PUSH_RC=1
+    sdv_commit_push "WBB Data update (Start: $i End: $i)" wbb || echo 1 > "/tmp/_push_rc_${i}"
   } 2>&1 | tee "$TMPLOG"
+  # A pipeline stage is a subshell: a return code set inside the tee'd block is lost, so
+  # the block records a failed tree push in this file and the parent reads it back.
+  [ -s "/tmp/_push_rc_${i}" ] && PUSH_RC=1; rm -f "/tmp/_push_rc_${i}"
 
   RSCRIPT_RC=$(sed 's/RSCRIPT_RC=//' "/tmp/_rc_${i}" 2>/dev/null); rm -f "/tmp/_rc_${i}"
   cp "$TMPLOG" "$LOGFILE"
