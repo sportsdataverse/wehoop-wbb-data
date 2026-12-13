@@ -33,7 +33,7 @@ _LEAGUE = "wbb"
 # NM-0206 / NM-0391 (owner: compress as hard as possible, no size guard). Benchmarked on
 # play_by_play_2026 (2.82M rows x 172 cols, see the PR): zstd 19 with polars' default
 # row groups wrote 99.6 MiB; 1M-row groups 96.1; 1M-row groups + 16 MiB data pages
-# 93.0, identical data, ~25 s per write. zstd 22 saves <0.1% for ~40% more time, and
+# 93.0, identical data, ~25 s per write. zstd 22 saves <0.1% for ~50% more time, and
 # pyarrow's writer (dictionary, DELTA_BINARY_PACKED, BYTE_STREAM_SPLIT) wrote 99.7-121 MiB.
 PARQUET_WRITE_OPTS = {
     "compression": "zstd",
