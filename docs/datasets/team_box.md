@@ -8,7 +8,7 @@
 | **Release tag** | [`espn_womens_college_basketball_team_boxscores`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_team_boxscores) |
 | **File stem** | `team_box_{season}.{parquet,csv,rds}` |
 | **Seasons built** | 2004–2027 (24 seasons) |
-| **Last published** | 2026-12-13 (newest release asset) |
+| **Last published** | 2026-12-14 (newest release asset) |
 | **Tag created** | 2023-03-30 |
 | **Release assets** | 76 |
 
@@ -150,4 +150,4 @@
 | 2024 | 11,796 | 2026-12-11 23:12:09 UTC |
 | 2025 | 11,252 | 2026-12-11 23:57:36 UTC |
 | 2026 | 12,058 | 2026-12-12 00:41:26 UTC |
-| 2027 | 4,248 | 2026-12-13 23:06:46 UTC |
+| 2027 | 4,412 | 2026-12-14 12:18:47 UTC |
