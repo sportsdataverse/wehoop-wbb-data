@@ -38,6 +38,11 @@ on:
         description: "Use the python wbb_data_build processor (default). Set false to roll back to the R processor."
         type: boolean
         default: true
+      derived_only:
+        required: false
+        description: "Build and PUBLISH only rolling_windows, metric_curves and percentiles for these seasons, from the committed tree (a backfill)"
+        type: boolean
+        default: false
       skip_publish_guard:
         required: false
         description: "Publish even if a file lost rows, games, columns or ids the release has (only for a correction meant to remove data)"
@@ -140,13 +145,17 @@ jobs:
           # SDV_PBP_EVENT_ORDER: the ESPN pbp event order (python/wbb_data_build/reshapers.py) is ON unless
           # the repo variable is "0" (an unset variable arrives empty, which is on).
           SDV_PBP_EVENT_ORDER: ${{ vars.SDV_PBP_EVENT_ORDER }}
+          # The daily run builds and publishes the derived datasets only when this repo variable is "1".
+          SDV_PUBLISH_DERIVED: ${{ vars.SDV_PUBLISH_DERIVED }}
         run: |
           # Python is the production default (unchanged). use_python_build=false
           # selects the R path within the SAME processor -- there is no longer a
           # separate daily_wbb_R_processor.sh, so the two paths cannot drift in
           # season handling, logging, or the load-bearing commit format.
           # Cron / repository_dispatch pass no inputs, so they take the python path.
-          if [ "${{ inputs.use_python_build }}" = "false" ]; then
+          if [ "${{ inputs.derived_only }}" = "true" ]; then
+            bash scripts/daily_wbb_data_processor.sh -s ${{ env.START_YEAR }} -e ${{ env.END_YEAR }} -l derived
+          elif [ "${{ inputs.use_python_build }}" = "false" ]; then
             bash scripts/daily_wbb_data_processor.sh -s ${{ env.START_YEAR }} -e ${{ env.END_YEAR }} -l R
           else
             bash scripts/daily_wbb_data_processor.sh -s ${{ env.START_YEAR }} -e ${{ env.END_YEAR }} -l python

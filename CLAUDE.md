@@ -20,6 +20,7 @@ over HTTP (the 58GB raw repo is never cloned), caching under `.wbb_raw_cache/`.
 ```sh
 bash scripts/daily_wbb_data_processor.sh -s 2025 -e 2025       # full daily compile (CI entry point)
 bash scripts/daily_wbb_data_processor.sh -s 2025 -e 2025 -l R  # full-R fallback path (manual only)
+bash scripts/daily_wbb_data_processor.sh -s 2004 -e 2026 -l derived  # build + PUBLISH only the three derived datasets
 Rscript R/espn_wbb_01_pbp_creation.R -s 2025 -e 2025           # any single R creation script
 ```
 
@@ -28,6 +29,18 @@ fallback keeps `espn_wbb_01`-`03` + `07`-`12` (no R counterpart for
 player_core/schedules/shots). The crosswalks `wbb_13_team_crosswalk`,
 `wbb_14_schedule_crosswalk` and `wbb_15_player_crosswalk` are Python in the
 default path; their R scripts stay as the `-l R` rollback.
+
+Three **derived** datasets (16-18) come last, from sportsdataverse-py's
+`analytics` functions: `rolling_windows` (each shooter's last 50 / 200 attempts,
+from the tree's shots of every season since 2004 + schedules), `metric_curves`
+(FG% by shot distance, from the `ncaa_wbb_shots` release, 2019 on) and
+`percentiles` (99-rung ladders of team-game rates, from team_box + schedules).
+The daily run builds and publishes them only when the repo variable
+`SDV_PUBLISH_DERIVED` is `1`; a failure there warns and never fails the run. A
+backfill is `-l derived`, or the workflow's `derived_only` input.
+Their ids are text with an `id_source` column: "espn" on rolling_windows,
+"ncaa" (a new player id every season) on metric_curves.
+
 One-time bootstraps (run from the repo root):
 `ops/init/0000_create_wehoop_releases_init.R` (creates release tags idempotently),
 `ops/init/0001_push_existing_release_data.R`. `wbb_data_build.summary` writes
@@ -59,7 +72,8 @@ also uploads to its release tag on `sportsdataverse-data`:
 | `espn_womens_college_basketball_player_boxscores` | `load_wbb_player_box()` |
 
 …plus rosters / player_season_stats / team_season_stats / standings /
-game_rosters / officials / shots / crosswalk tags (one per creation script).
+game_rosters / officials / shots / crosswalk / rolling_windows /
+metric_curves (`ncaa_wbb_metric_curves`) / percentiles tags (one per creation script).
 
 ## CI
 
@@ -131,6 +145,9 @@ models/artifacts; "frozen" is a valid cadence but must be explicit.
 | [`python/espn_wbb_13_team_crosswalk_creation.py`](python/espn_wbb_13_team_crosswalk_creation.py) | [`team_crosswalk`](docs/datasets/team_crosswalk.md) | [`wbb_crosswalk`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_crosswalk) | 2026-12-21 |
 | [`python/espn_wbb_14_schedule_crosswalk_creation.py`](python/espn_wbb_14_schedule_crosswalk_creation.py) | [`schedule_crosswalk`](docs/datasets/schedule_crosswalk.md) | [`wbb_crosswalk`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_crosswalk) | 2026-12-21 |
 | [`python/espn_wbb_15_player_crosswalk_creation.py`](python/espn_wbb_15_player_crosswalk_creation.py) | [`player_crosswalk`](docs/datasets/player_crosswalk.md) | [`wbb_crosswalk`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_crosswalk) | 2026-12-21 |
+| [`python/espn_wbb_16_rolling_windows_creation.py`](python/espn_wbb_16_rolling_windows_creation.py) | [`rolling_windows`](docs/datasets/rolling_windows.md) | [`espn_womens_college_basketball_rolling_windows`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_rolling_windows) | — |
+| [`python/espn_wbb_17_metric_curves_creation.py`](python/espn_wbb_17_metric_curves_creation.py) | [`metric_curves`](docs/datasets/metric_curves.md) | [`ncaa_wbb_metric_curves`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_metric_curves) | — |
+| [`python/espn_wbb_18_percentiles_creation.py`](python/espn_wbb_18_percentiles_creation.py) | [`percentiles`](docs/datasets/percentiles.md) | [`espn_womens_college_basketball_percentiles`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_percentiles) | — |
 <!-- END GENERATED: datasets -->
 
 ## Alt-source crosswalk fill (droplet cron)

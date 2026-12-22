@@ -42,6 +42,15 @@ from wbb_data_build.ids import is_id_column
 #: `id` that fits perfectly well.
 WIDE_IDS: frozenset[tuple[str, str]] = frozenset({("pbp", "id")})
 
+#: (dataset, column) ids that are TEXT by contract: the derived datasets share one table shape
+#: across the four leagues, `id_source` names the namespace, and the registry does not
+#: canonicalize them.
+TEXT_IDS: frozenset[tuple[str, str]] = frozenset(
+    (dataset, column)
+    for dataset in ("rolling_windows", "metric_curves")
+    for column in ("entity_id", "team_id")
+)
+
 _PL_TYPES: dict[type, pl.DataType] = {
     str: pl.Utf8,
     int: pl.Int64,
@@ -600,6 +609,92 @@ class Officials(WbbDataset):
     position_name: Optional[str] = None
     position_display_name: Optional[str] = None
 
+class RollingWindows(WbbDataset):
+    """Released as ``espn_womens_college_basketball_rolling_windows`` / ``rolling_windows_{season}``.
+
+    ``sportsdataverse.analytics.rolling_windows.OUTPUT_SCHEMA`` + ``id_source``.
+    """
+
+    season: Optional[int] = None
+    entity_type: Optional[str] = None
+    entity_id: Optional[str] = None
+    entity_name: Optional[str] = None
+    team_id: Optional[str] = None
+    metric: Optional[str] = None
+    window_unit: Optional[str] = None
+    window_n: Optional[int] = None
+    cur: Optional[float] = None
+    prev: Optional[float] = None
+    season_start: Optional[float] = None
+    career_baseline: Optional[float] = None
+    delta_prev: Optional[float] = None
+    delta_season: Optional[float] = None
+    delta_career: Optional[float] = None
+    delta_prev_rank: Optional[int] = None
+    n: Optional[int] = None
+    qualified: Optional[bool] = None
+    last_event_date: Optional[date] = None
+    as_of_date: Optional[date] = None
+    id_source: Optional[str] = None
+
+
+class MetricCurves(WbbDataset):
+    """Released as ``ncaa_wbb_metric_curves`` / ``metric_curves_{season}``.
+
+    ``sportsdataverse.analytics.metric_curves.OUTPUT_SCHEMA``.
+    """
+
+    season: Optional[int] = None
+    entity_type: Optional[str] = None
+    entity_id: Optional[str] = None
+    entity_name: Optional[str] = None
+    team_id: Optional[str] = None
+    id_source: Optional[str] = None
+    metric: Optional[str] = None
+    down: Optional[int] = None
+    x_lo: Optional[float] = None
+    x_hi: Optional[float] = None
+    attempts: Optional[int] = None
+    successes: Optional[int] = None
+    rate: Optional[float] = None
+    epa_per_att: Optional[float] = None
+
+
+class Percentiles(WbbDataset):
+    """Released as ``espn_womens_college_basketball_percentiles`` / ``percentiles_{season}``.
+
+    ``sportsdataverse.analytics.basketball_percentiles.PERCENTILES_SCHEMA``.
+    """
+
+    pctile: Optional[float] = None
+    pts: Optional[float] = None
+    possessions: Optional[float] = None
+    pace: Optional[float] = None
+    off_rtg: Optional[float] = None
+    net_rtg: Optional[float] = None
+    efg_pct: Optional[float] = None
+    ts_pct: Optional[float] = None
+    fg_pct: Optional[float] = None
+    fg2_pct: Optional[float] = None
+    fg3_pct: Optional[float] = None
+    ft_pct: Optional[float] = None
+    fg3a_rate: Optional[float] = None
+    ft_rate: Optional[float] = None
+    tov_pct: Optional[float] = None
+    orb_pct: Optional[float] = None
+    drb_pct: Optional[float] = None
+    ast_pct: Optional[float] = None
+    stl_pct: Optional[float] = None
+    blk_pct: Optional[float] = None
+    reb: Optional[float] = None
+    ast: Optional[float] = None
+    stl: Optional[float] = None
+    blk: Optional[float] = None
+    tov: Optional[float] = None
+    season: Optional[int] = None
+    team_games: Optional[int] = None
+
+
 MODELS: dict[str, type[WbbDataset]] = {
     "pbp": Pbp,
     "schedules": Schedules,
@@ -613,6 +708,9 @@ MODELS: dict[str, type[WbbDataset]] = {
     "standings": Standings,
     "game_rosters": GameRosters,
     "officials": Officials,
+    "rolling_windows": RollingWindows,
+    "metric_curves": MetricCurves,
+    "percentiles": Percentiles,
 }
 
 

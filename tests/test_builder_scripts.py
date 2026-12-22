@@ -34,6 +34,9 @@ NUMBERED = {
     "team_crosswalk": 13,
     "schedule_crosswalk": 14,
     "player_crosswalk": 15,
+    "rolling_windows": 16,
+    "metric_curves": 17,
+    "percentiles": 18,
 }
 
 # Nothing is R-only any more; R/wbb_1{3,4,5}_*.R remain as the `-l R` rollback.
@@ -105,6 +108,8 @@ def test_all_builder_runs_datasets_in_dependency_order():
     assert order.index("pbp") < order.index("schedules")
     assert order.index("team_box") < order.index("schedules")
     assert order.index("player_box") < order.index("schedules")
+    for derived in ("rolling_windows", "metric_curves", "percentiles"):
+        assert order.index(derived) > max(order.index(d) for d in ("shots", "schedules", "team_box"))
 
 
 DAILY_SH = Path(__file__).resolve().parents[1] / "scripts" / "daily_wbb_data_processor.sh"

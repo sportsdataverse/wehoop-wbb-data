@@ -11,6 +11,9 @@
 # Usage: bash scripts/daily_wbb_data_processor.sh -s 2026 -e 2026
 set -uo pipefail
 
+# -l derived builds and publishes ONLY rolling_windows, metric_curves and percentiles for
+# the season range, from the committed tree.
+#
 # -l selects the language for the 12 raw-derived datasets. Python is the
 # production default; `-l R` is the rollback path that used to live in a
 # separate daily_wbb_R_processor.sh. One script, so the two paths cannot drift
@@ -23,14 +26,17 @@ while getopts s:e:l: flag; do
     s) START_YEAR=${OPTARG};;
     e) END_YEAR=${OPTARG};;
     l) LANG_MODE=${OPTARG};;
-    *) echo "usage: $0 -s <start> [-e <end>] [-l python|R]" >&2; exit 2;;
+    *) echo "usage: $0 -s <start> [-e <end>] [-l python|R|derived]" >&2; exit 2;;
   esac
 done
 END_YEAR=${END_YEAR:-$START_YEAR}
 LANG_MODE=${LANG_MODE:-python}
 case "$LANG_MODE" in
   python|R) ;;
-  *) echo "::error ::unknown -l '$LANG_MODE' (expected python or R)" >&2; exit 2;;
+  # Only the derived datasets, from the committed tree: a backfill of past seasons. It
+  # publishes, whatever SDV_PUBLISH_DERIVED says -- somebody asked for it by name.
+  derived) SDV_PUBLISH_DERIVED=1;;
+  *) echo "::error ::unknown -l '$LANG_MODE' (expected python, R or derived)" >&2; exit 2;;
 esac
 
 # The 58GB raw repo can't be checked out in CI -- read it over HTTP like the
@@ -57,6 +63,14 @@ declare -A BUILD_DEPENDS_ON=(
 # All three crosswalks (13/14/15) are Python in the default path; `-l R` still
 # runs R/wbb_1{3,4,5}_*.R unchanged (design D20 rollback).
 PY_CROSSWALKS="team_crosswalk schedule_crosswalk player_crosswalk"
+# Derived datasets (ACC-2026-0365) and what each reads out of THIS run's tree. metric_curves
+# reads the ncaa_wbb_shots release instead. Off in the daily run until the repo variable
+# SDV_PUBLISH_DERIVED is "1".
+PY_DERIVED="rolling_windows metric_curves percentiles"
+declare -A DERIVED_DEPENDS_ON=(
+    [rolling_windows]="shots schedules"
+    [percentiles]="team_box schedules"
+)
 R_ALL_CROSSWALKS=(
   R/wbb_13_team_crosswalk_creation.R
   R/wbb_14_schedule_crosswalk_creation.R
@@ -252,7 +266,40 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
       echo "::endgroup::"
     }
 
-    if [ "$LANG_MODE" = "R" ]; then
+    # Derived datasets read the finished tree, so nothing depends on them. In the daily run a
+    # failure warns and never fails the run (the core datasets are the deliverable); a backfill
+    # asked for exactly these, so there it does.
+    run_py_derived() {
+      local ds="$1"
+      local dep
+      for dep in ${DERIVED_DEPENDS_ON[$ds]:-}; do
+        if [ -n "${DS_FAILED[$dep]:-}${DS_EMPTY[$dep]:-}" ]; then
+          echo "::notice ::wbb_data_build $ds for season $i skipped: $dep was not rebuilt this run and $ds reads its tree output"
+          return
+        fi
+      done
+      # The shot charts behind metric_curves start in 2019; an older season is not a failure.
+      if [ "$ds" = "metric_curves" ] && [ "$i" -lt 2019 ]; then
+        echo "::notice ::wbb_data_build $ds has no data before 2019; season $i skipped"
+        return
+      fi
+      echo "::group::wbb_data_build $ds $i"
+      # --allow-gaps: a backfill publishes season by season, newest or oldest first.
+      uv run python -m wbb_data_build --dataset "$ds" --base wbb -s "$i" -e "$i" --allow-empty --allow-gaps --publish || {
+        rc=$?
+        if [ "$rc" -eq 4 ]; then
+          echo "::notice ::wbb_data_build $ds for season $i built nothing (no final game listed yet)"
+        else
+          echo "::warning ::wbb_data_build $ds for season $i exited with code $rc (derived dataset; non-fatal in the daily run)"
+          if [ "$LANG_MODE" = "derived" ]; then SEASON_RC=$rc; fi
+        fi
+      }
+      echo "::endgroup::"
+    }
+
+    if [ "$LANG_MODE" = "derived" ]; then
+      echo "derived datasets only: every other dataset keeps its committed tree file"
+    elif [ "$LANG_MODE" = "R" ]; then
       for SCRIPT in "${R_DATASETS[@]}"; do run_r "$SCRIPT"; done
       # Rollback path: every crosswalk, including stages 13-14, runs in R.
       for SCRIPT in "${R_ALL_CROSSWALKS[@]}"; do run_r_crosswalk "$SCRIPT"; done
@@ -260,7 +307,11 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
       for ds in $PY_DATASETS; do run_py "$ds"; done
       for ds in $PY_CROSSWALKS; do run_py_crosswalk "$ds"; done
     fi
+    if [ "${SDV_PUBLISH_DERIVED:-}" = "1" ] && [ "$LANG_MODE" != "R" ]; then
+      for ds in $PY_DERIVED; do run_py_derived "$ds"; done
+    fi
 
+    if [ "$LANG_MODE" != "derived" ]; then
     # Last: the schedule master, games_in_data_repo manifest and coverage
     # index, which union the season schedules AFTER every dataset above has
     # been built -- the in_* flags only mean anything once the compilations
@@ -297,6 +348,7 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
       }
     fi
     echo "::endgroup::"
+    fi  # LANG_MODE != derived
     echo "RSCRIPT_RC=$SEASON_RC" > "/tmp/_rc_${i}"
     # Grep-able terminal line for the season logfile (scrape-log convention).
     echo "season $i EXIT=$SEASON_RC"

@@ -140,3 +140,71 @@ def test_a_failed_pbp_still_fails_and_holds_wp_enrich_back(tmp_path):
     r = _run(tmp_path, "pbp", wp=True)
     assert "wp_enrich" not in r["built"]
     assert r["SEASON_RC"] != "0"
+
+
+DERIVED = ["rolling_windows", "metric_curves", "percentiles"]
+
+
+def _run_derived(tmp_path: Path, *, state: str = "", mode: str = "python", rc: int = 0, i: int = 2027):
+    """The processor's own ``run_py_derived`` over the three derived datasets; ``uv`` exits ``rc``."""
+    sh = SH.read_text(encoding="utf-8")
+    script = "\n".join([
+        "set -u",
+        _cut(sh, "declare -A DERIVED_DEPENDS_ON=("),
+        re.search(r'^PY_DERIVED=".*"$', sh, flags=re.M).group(0),
+        f"i={i}; LANG_MODE={mode}; SEASON_RC=0; declare -A DS_FAILED=(); declare -A DS_EMPTY=(); {state}",
+        f'uv() {{ echo "$*" >> "$ARGS"; return {rc}; }}',
+        _cut(sh, "run_py_derived() {"),
+        'for ds in $PY_DERIVED; do run_py_derived "$ds"; done',
+        'echo "SEASON_RC=$SEASON_RC"',
+    ])  # fmt: skip
+    args = tmp_path / "args.txt"
+    args.write_text("")
+    proc = subprocess.run(
+        [BASH, "-c", script], capture_output=True, text=True, env={"ARGS": str(args), "PATH": ""}
+    )
+    assert proc.returncode == 0, proc.stderr
+    calls = [a.split() for a in args.read_text().splitlines()]
+    return [c[c.index("--dataset") + 1] for c in calls], calls, proc.stdout
+
+
+def test_derived_datasets_build_and_publish(tmp_path):
+    built, calls, out = _run_derived(tmp_path)
+    assert built == DERIVED and "SEASON_RC=0" in out
+    assert all({"--publish", "--allow-empty"} <= set(c) for c in calls)
+
+
+@pytest.mark.parametrize(
+    "state,left",
+    [
+        ("DS_FAILED[shots]=1", ["metric_curves", "percentiles"]),
+        ("DS_EMPTY[team_box]=1", ["rolling_windows", "metric_curves"]),
+        ("DS_FAILED[schedules]=1", ["metric_curves"]),
+    ],
+)
+def test_a_derived_dataset_waits_for_the_tree_files_it_reads(tmp_path, state, left):
+    built, _, out = _run_derived(tmp_path, state=state)
+    assert built == left
+    assert "was not rebuilt this run" in out
+
+
+def test_a_derived_failure_fails_a_backfill_but_not_the_daily_run(tmp_path):
+    assert "SEASON_RC=0" in _run_derived(tmp_path, rc=1)[2]
+    assert "SEASON_RC=1" in _run_derived(tmp_path, rc=1, mode="derived")[2]
+    # rc 4 is "nothing to build yet", never a failure
+    assert "SEASON_RC=0" in _run_derived(tmp_path, rc=4, mode="derived")[2]
+
+
+def test_the_curves_have_no_season_before_2019(tmp_path):
+    assert _run_derived(tmp_path, i=2018, mode="derived")[0] == ["rolling_windows", "percentiles"]
+    assert _run_derived(tmp_path, i=2019, mode="derived")[0] == DERIVED
+
+
+def test_derived_datasets_are_off_in_the_daily_run_until_switched_on():
+    sh = SH.read_text(encoding="utf-8")
+    gate = 'if [ "${SDV_PUBLISH_DERIVED:-}" = "1" ] && [ "$LANG_MODE" != "R" ]; then'
+    assert sh.count('run_py_derived "$ds"') == 1
+    assert sh.index(gate) < sh.index('run_py_derived "$ds"')
+    assert "SDV_PUBLISH_DERIVED=1;;" in sh  # `-l derived` asks for them by name
+    yml = (SH.parents[1] / ".github/workflows/daily_wbb.yml").read_text(encoding="utf-8")
+    assert "SDV_PUBLISH_DERIVED: ${{ vars.SDV_PUBLISH_DERIVED }}" in yml and "-l derived" in yml

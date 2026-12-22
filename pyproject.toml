@@ -36,8 +36,11 @@ docs = [
 # Moved to a086acc (sdv-py #1524/#1528, the pbp descriptor flags): of the commits since 0373295, the only ones
 # touching code this build imports append columns after the order step (#1524, #1528) or drop player injuries
 # (#1508); no row moves.
+# Moved from 4beeb02 to 209fa9d (sdv-py #1775) for the functions behind rolling_windows, metric_curves and
+# percentiles. The order, second-chance, crosswalk, release and rds modules are the same at both; the season win
+# probability step only carries fewer columns through its loop.
 [tool.uv.sources]
-sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", rev = "4beeb0264242fc6f88f03363c44391fd03aed163" }
+sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", rev = "209fa9d2a98c43e44732a88859c64a1d680e7f82" }
 
 [build-system]
 requires = ["setuptools>=68"]

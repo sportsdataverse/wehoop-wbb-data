@@ -12,6 +12,9 @@ them and a live-source outage cannot cost the raw-derived datasets. The player
 crosswalk (15) stays on R and is run by the daily processor after this script;
 it needs off-season ESPN roster coverage sdv-py does not yet carry.
 
+``rolling_windows`` (16), ``metric_curves`` (17) and ``percentiles`` (18) are derived
+from the finished shots, schedules and team_box (and the ncaa_wbb_shots release).
+
 Example:
     One season, everything::
 
@@ -46,6 +49,9 @@ ORDER = [
     "team_crosswalk",
     "schedule_crosswalk",
     "player_crosswalk",
+    "rolling_windows",
+    "metric_curves",
+    "percentiles",
 ]
 
 

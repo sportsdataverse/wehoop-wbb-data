@@ -73,6 +73,9 @@ BUILDER = {
     "team_crosswalk": "python/espn_wbb_13_team_crosswalk_creation.py",
     "schedule_crosswalk": "python/espn_wbb_14_schedule_crosswalk_creation.py",
     "player_crosswalk": "python/espn_wbb_15_player_crosswalk_creation.py",
+    "rolling_windows": "python/espn_wbb_16_rolling_windows_creation.py",
+    "metric_curves": "python/espn_wbb_17_metric_curves_creation.py",
+    "percentiles": "python/espn_wbb_18_percentiles_creation.py",
 }
 
 AUTOMATION = (
@@ -124,8 +127,24 @@ LOADERS: dict[str, tuple[str, str]] = {
         "wehoop::load_wbb_player_crosswalk()",
         "sportsdataverse.wbb.load_wbb_player_crosswalk()",
     ),
+    "rolling_windows": (
+        "wehoop::load_wbb_rolling_windows()",
+        "sportsdataverse.wbb.load_wbb_rolling_windows()",
+    ),
+    "metric_curves": (
+        "wehoop::load_ncaa_wbb_metric_curves()",
+        "sportsdataverse.wbb.load_ncaa_wbb_metric_curves()",
+    ),
+    "percentiles": (
+        "wehoop::load_wbb_percentiles()",
+        "sportsdataverse.wbb.load_wbb_percentiles()",
+    ),
 }
 assert set(LOADERS) == set(REGISTRY), "LOADERS must cover exactly the registry's datasets"
+
+#: Datasets whose loaders are not in a wehoop / sportsdataverse-py version yet: they follow the
+#: first published files. Drop a name here when its loaders ship.
+LOADERS_PENDING = frozenset({"rolling_windows", "metric_curves", "percentiles"})
 
 _TEAM = "ESPN team id; the same id in every ESPN dataset here (joins `team_id`)."
 #: id column -> what it joins to. A page lists the ones its schema carries, so
@@ -156,6 +175,22 @@ JOIN_KEYS: dict[str, str] = {
     "away_espn_team_id": _TEAM,
     "espn_game_id": "ESPN game id; joins `game_id`.",
     "espn_athlete_id": "ESPN athlete id; joins `athlete_id`.",
+}
+#: (dataset, column) overrides, for the derived datasets whose ids are TEXT.
+_DATASET_JOIN_KEYS: dict[tuple[str, str], str] = {
+    ("rolling_windows", "entity_id"): (
+        "ESPN athlete id as text; cast it to an integer to join `athlete_id`."
+    ),
+    ("rolling_windows", "team_id"): (
+        "ESPN team id as text; cast it to an integer to join `team_id`."
+    ),
+    ("metric_curves", "entity_id"): (
+        "ESPN team id as text on a team row. On a player row, the stats.ncaa.org player id: it is "
+        "new every season, and `player_crosswalk.ncaa_player_id` maps it to ESPN."
+    ),
+    ("metric_curves", "team_id"): (
+        "ESPN team id as text; cast it to an integer to join `team_id`."
+    ),
 }
 #: Provider-prefixed crosswalk ids, matched by prefix.
 _JOIN_PREFIXES = (
@@ -230,17 +265,24 @@ def column_table(dataset: str) -> str:
     descriptions = _descriptions()
     lines = ["| col_name | type | description |", "|---|---|---|"]
     for name, dtype in polars_schema(dataset).items():
-        lines.append(f"| `{name}` | {dtype} | {descriptions.get(name, '')} |")
+        # `dataset.column` wins over the plain name, for a column that means something else here
+        text = descriptions.get(f"{dataset}.{name}") or descriptions.get(name, "")
+        lines.append(f"| `{name}` | {dtype} | {text} |")
     return "\n".join(lines) + "\n"
 
 
 def load_table(dataset: str) -> str:
     """The R + Python loader that reads this dataset's release."""
     r_loader, py_loader = LOADERS[dataset]
-    return f"| | |\n|---|---|\n| **R** | `{r_loader}` |\n| **Python** | `{py_loader}` |\n"
+    table = f"| | |\n|---|---|\n| **R** | `{r_loader}` |\n| **Python** | `{py_loader}` |\n"
+    if dataset in LOADERS_PENDING:
+        table += "\nThese loaders are not released yet; they follow the first published files.\n"
+    return table
 
 
-def _join_target(column: str) -> str | None:
+def _join_target(dataset: str, column: str) -> str | None:
+    if (dataset, column) in _DATASET_JOIN_KEYS:
+        return _DATASET_JOIN_KEYS[dataset, column]
     if column in JOIN_KEYS:
         return JOIN_KEYS[column]
     if column.endswith("_id"):
@@ -255,7 +297,7 @@ def join_table(dataset: str) -> str:
     rows = [
         f"| `{name}` | {target} |"
         for name in polars_schema(dataset)
-        if (target := _join_target(name))
+        if (target := _join_target(dataset, name))
     ]
     if not rows:
         return "_No id columns._\n"

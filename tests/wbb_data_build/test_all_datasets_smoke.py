@@ -38,12 +38,16 @@ _SEASON = {
 # These ARE Python-built, but from LIVE ESPN/Fox/Torvik -- there is no raw
 # fixture to build them from, so this offline smoke test skips them.
 _LIVE_ONLY = {"team_crosswalk", "schedule_crosswalk", "player_crosswalk"}
+# Built from this repo's tree and a release, not the raw tree: test_derived_datasets.py.
+_DERIVED = {"rolling_windows", "metric_curves", "percentiles"}
 
 
 @pytest.mark.parametrize("dataset", sorted(REGISTRY))
 def test_each_dataset_builds(dataset, tmp_path):
     if dataset in _LIVE_ONLY:
         pytest.skip(f"{dataset} builds from live sources; no raw fixture")
+    if dataset in _DERIVED:
+        pytest.skip(f"{dataset} has its own test, on real tree files")
     season = _SEASON[dataset]
     if dataset == "shots":  # shots read the built pbp parquet
         build_season("pbp", season, base=tmp_path, raw_root=FX / "raw")
