@@ -156,6 +156,31 @@ def test_percentiles_from_team_box_and_schedules(tree):
     box = pl.read_parquet(FX / "team_box/parquet/team_box_2007.parquet")
     assert 0 < df["team_games"][0] <= box.height
     assert df["pts"].is_sorted() and df["efg_pct"].is_sorted()
+    # counted here from the raw rows: completed games between two teams with a conference
+    schedule = pl.read_parquet(FX / "schedules/parquet/wbb_schedule_2007.parquet")
+    conference = pl.concat(
+        schedule.select(team=pl.col(f"{s}_id"), conf=pl.col(f"{s}_conference_id").cast(pl.Utf8))
+        for s in ("home", "away")
+    )
+    d1 = conference.drop_nulls()["team"].unique().implode()
+    counted = schedule.filter(
+        pl.col("status_type_completed") == True,
+        pl.col("season_type").is_in([2, 3]),
+        pl.col("home_id").is_in(d1) & pl.col("away_id").is_in(d1),
+    )["game_id"].implode()
+    rows = box.filter(
+        pl.col("game_id").is_in(counted),
+        (pl.col("field_goals_attempted") > 0).all().over("game_id"),
+        pl.len().over("game_id") == 2,
+    )
+    assert df["team_games"].unique().to_list() == [rows.height]
+    efg = pl.col("field_goals_made") + 0.5 * pl.col("three_point_field_goals_made")
+    for col, raw in (
+        ("pts", rows["team_score"]),
+        ("efg_pct", rows.select(efg / pl.col("field_goals_attempted")).to_series()),
+    ):
+        expected = [raw.quantile(p, interpolation="linear") for p in (0.1, 0.5, 0.9)]
+        assert df[col].gather([9, 49, 89]).to_list() == pytest.approx(expected)
     # ESPN's 2006-07 women's box has no turnovers, so nothing per possession can be ranked
     assert df["off_rtg"].null_count() == 99
     (tree / "team_box/parquet/team_box_2007.parquet").unlink()

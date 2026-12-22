@@ -12,6 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import polars as pl
 import pytest
 from wbb_data_build.config import REGISTRY
 
@@ -109,7 +110,52 @@ def test_all_builder_runs_datasets_in_dependency_order():
     assert order.index("team_box") < order.index("schedules")
     assert order.index("player_box") < order.index("schedules")
     for derived in ("rolling_windows", "metric_curves", "percentiles"):
-        assert order.index(derived) > max(order.index(d) for d in ("shots", "schedules", "team_box"))
+        assert order.index(derived) > max(
+            order.index(d) for d in ("shots", "schedules", "team_box")
+        )
+
+
+def _run_all(monkeypatch, argv, broken=()):
+    """The all-datasets builder with ``build_season`` recorded; ``broken`` (dataset, season) raise."""
+    path = PY_DIR / "espn_wbb_00_all_creation.py"
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    built = []
+
+    def _build(dataset, season, **_):
+        if (dataset, season) in broken:
+            raise RuntimeError("no")
+        built.append((dataset, season))
+        return pl.DataFrame({"x": [1]})
+
+    monkeypatch.setattr(module, "build_season", _build)
+    return module.main(argv), built
+
+
+def test_all_builder_skips_a_derived_dataset_before_its_first_season(monkeypatch):
+    rc, built = _run_all(monkeypatch, ["-s", "2018"])
+    assert rc == 0
+    assert ("metric_curves", 2018) not in built and ("rolling_windows", 2018) in built
+
+
+@pytest.mark.parametrize(
+    "broken,skipped",
+    [
+        ("team_box", {("percentiles", 2025)}),
+        ("shots", {("rolling_windows", 2025), ("rolling_windows", 2026)}),
+        (
+            "schedules",
+            {("rolling_windows", 2025), ("rolling_windows", 2026), ("percentiles", 2025)},
+        ),
+    ],
+)
+def test_all_builder_skips_a_derived_dataset_whose_input_failed(monkeypatch, broken, skipped):
+    """The failed dataset's previous file is still in the tree; nothing is published from it."""
+    rc, built = _run_all(monkeypatch, ["-s", "2025", "-e", "2026"], {(broken, 2025)})
+    assert rc == 1
+    every = {(d, y) for d in NUMBERED for y in (2025, 2026)}
+    assert every - set(built) == skipped | {(broken, 2025)}
 
 
 DAILY_SH = Path(__file__).resolve().parents[1] / "scripts" / "daily_wbb_data_processor.sh"

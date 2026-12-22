@@ -145,14 +145,24 @@ def test_a_failed_pbp_still_fails_and_holds_wp_enrich_back(tmp_path):
 DERIVED = ["rolling_windows", "metric_curves", "percentiles"]
 
 
-def _run_derived(tmp_path: Path, *, state: str = "", mode: str = "python", rc: int = 0, i: int = 2027):
+def _run_derived(
+    tmp_path: Path,
+    *,
+    state: str = "",
+    mode: str = "python",
+    rc: int = 0,
+    i: int = 2027,
+    stale: str = "",
+):
     """The processor's own ``run_py_derived`` over the three derived datasets; ``uv`` exits ``rc``."""
     sh = SH.read_text(encoding="utf-8")
     script = "\n".join([
         "set -u",
         _cut(sh, "declare -A DERIVED_DEPENDS_ON=("),
+        _cut(sh, "declare -A DERIVED_FIRST_SEASON=("),
         re.search(r'^PY_DERIVED=".*"$', sh, flags=re.M).group(0),
         f"i={i}; LANG_MODE={mode}; SEASON_RC=0; declare -A DS_FAILED=(); declare -A DS_EMPTY=(); {state}",
+        f"STALE_HISTORY={stale or tmp_path / 'stale_unused'}",
         f'uv() {{ echo "$*" >> "$ARGS"; return {rc}; }}',
         _cut(sh, "run_py_derived() {"),
         'for ds in $PY_DERIVED; do run_py_derived "$ds"; done',
@@ -188,6 +198,27 @@ def test_a_derived_dataset_waits_for_the_tree_files_it_reads(tmp_path, state, le
     assert "was not rebuilt this run" in out
 
 
+def test_an_unbuilt_earlier_season_stops_the_later_rolling_windows(tmp_path):
+    """2027's windows read 2026's shots: a range run that failed there must not publish 2027."""
+    stale = str(tmp_path / "stale")
+    first = _run_derived(tmp_path, state="DS_FAILED[shots]=1", i=2026, stale=stale)
+    assert "rolling_windows" not in first[0]
+    built, _, out = _run_derived(tmp_path, i=2027, stale=stale)
+    assert built == ["metric_curves", "percentiles"]
+    assert "earlier season's shots or schedules" in out
+
+
+def test_only_a_backfill_skips_the_missing_season_check(tmp_path):
+    assert all("--allow-gaps" not in c for c in _run_derived(tmp_path)[1])
+    assert all("--allow-gaps" in c for c in _run_derived(tmp_path, mode="derived")[1])
+
+
+def test_the_derived_datasets_run_after_the_core_ones_are_published():
+    sh = SH.read_text(encoding="utf-8")
+    call = sh.index('run_py_derived "$ds"')
+    assert sh.index("_model_03_wp_enrich -s") < call < sh.index("sdv_commit_push", call)
+
+
 def test_a_derived_failure_fails_a_backfill_but_not_the_daily_run(tmp_path):
     assert "SEASON_RC=0" in _run_derived(tmp_path, rc=1)[2]
     assert "SEASON_RC=1" in _run_derived(tmp_path, rc=1, mode="derived")[2]
@@ -198,6 +229,14 @@ def test_a_derived_failure_fails_a_backfill_but_not_the_daily_run(tmp_path):
 def test_the_curves_have_no_season_before_2019(tmp_path):
     assert _run_derived(tmp_path, i=2018, mode="derived")[0] == ["rolling_windows", "percentiles"]
     assert _run_derived(tmp_path, i=2019, mode="derived")[0] == DERIVED
+
+
+def test_the_scripts_first_seasons_are_the_builders():
+    from wbb_data_build.config import FIRST_SEASON
+
+    block = _cut(SH.read_text(encoding="utf-8"), "declare -A DERIVED_FIRST_SEASON=(")
+    seasons = {k: int(v) for k, v in re.findall(r"\[(\w+)\]=(\d+)", block)}
+    assert seasons == {d: FIRST_SEASON[d] for d in DERIVED}
 
 
 def test_derived_datasets_are_off_in_the_daily_run_until_switched_on():

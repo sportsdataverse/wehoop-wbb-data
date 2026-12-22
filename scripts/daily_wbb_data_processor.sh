@@ -71,6 +71,12 @@ declare -A DERIVED_DEPENDS_ON=(
     [rolling_windows]="shots schedules"
     [percentiles]="team_box schedules"
 )
+# First season of each (wbb_data_build.config.FIRST_SEASON): an older one is not a failure.
+declare -A DERIVED_FIRST_SEASON=(
+    [rolling_windows]=2004
+    [metric_curves]=2019
+    [percentiles]=2004
+)
 R_ALL_CROSSWALKS=(
   R/wbb_13_team_crosswalk_creation.R
   R/wbb_14_schedule_crosswalk_creation.R
@@ -147,6 +153,10 @@ sdv_commit_push() {
   git reset -q --keep HEAD~1 || git reset -q HEAD~1
   return 1
 }
+
+# Seasons whose shots or schedules were not rebuilt in this run (run_py_derived). A file, because
+# each season's block runs in a subshell.
+STALE_HISTORY=$(mktemp "/tmp/wehoop_wbb_stale_history.XXXXXX")
 
 for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
   LOGFILE="logs/wehoop_wbb_data_logfile_${i}.log"
@@ -272,20 +282,29 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
     run_py_derived() {
       local ds="$1"
       local dep
+      if [ "$i" -lt "${DERIVED_FIRST_SEASON[$ds]}" ]; then
+        echo "::notice ::wbb_data_build $ds starts in ${DERIVED_FIRST_SEASON[$ds]}; season $i skipped"
+        return
+      fi
+      # rolling_windows also reads every earlier season, so one that was not rebuilt stops the later ones.
+      if [ "$ds" = "rolling_windows" ] && [ -s "$STALE_HISTORY" ]; then
+        echo "::notice ::wbb_data_build $ds for season $i skipped: an earlier season's shots or schedules were not rebuilt this run"
+        return
+      fi
       for dep in ${DERIVED_DEPENDS_ON[$ds]:-}; do
         if [ -n "${DS_FAILED[$dep]:-}${DS_EMPTY[$dep]:-}" ]; then
+          if [ "$ds" = "rolling_windows" ]; then echo "$i" >> "$STALE_HISTORY"; fi
           echo "::notice ::wbb_data_build $ds for season $i skipped: $dep was not rebuilt this run and $ds reads its tree output"
           return
         fi
       done
-      # The shot charts behind metric_curves start in 2019; an older season is not a failure.
-      if [ "$ds" = "metric_curves" ] && [ "$i" -lt 2019 ]; then
-        echo "::notice ::wbb_data_build $ds has no data before 2019; season $i skipped"
-        return
-      fi
       echo "::group::wbb_data_build $ds $i"
-      # --allow-gaps: a backfill publishes season by season, newest or oldest first.
-      uv run python -m wbb_data_build --dataset "$ds" --base wbb -s "$i" -e "$i" --allow-empty --allow-gaps --publish || {
+      # --allow-gaps in a backfill only, which publishes season by season. The daily run checks
+      # that the release has every season, so a hole a backfill left behind is reported.
+      local gaps=""
+      if [ "$LANG_MODE" = "derived" ]; then gaps="--allow-gaps"; fi
+      # shellcheck disable=SC2086
+      uv run python -m wbb_data_build --dataset "$ds" --base wbb -s "$i" -e "$i" --allow-empty $gaps --publish || {
         rc=$?
         if [ "$rc" -eq 4 ]; then
           echo "::notice ::wbb_data_build $ds for season $i built nothing (no final game listed yet)"
@@ -306,9 +325,6 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
     else
       for ds in $PY_DATASETS; do run_py "$ds"; done
       for ds in $PY_CROSSWALKS; do run_py_crosswalk "$ds"; done
-    fi
-    if [ "${SDV_PUBLISH_DERIVED:-}" = "1" ] && [ "$LANG_MODE" != "R" ]; then
-      for ds in $PY_DERIVED; do run_py_derived "$ds"; done
     fi
 
     if [ "$LANG_MODE" != "derived" ]; then
@@ -349,6 +365,12 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
     fi
     echo "::endgroup::"
     fi  # LANG_MODE != derived
+
+    # Last, so an optional dataset never holds the core ones back.
+    if [ "${SDV_PUBLISH_DERIVED:-}" = "1" ] && [ "$LANG_MODE" != "R" ]; then
+      for ds in $PY_DERIVED; do run_py_derived "$ds"; done
+    fi
+
     echo "RSCRIPT_RC=$SEASON_RC" > "/tmp/_rc_${i}"
     # Grep-able terminal line for the season logfile (scrape-log convention).
     echo "season $i EXIT=$SEASON_RC"
