@@ -6,7 +6,7 @@ Compute-on-demand (engines in sdv-py); card sidecar is the per-publish ledger.
 Usage::
 
     python -m wbb_model_04_adjustment_ledger --seasons 2017:2027
-    scripts/wbb_models.sh 04
+    WBB_MODELS_ARGS="--seasons 2017:2027" scripts/wbb_models.sh 04
 """
 
 from __future__ import annotations

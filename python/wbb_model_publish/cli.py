@@ -84,6 +84,7 @@ def _run(args, builder, card_writer, stem: str) -> int:
         args.tag,
         args.repo,
         pattern=f"{stem}_*.*",
+        seasons=[r["season"] for r in results],
         dry_run=args.dry_run,
     )
     created = " (created release)" if res.get("created_release") else ""

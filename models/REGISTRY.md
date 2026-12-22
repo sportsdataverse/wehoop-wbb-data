@@ -83,7 +83,8 @@ op and its schedule.
   finite ratings, a name on every row, at least 300 teams, and each team's shares within 1e-6 of its `adj_em`.
   Observed on 2017 to 2027 built 2026-12-22: 354 to 663 teams, largest sum gap 9.5e-13. A season that can't be
   rated before Dec 1 is skipped (in 2022, 2026 and 2027 the linked group reached 470+ teams by the tenth day); from
-  Dec 1 on it is an error.
+  Dec 1 on it is an error. A season with enough teams that fails any other check is an error on every date. The card
+  records the sha256 of each season's file, so a published file can be matched to its gate record.
 
 ## Operability (Track C steps 2–6)
 
