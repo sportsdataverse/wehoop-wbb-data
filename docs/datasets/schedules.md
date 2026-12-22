@@ -8,7 +8,7 @@
 | **Release tag** | [`espn_womens_college_basketball_schedules`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_schedules) |
 | **File stem** | `wbb_schedule_{season}.{parquet,csv,rds}` |
 | **Seasons built** | 2001–2027 (27 seasons) |
-| **Last published** | 2026-12-21 (newest release asset) |
+| **Last published** | 2026-12-22 (newest release asset) |
 | **Tag created** | 2023-03-30 |
 | **Release assets** | 91 |
 
@@ -150,6 +150,6 @@
 | 2022 | 5,534 | 2026-08-01 15:29:48 UTC |
 | 2023 | 5,828 | 2026-08-01 15:29:48 UTC |
 | 2024 | 5,923 | 2026-08-01 15:29:49 UTC |
-| 2025 | 5,648 | 2026-08-01 15:29:51 UTC |
+| 2025 | 5,983 | 2026-12-22 08:39:58 UTC |
 | 2026 | 6,054 | 2026-11-03 15:15:24 UTC |
 | 2027 | 5,885 | 2026-12-21 17:13:44 UTC |
