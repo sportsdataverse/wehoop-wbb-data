@@ -1,0 +1,38 @@
+From https://github.com/sportsdataverse/wehoop-wbb-data
+ * branch            main       -> FETCH_HEAD
+derived datasets only: every other dataset keeps its committed tree file
+::group::wbb_data_build rolling_windows 2004
+2026-12-22 10:04:00 [INFO] wbb_data_build: rolling_windows 2004: season-level build starting (raw=None via disk)
+2026-12-22 10:04:00 [INFO] wbb_data_build: wrote wbb/rolling_windows/parquet/rolling_windows_2004.parquet (17.8KB) + rolling_windows_2004.rds (12.4KB), 1886 rows x 21 cols; manifest wbb_rolling_windows_in_data_repo.csv upserted
+2026-12-22 10:04:01 [INFO] wbb_data_build: release espn_womens_college_basketball_rolling_windows missing on sportsdataverse/sportsdataverse-data -- creating it
+https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_rolling_windows
+2026-12-22 10:04:02 [INFO] wbb_data_build: rolling_windows 2004: publish guard ok
+2026-12-22 10:04:02 [INFO] wbb_data_build: uploading rolling_windows_2004.parquet (17.8KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
+2026-12-22 10:04:04 [INFO] wbb_data_build: uploaded rolling_windows_2004.parquet -> espn_womens_college_basketball_rolling_windows (asset 1/3)
+2026-12-22 10:04:04 [INFO] wbb_data_build: uploading rolling_windows_2004.rds (12.4KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
+2026-12-22 10:04:05 [INFO] wbb_data_build: uploaded rolling_windows_2004.rds -> espn_womens_college_basketball_rolling_windows (asset 2/3)
+2026-12-22 10:04:05 [INFO] wbb_data_build: uploading rolling_windows_2004.csv (179.3KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
+2026-12-22 10:04:06 [INFO] wbb_data_build: uploaded rolling_windows_2004.csv -> espn_womens_college_basketball_rolling_windows (asset 3/3)
+2026-12-22 10:04:11 [INFO] wbb_data_build: stamped espn_womens_college_basketball_rolling_windows with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-22 10:04:11 [INFO] wbb_data_build: rolling_windows 2004: done -- 1886 rows in 11.2s
+2026-12-22 10:04:11 [INFO] wbb_data_build: rolling_windows 2004: season complete -- 1886 rows
+::endgroup::
+::notice ::wbb_data_build metric_curves starts in 2019; season 2004 skipped
+::group::wbb_data_build percentiles 2004
+2026-12-22 10:04:13 [INFO] wbb_data_build: percentiles 2004: season-level build starting (raw=None via disk)
+2026-12-22 10:04:13 [INFO] wbb_data_build: wrote wbb/percentiles/parquet/percentiles_2004.parquet (14.6KB) + percentiles_2004.rds (6.8KB), 99 rows x 27 cols; manifest wbb_percentiles_in_data_repo.csv upserted
+2026-12-22 10:04:13 [INFO] wbb_data_build: release espn_womens_college_basketball_percentiles missing on sportsdataverse/sportsdataverse-data -- creating it
+https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_percentiles
+2026-12-22 10:04:15 [INFO] wbb_data_build: percentiles 2004: publish guard ok
+2026-12-22 10:04:15 [INFO] wbb_data_build: uploading percentiles_2004.parquet (14.6KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
+2026-12-22 10:04:16 [INFO] wbb_data_build: uploaded percentiles_2004.parquet -> espn_womens_college_basketball_percentiles (asset 1/3)
+2026-12-22 10:04:16 [INFO] wbb_data_build: uploading percentiles_2004.rds (6.8KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
+2026-12-22 10:04:17 [INFO] wbb_data_build: uploaded percentiles_2004.rds -> espn_womens_college_basketball_percentiles (asset 2/3)
+2026-12-22 10:04:17 [INFO] wbb_data_build: uploading percentiles_2004.csv (20.9KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
+2026-12-22 10:04:18 [INFO] wbb_data_build: uploaded percentiles_2004.csv -> espn_womens_college_basketball_percentiles (asset 3/3)
+2026-12-22 10:04:24 [INFO] wbb_data_build: stamped espn_womens_college_basketball_percentiles with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-22 10:04:24 [INFO] wbb_data_build: percentiles 2004: done -- 99 rows in 11.0s
+2026-12-22 10:04:24 [INFO] wbb_data_build: percentiles 2004: season complete -- 99 rows
+::endgroup::
+season 2004 EXIT=0
+pushed: WBB Data update (Start: 2004 End: 2004) (attempt 1)
