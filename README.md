@@ -54,10 +54,10 @@ flowchart TB;
         B12[python/espn_wbb_12_officials_creation.py]-->B13[python/espn_wbb_13_team_crosswalk_creation.py];
         B13[python/espn_wbb_13_team_crosswalk_creation.py]-->B14[python/espn_wbb_14_schedule_crosswalk_creation.py];
         B14[python/espn_wbb_14_schedule_crosswalk_creation.py]-->B15[python/espn_wbb_15_player_crosswalk_creation.py];
-        B15[python/espn_wbb_15_player_crosswalk_creation.py]-->B16[python/espn_wbb_16_rolling_windows_creation.py];
+        B15[python/espn_wbb_15_player_crosswalk_creation.py]-->B99[python/espn_wbb_99_schedule_master_creation.py];
+        B99[python/espn_wbb_99_schedule_master_creation.py]-->B16[python/espn_wbb_16_rolling_windows_creation.py];
         B16[python/espn_wbb_16_rolling_windows_creation.py]-->B17[python/espn_wbb_17_metric_curves_creation.py];
         B17[python/espn_wbb_17_metric_curves_creation.py]-->B18[python/espn_wbb_18_percentiles_creation.py];
-        B18[python/espn_wbb_18_percentiles_creation.py]-->B99[python/espn_wbb_99_schedule_master_creation.py];
     end;
 
     subgraph C[sportsdataverse-data Releases];
