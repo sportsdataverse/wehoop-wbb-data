@@ -76,8 +76,8 @@ declare -A BUILD_FIRST_SEASON=(
 # runs R/wbb_1{3,4,5}_*.R unchanged (design D20 rollback).
 PY_CROSSWALKS="team_crosswalk schedule_crosswalk player_crosswalk"
 # Derived datasets (ACC-2026-0365) and what each reads out of THIS run's tree. metric_curves
-# reads the ncaa_wbb_shots release instead. Off in the daily run until the repo variable
-# SDV_PUBLISH_DERIVED is "1".
+# reads the ncaa_wbb_shots release instead. The daily workflow sets
+# SDV_PUBLISH_DERIVED to "1" unless the repo variable of that name is "0".
 PY_DERIVED="rolling_windows metric_curves percentiles"
 declare -A DERIVED_DEPENDS_ON=(
     [rolling_windows]="shots schedules"
