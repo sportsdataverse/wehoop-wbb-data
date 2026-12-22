@@ -252,6 +252,10 @@ FIRST_SEASON: dict[str, int] = {
     "metric_curves": 2019,
 }
 
+#: Built from published data rather than the raw repo, in Python only. The daily run builds and
+#: publishes them only while ``SDV_PUBLISH_DERIVED`` is ``1``.
+DERIVED_DATASETS: frozenset[str] = frozenset({"rolling_windows", "metric_curves", "percentiles"})
+
 # Keyed by tag, not dataset -- several datasets can share one tag.
 # The publish tests assert every REGISTRY tag has an entry, so a new dataset
 # cannot ship an unnamed tag.

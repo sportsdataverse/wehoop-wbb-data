@@ -27,7 +27,7 @@ _No id columns._
 
 ## Automation
 
-`.github/workflows/daily_wbb.yml` — cron 07:00 UTC in season (late Oct, Nov–Dec, Jan–Mar, early Apr), plus `repository_dispatch` from `wehoop-wbb-raw`. Runs `scripts/daily_wbb_data_processor.sh` (`-l python` default, `-l R` rollback).
+`.github/workflows/daily_wbb.yml` — the daily `-l python` run builds and publishes this dataset only while the repository variable `SDV_PUBLISH_DERIVED` is `1`. `bash scripts/daily_wbb_data_processor.sh -s 2004 -e 2026 -l derived` (the workflow's `derived_only` input) builds and publishes past seasons. There is no R version.
 
 ## Columns
 

@@ -42,7 +42,7 @@ from pathlib import Path
 
 import polars as pl
 
-from wbb_data_build.config import REGISTRY
+from wbb_data_build.config import DERIVED_DATASETS, REGISTRY
 from wbb_data_build.models import MODELS, polars_schema
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -83,6 +83,12 @@ AUTOMATION = (
     "(late Oct, Nov–Dec, Jan–Mar, early Apr), plus `repository_dispatch` from "
     "`wehoop-wbb-raw`. Runs `scripts/daily_wbb_data_processor.sh` "
     "(`-l python` default, `-l R` rollback)."
+)
+AUTOMATION_DERIVED = (
+    "`.github/workflows/daily_wbb.yml` — the daily `-l python` run builds and publishes this "
+    "dataset only while the repository variable `SDV_PUBLISH_DERIVED` is `1`. "
+    "`bash scripts/daily_wbb_data_processor.sh -s 2004 -e 2026 -l derived` "
+    "(the workflow's `derived_only` input) builds and publishes past seasons. There is no R version."
 )
 
 #: dataset -> (R loader, Python loader) that reads its release. R names are
@@ -371,7 +377,7 @@ def dataset_page(dataset: str, *, live: bool) -> str:
 {join_table(dataset)}
 ## Automation
 
-{AUTOMATION}
+{AUTOMATION_DERIVED if dataset in DERIVED_DATASETS else AUTOMATION}
 
 ## Columns
 
