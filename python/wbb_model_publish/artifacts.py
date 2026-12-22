@@ -24,6 +24,14 @@ _RELEASE_BODY = {
         "scores sum to the team's adjusted efficiency margin). Built by sdv-py "
         "`wbb_box_bpm()` over the released ESPN player boxscores."
     ),
+    "wbb_team_adjustment_ledger": (
+        "How each game adds up to a women's college basketball team's season "
+        "AdjEM, one row per team per game, 2017 on: the opponent-adjusted "
+        "offense, defense and margin, the game's share of the season rating "
+        "(`contribution_em`) and how far the game moved it (`loo_influence`). "
+        "Built by sdv-py `wbb_adjustment_ledger()` over the released ESPN "
+        "schedule + team boxscores."
+    ),
 }
 
 
@@ -35,6 +43,7 @@ _RELEASE_BODY = {
 PKG_FUNCTION: dict[str, str] = {
     "wbb_player_value": "sportsdataverse.wbb.load_wbb_player_value()",
     "wbb_ratings": "sportsdataverse.wbb.load_wbb_ratings()",
+    "wbb_team_adjustment_ledger": "sportsdataverse.wbb.load_wbb_team_adjustment_ledger()",
 }
 _PRODUCER = "python/wbb_model_publish/artifacts.py"
 
@@ -78,6 +87,7 @@ def upload_artifacts(
     repo: str,
     *,
     pattern: str,
+    seasons: list[int] | None = None,
     dry_run: bool = False,
     runner=None,
     exists_check=None,
@@ -87,12 +97,20 @@ def upload_artifacts(
     The release is created if it does not already exist (``gh release upload``
     does not create one), so a single call is self-sufficient. Uploads are one
     ``gh release upload`` per file with ``--clobber`` -- never a multi-file
-    glob, which silently drops large assets. ``runner`` and ``exists_check``
+    glob, which silently drops large assets. ``seasons`` names the seasons this
+    run built: a ``*_{season}.parquet`` of any other season is a leftover in a
+    reused directory and is never uploaded. ``runner`` and ``exists_check``
     are injectable for hermetic testing.
     """
     run = runner or _gh_runner
     exists = exists_check or _gh_release_exists
     files = sorted(Path(artifacts_dir).glob(pattern))
+    if seasons is not None:
+        built = {str(s) for s in seasons}
+        leftovers = [f for f in files if f.suffix == ".parquet" and f.stem[-4:] not in built]
+        for f in leftovers:
+            print(f"not built by this run, not uploaded: {f}")
+        files = [f for f in files if f not in leftovers]
     created_release = False
     if dry_run:
         print(f"[dry-run] would ensure release {repo}:{tag} exists")
