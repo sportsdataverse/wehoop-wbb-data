@@ -1,0 +1,34 @@
+From https://github.com/sportsdataverse/wehoop-wbb-data
+ * branch            main       -> FETCH_HEAD
+derived datasets only: every other dataset keeps its committed tree file
+::group::wbb_data_build rolling_windows 2014
+2026-12-22 10:09:18 [INFO] wbb_data_build: rolling_windows 2014: season-level build starting (raw=None via disk)
+2026-12-22 10:09:20 [INFO] wbb_data_build: wrote wbb/rolling_windows/parquet/rolling_windows_2014.parquet (132.2KB) + rolling_windows_2014.rds (228.0KB), 12440 rows x 21 cols; manifest wbb_rolling_windows_in_data_repo.csv upserted
+2026-12-22 10:09:21 [INFO] wbb_data_build: rolling_windows 2014: publish guard ok
+2026-12-22 10:09:21 [INFO] wbb_data_build: uploading rolling_windows_2014.parquet (132.2KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
+2026-12-22 10:09:22 [INFO] wbb_data_build: uploaded rolling_windows_2014.parquet -> espn_womens_college_basketball_rolling_windows (asset 1/3)
+2026-12-22 10:09:22 [INFO] wbb_data_build: uploading rolling_windows_2014.rds (228.0KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
+2026-12-22 10:09:24 [INFO] wbb_data_build: uploaded rolling_windows_2014.rds -> espn_womens_college_basketball_rolling_windows (asset 2/3)
+2026-12-22 10:09:24 [INFO] wbb_data_build: uploading rolling_windows_2014.csv (1.3MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
+2026-12-22 10:09:26 [INFO] wbb_data_build: uploaded rolling_windows_2014.csv -> espn_womens_college_basketball_rolling_windows (asset 3/3)
+2026-12-22 10:09:36 [INFO] wbb_data_build: stamped espn_womens_college_basketball_rolling_windows with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-22 10:09:36 [INFO] wbb_data_build: rolling_windows 2014: done -- 12440 rows in 17.3s
+2026-12-22 10:09:36 [INFO] wbb_data_build: rolling_windows 2014: season complete -- 12440 rows
+::endgroup::
+::notice ::wbb_data_build metric_curves starts in 2019; season 2014 skipped
+::group::wbb_data_build percentiles 2014
+2026-12-22 10:09:37 [INFO] wbb_data_build: percentiles 2014: season-level build starting (raw=None via disk)
+2026-12-22 10:09:38 [INFO] wbb_data_build: wrote wbb/percentiles/parquet/percentiles_2014.parquet (20.2KB) + percentiles_2014.rds (10.1KB), 99 rows x 27 cols; manifest wbb_percentiles_in_data_repo.csv upserted
+2026-12-22 10:09:39 [INFO] wbb_data_build: percentiles 2014: publish guard ok
+2026-12-22 10:09:39 [INFO] wbb_data_build: uploading percentiles_2014.parquet (20.2KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
+2026-12-22 10:09:40 [INFO] wbb_data_build: uploaded percentiles_2014.parquet -> espn_womens_college_basketball_percentiles (asset 1/3)
+2026-12-22 10:09:40 [INFO] wbb_data_build: uploading percentiles_2014.rds (10.1KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
+2026-12-22 10:09:42 [INFO] wbb_data_build: uploaded percentiles_2014.rds -> espn_womens_college_basketball_percentiles (asset 2/3)
+2026-12-22 10:09:42 [INFO] wbb_data_build: uploading percentiles_2014.csv (33.6KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
+2026-12-22 10:09:43 [INFO] wbb_data_build: uploaded percentiles_2014.csv -> espn_womens_college_basketball_percentiles (asset 3/3)
+2026-12-22 10:09:53 [INFO] wbb_data_build: stamped espn_womens_college_basketball_percentiles with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-22 10:09:53 [INFO] wbb_data_build: percentiles 2014: done -- 99 rows in 15.7s
+2026-12-22 10:09:53 [INFO] wbb_data_build: percentiles 2014: season complete -- 99 rows
+::endgroup::
+season 2014 EXIT=0
+pushed: WBB Data update (Start: 2014 End: 2014) (attempt 1)
