@@ -7,10 +7,10 @@
 | **Builder** | [`python/espn_wbb_17_metric_curves_creation.py`](../../python/espn_wbb_17_metric_curves_creation.py) |
 | **Release tag** | [`ncaa_wbb_metric_curves`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_metric_curves) |
 | **File stem** | `metric_curves_{season}.{parquet,csv,rds}` |
-| **Seasons built** | — |
-| **Last published** | — (newest release asset) |
-| **Tag created** | — |
-| **Release assets** | — |
+| **Seasons built** | 2019–2027 (9 seasons) |
+| **Last published** | 2026-12-22 (newest release asset) |
+| **Tag created** | 2026-12-22 |
+| **Release assets** | 31 |
 
 ## Load it
 
@@ -53,4 +53,14 @@ These loaders are not released yet; they follow the first published files.
 
 ## Coverage
 
-_No build manifest yet._
+| season | rows | built (UTC) |
+|---:|---:|---|
+| 2019 | 62,241 | 2026-12-22 10:12:42 UTC |
+| 2020 | 90,648 | 2026-12-22 10:13:44 UTC |
+| 2021 | 83,704 | 2026-12-22 10:14:40 UTC |
+| 2022 | 100,890 | 2026-12-22 10:15:37 UTC |
+| 2023 | 102,984 | 2026-12-22 10:16:33 UTC |
+| 2024 | 102,815 | 2026-12-22 10:17:29 UTC |
+| 2025 | 103,734 | 2026-12-22 10:18:26 UTC |
+| 2026 | 103,695 | 2026-12-22 10:19:21 UTC |
+| 2027 | 82,504 | 2026-12-22 10:20:15 UTC |

@@ -7,10 +7,10 @@
 | **Builder** | [`python/espn_wbb_18_percentiles_creation.py`](../../python/espn_wbb_18_percentiles_creation.py) |
 | **Release tag** | [`espn_womens_college_basketball_percentiles`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_percentiles) |
 | **File stem** | `percentiles_{season}.{parquet,csv,rds}` |
-| **Seasons built** | — |
-| **Last published** | — (newest release asset) |
-| **Tag created** | — |
-| **Release assets** | — |
+| **Seasons built** | 2004–2027 (24 seasons) |
+| **Last published** | 2026-12-22 (newest release asset) |
+| **Tag created** | 2026-12-22 |
+| **Release assets** | 76 |
 
 ## Load it
 
@@ -63,4 +63,29 @@ _No id columns._
 
 ## Coverage
 
-_No build manifest yet._
+| season | rows | built (UTC) |
+|---:|---:|---|
+| 2004 | 99 | 2026-12-22 10:04:13 UTC |
+| 2005 | 99 | 2026-12-22 10:04:42 UTC |
+| 2006 | 99 | 2026-12-22 10:05:15 UTC |
+| 2007 | 99 | 2026-12-22 10:05:45 UTC |
+| 2008 | 99 | 2026-12-22 10:06:15 UTC |
+| 2009 | 99 | 2026-12-22 10:06:48 UTC |
+| 2010 | 99 | 2026-12-22 10:07:19 UTC |
+| 2011 | 99 | 2026-12-22 10:07:50 UTC |
+| 2012 | 99 | 2026-12-22 10:08:26 UTC |
+| 2013 | 99 | 2026-12-22 10:08:59 UTC |
+| 2014 | 99 | 2026-12-22 10:09:38 UTC |
+| 2015 | 99 | 2026-12-22 10:10:15 UTC |
+| 2016 | 99 | 2026-12-22 10:10:51 UTC |
+| 2017 | 99 | 2026-12-22 10:11:25 UTC |
+| 2018 | 99 | 2026-12-22 10:12:06 UTC |
+| 2019 | 99 | 2026-12-22 10:12:57 UTC |
+| 2020 | 99 | 2026-12-22 10:14:02 UTC |
+| 2021 | 99 | 2026-12-22 10:14:56 UTC |
+| 2022 | 99 | 2026-12-22 10:15:52 UTC |
+| 2023 | 99 | 2026-12-22 10:16:49 UTC |
+| 2024 | 99 | 2026-12-22 10:17:44 UTC |
+| 2025 | 99 | 2026-12-22 10:18:40 UTC |
+| 2026 | 99 | 2026-12-22 10:19:36 UTC |
+| 2027 | 99 | 2026-12-22 10:20:31 UTC |

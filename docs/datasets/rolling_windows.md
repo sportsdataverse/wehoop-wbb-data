@@ -7,10 +7,10 @@
 | **Builder** | [`python/espn_wbb_16_rolling_windows_creation.py`](../../python/espn_wbb_16_rolling_windows_creation.py) |
 | **Release tag** | [`espn_womens_college_basketball_rolling_windows`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_rolling_windows) |
 | **File stem** | `rolling_windows_{season}.{parquet,csv,rds}` |
-| **Seasons built** | — |
-| **Last published** | — (newest release asset) |
-| **Tag created** | — |
-| **Release assets** | — |
+| **Seasons built** | 2004–2027 (24 seasons) |
+| **Last published** | 2026-12-22 (newest release asset) |
+| **Tag created** | 2026-12-22 |
+| **Release assets** | 76 |
 
 ## Load it
 
@@ -60,4 +60,29 @@ These loaders are not released yet; they follow the first published files.
 
 ## Coverage
 
-_No build manifest yet._
+| season | rows | built (UTC) |
+|---:|---:|---|
+| 2004 | 1,886 | 2026-12-22 10:04:00 UTC |
+| 2005 | 2,412 | 2026-12-22 10:04:28 UTC |
+| 2006 | 4,226 | 2026-12-22 10:05:01 UTC |
+| 2007 | 7,220 | 2026-12-22 10:05:31 UTC |
+| 2008 | 13,538 | 2026-12-22 10:06:01 UTC |
+| 2009 | 12,626 | 2026-12-22 10:06:35 UTC |
+| 2010 | 10,670 | 2026-12-22 10:07:05 UTC |
+| 2011 | 8,092 | 2026-12-22 10:07:37 UTC |
+| 2012 | 12,614 | 2026-12-22 10:08:11 UTC |
+| 2013 | 13,592 | 2026-12-22 10:08:45 UTC |
+| 2014 | 12,440 | 2026-12-22 10:09:20 UTC |
+| 2015 | 12,152 | 2026-12-22 10:09:59 UTC |
+| 2016 | 13,388 | 2026-12-22 10:10:34 UTC |
+| 2017 | 13,584 | 2026-12-22 10:11:10 UTC |
+| 2018 | 13,572 | 2026-12-22 10:11:50 UTC |
+| 2019 | 13,612 | 2026-12-22 10:12:25 UTC |
+| 2020 | 16,422 | 2026-12-22 10:13:24 UTC |
+| 2021 | 16,052 | 2026-12-22 10:14:23 UTC |
+| 2022 | 17,604 | 2026-12-22 10:15:18 UTC |
+| 2023 | 17,440 | 2026-12-22 10:16:14 UTC |
+| 2024 | 17,340 | 2026-12-22 10:17:11 UTC |
+| 2025 | 17,644 | 2026-12-22 10:18:07 UTC |
+| 2026 | 17,548 | 2026-12-22 10:19:03 UTC |
+| 2027 | 17,164 | 2026-12-22 10:19:58 UTC |
