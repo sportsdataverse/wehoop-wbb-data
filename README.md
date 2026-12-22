@@ -54,7 +54,10 @@ flowchart TB;
         B12[python/espn_wbb_12_officials_creation.py]-->B13[python/espn_wbb_13_team_crosswalk_creation.py];
         B13[python/espn_wbb_13_team_crosswalk_creation.py]-->B14[python/espn_wbb_14_schedule_crosswalk_creation.py];
         B14[python/espn_wbb_14_schedule_crosswalk_creation.py]-->B15[python/espn_wbb_15_player_crosswalk_creation.py];
-        B15[python/espn_wbb_15_player_crosswalk_creation.py]-->B16[python/espn_wbb_99_schedule_master_creation.py];
+        B15[python/espn_wbb_15_player_crosswalk_creation.py]-->B99[python/espn_wbb_99_schedule_master_creation.py];
+        B99[python/espn_wbb_99_schedule_master_creation.py]-->B16[python/espn_wbb_16_rolling_windows_creation.py];
+        B16[python/espn_wbb_16_rolling_windows_creation.py]-->B17[python/espn_wbb_17_metric_curves_creation.py];
+        B17[python/espn_wbb_17_metric_curves_creation.py]-->B18[python/espn_wbb_18_percentiles_creation.py];
     end;
 
     subgraph C[sportsdataverse-data Releases];
@@ -215,6 +218,9 @@ wehoop-wbb-data/
 | [`python/espn_wbb_13_team_crosswalk_creation.py`](python/espn_wbb_13_team_crosswalk_creation.py) | [`team_crosswalk`](docs/datasets/team_crosswalk.md) | [`wbb_crosswalk`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_crosswalk) | 2026-12-21 |
 | [`python/espn_wbb_14_schedule_crosswalk_creation.py`](python/espn_wbb_14_schedule_crosswalk_creation.py) | [`schedule_crosswalk`](docs/datasets/schedule_crosswalk.md) | [`wbb_crosswalk`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_crosswalk) | 2026-12-21 |
 | [`python/espn_wbb_15_player_crosswalk_creation.py`](python/espn_wbb_15_player_crosswalk_creation.py) | [`player_crosswalk`](docs/datasets/player_crosswalk.md) | [`wbb_crosswalk`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_crosswalk) | 2026-12-21 |
+| [`python/espn_wbb_16_rolling_windows_creation.py`](python/espn_wbb_16_rolling_windows_creation.py) | [`rolling_windows`](docs/datasets/rolling_windows.md) | [`espn_womens_college_basketball_rolling_windows`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_rolling_windows) | — |
+| [`python/espn_wbb_17_metric_curves_creation.py`](python/espn_wbb_17_metric_curves_creation.py) | [`metric_curves`](docs/datasets/metric_curves.md) | [`ncaa_wbb_metric_curves`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_metric_curves) | — |
+| [`python/espn_wbb_18_percentiles_creation.py`](python/espn_wbb_18_percentiles_creation.py) | [`percentiles`](docs/datasets/percentiles.md) | [`espn_womens_college_basketball_percentiles`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_percentiles) | — |
 <!-- END GENERATED: datasets -->
 
 ## Reports & explainers
@@ -225,7 +231,7 @@ wehoop-wbb-data/
 |---|---|---|
 | [Model registry](models/REGISTRY.md) | model | artifact | gates | retrain, one row per published model | 2026-09-01 |
 | [Model reports & cards](docs/models/) | 4 files, one per item | 2026-09-01 |
-| [Dataset docs (column-level, generated)](docs/datasets/) | 15 files, one per item | 2026-08-24 |
+| [Dataset docs (column-level, generated)](docs/datasets/) | 18 files, one per item | 2026-08-24 |
 
 <!-- END GENERATED: reports -->
 

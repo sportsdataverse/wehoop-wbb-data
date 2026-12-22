@@ -189,6 +189,38 @@ REGISTRY: dict[str, DatasetSpec] = {
         rds_type="WBB player crosswalk (ESPN / Fox)",
         sdv_type="player crosswalk data",
     ),
+    # Derived datasets (ACC-2026-0365), sdv-py's cross-league contracts
+    # (`sportsdataverse.analytics`). Built from this repo's own tree, except
+    # metric_curves, which reads the `ncaa_wbb_shots` release (stats.ncaa.org shot
+    # charts; ESPN's play-by-play has almost no shot coordinates before 2025-26).
+    # canonicalize=False: `entity_id` / `team_id` are TEXT in the contract every
+    # league shares, and `id_source` names their namespace.
+    "rolling_windows": DatasetSpec(
+        "rolling_windows",
+        "rolling_windows",
+        _T + "rolling_windows",
+        "rolling_windows",
+        write_tree_csv=False,
+        canonicalize=False,
+        sdv_type="rolling windows data",
+    ),
+    "metric_curves": DatasetSpec(
+        "metric_curves",
+        "metric_curves",
+        "ncaa_wbb_metric_curves",
+        "metric_curves",
+        write_tree_csv=False,
+        canonicalize=False,
+        rds_type="NCAA WBB metric_curves from wehoop data repository",
+        sdv_type="metric curves data",
+    ),
+    "percentiles": DatasetSpec(
+        "percentiles",
+        "percentiles",
+        _T + "percentiles",
+        "percentiles",
+        write_tree_csv=False,
+    ),
 }
 
 
@@ -213,6 +245,11 @@ FIRST_SEASON: dict[str, int] = {
     "pbp": 2004,
     "team_box": 2004,
     "player_box": 2004,
+    # rolling windows and percentiles read the 2004+ shots / team_box above; the
+    # stats.ncaa.org shot charts behind metric_curves start in 2018-19.
+    "rolling_windows": 2004,
+    "percentiles": 2004,
+    "metric_curves": 2019,
 }
 
 # Keyed by tag, not dataset -- several datasets can share one tag.
@@ -231,5 +268,8 @@ PKG_FUNCTION: dict[str, str] = {
     "espn_womens_college_basketball_standings": "wehoop::load_wbb_standings()",
     "espn_womens_college_basketball_team_boxscores": "wehoop::load_wbb_team_box()",
     "espn_womens_college_basketball_team_season_stats": "wehoop::load_wbb_team_stats()",
+    "espn_womens_college_basketball_rolling_windows": "sportsdataverse.wbb.load_wbb_rolling_windows()",
+    "espn_womens_college_basketball_percentiles": "sportsdataverse.wbb.load_wbb_percentiles()",
+    "ncaa_wbb_metric_curves": "sportsdataverse.wbb.load_ncaa_wbb_metric_curves()",
     "wbb_crosswalk": "wehoop::load_wbb_player_crosswalk()",
 }

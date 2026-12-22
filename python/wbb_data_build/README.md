@@ -45,6 +45,11 @@ Build `pbp` before `shots` (shots project the built pbp parquet) and before
 `schedules` (the schedule stamps `PBP`/`team_box`/`player_box` flags from the
 built datasets' game-id sets).
 
+Build `shots`, `schedules` and `team_box` before the derived datasets:
+`rolling_windows` reads the shots and schedules of every season from 2004 through
+the one being built (a missing file stops it), `percentiles` one season's
+team_box and schedules. `metric_curves` reads the `ncaa_wbb_shots` release, 2019 on.
+
 ## Dataset status
 
 All 11 raw-derived datasets are parity-green against the released assets:

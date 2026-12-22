@@ -82,3 +82,17 @@ create_release(
   "espn_womens_college_basketball_officials",
   "NCAA Women's College Basketball Officials Data (from ESPN)"
 )
+
+# Derived datasets (python stages 16-18, ACC-2026-0365)
+create_release(
+  "espn_womens_college_basketball_rolling_windows",
+  "NCAA Women's College Basketball Rolling Shooting Windows (from ESPN)"
+)
+create_release(
+  "ncaa_wbb_metric_curves",
+  "NCAA Women's College Basketball Field-Goal Percentage by Shot Distance (from stats.ncaa.org)"
+)
+create_release(
+  "espn_womens_college_basketball_percentiles",
+  "NCAA Women's College Basketball Percentiles of Team-Game Rates (from ESPN)"
+)

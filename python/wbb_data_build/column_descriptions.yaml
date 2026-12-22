@@ -353,3 +353,66 @@ opp_sc_pts: The opponent's sc_pts.
 opp_sc_ast: The opponent's sc_ast.
 opp_sc_fg_pct: The opponent's sc_fg_pct.
 opp_sc_ppp: The opponent's sc_ppp.
+
+# --- derived datasets: rolling_windows, metric_curves, percentiles ------------
+# sdv-py's cross-league contracts (`sportsdataverse.analytics`). Ids are TEXT on the first two;
+# `id_source` names the namespace. A `dataset.column` key wins over the plain name on that
+# dataset's page.
+entity_type: 'Which aggregate the row is: "league", "team" or "player" on metric_curves; always "player" on rolling_windows.'
+entity_id: Id of the entity, as text; `id_source` says whose id it is. Null on a league row.
+rolling_windows.entity_id: ESPN athlete id of the shooter, as text. It follows the player across seasons and schools.
+metric_curves.entity_id: ESPN team id on a team row, the stats.ncaa.org player id on a player row (a new one every season), both as text; null on the league row.
+entity_name: Name of the entity; null on a league row.
+rolling_windows.entity_name: Shooter's name from the play-by-play; ESPN left it out of about a quarter of the shots from 2004 to 2013, so it can be null there.
+metric_curves.entity_name: NCAA team name on a team row, the shooter's name on a player row, null on the league row.
+rolling_windows.team_id: ESPN team id of the shooter's latest counted attempt through the season, as text.
+metric_curves.team_id: ESPN team id of the player's team, as text; null on league and team rows (a team row's id is `entity_id`).
+id_source: Whose player ids `entity_id` holds -- "espn" on rolling_windows, "ncaa" (stats.ncaa.org) on metric_curves.
+metric: 'What the row measures: "fg_pct" or "fg3_pct" on rolling_windows, "fg_pct_by_shot_distance" on metric_curves.'
+down: Null on every row; only the football curves of the shared contract use it.
+x_lo: Lower edge of the shot-distance bucket in feet, inclusive.
+x_hi: Upper edge of the shot-distance bucket in feet, exclusive.
+attempts: Field-goal attempts in the bucket. An empty bucket has no row.
+successes: Made field goals in the bucket.
+rate: Field-goal percentage in the bucket as a fraction, successes / attempts, with no smoothing.
+epa_per_att: Null on every row; only the football curves of the shared contract use it.
+window_unit: 'What the window counts: "fga" (every field-goal attempt) or "fg3a" (three-point attempts), regular season and postseason.'
+window_n: Window size in attempts (50 or 200), not games.
+cur: Make rate over the player's last n attempts through the season (the current window).
+prev: Make rate over the window_n attempts just before the current window; null unless that whole window exists.
+season_start: Make rate over the last window_n attempts before the season began; null unless the player had taken that many by then.
+career_baseline: Make rate over every recorded attempt (2003-04 on) before the current window; null unless there are at least window_n of them.
+delta_prev: cur - prev; null when either side is null.
+delta_season: cur - season_start; null when either side is null.
+delta_career: cur - career_baseline; null when either side is null.
+delta_prev_rank: Rank of delta_prev among the season's qualified rows of the same window, 1 = biggest riser; ties share the lowest rank.
+n: Attempts the current window holds -- window_n, or fewer for a player who has not taken that many.
+qualified: True when n equals window_n. Filter on it before ranking players.
+last_event_date: Date of the player's latest counted attempt through the season.
+as_of_date: Date of the latest counted attempt in the league that season, the date the windows are current through.
+pctile: Rung of the ladder, 0.01 to 0.99. Every other cell is the value at that quantile of the season's team-games.
+team_games: Team-games between Division I teams the ladder ranks. ESPN's box scores cover only part of the schedule before 2016-17.
+pts: Points scored by a team in a game.
+possessions: Estimated possessions in the game.
+pace: Possessions per 40 minutes.
+off_rtg: Points scored per 100 possessions.
+net_rtg: Points scored minus points allowed, per 100 possessions.
+efg_pct: Effective field-goal percentage as a fraction, (FGM + 0.5 * 3PM) / FGA.
+ts_pct: True-shooting percentage as a fraction, points / (2 * (FGA + 0.44 * FTA)).
+fg_pct: Field-goal percentage as a fraction.
+fg2_pct: Two-point field-goal percentage as a fraction.
+fg3_pct: Three-point field-goal percentage as a fraction.
+ft_pct: Free-throw percentage as a fraction.
+fg3a_rate: Share of field-goal attempts that were threes.
+ft_rate: Free-throw attempts per field-goal attempt.
+tov_pct: Share of plays ending in a turnover. A high rung is a turnover-prone game, not a good one.
+orb_pct: Share of available offensive rebounds the team took.
+drb_pct: Share of available defensive rebounds the team took.
+ast_pct: Assists per made field goal; null before the season most box scores record assists.
+stl_pct: Steals per opponent possession.
+blk_pct: Blocks per opponent two-point attempt.
+reb: Total rebounds by a team in a game.
+ast: Assists by a team in a game.
+stl: Steals by a team in a game.
+blk: Blocks by a team in a game.
+tov: Turnovers by a team in a game.

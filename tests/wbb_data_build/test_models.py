@@ -14,7 +14,14 @@ import polars as pl
 import pytest
 from wbb_data_build.config import REGISTRY
 from wbb_data_build.ids import is_id_column
-from wbb_data_build.models import MODELS, WIDE_IDS, add_declared_columns, check_frame, polars_schema
+from wbb_data_build.models import (
+    MODELS,
+    TEXT_IDS,
+    WIDE_IDS,
+    add_declared_columns,
+    check_frame,
+    polars_schema,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -41,14 +48,15 @@ def test_every_id_column_is_declared_int32(dataset):
     Int64 and String across datasets, which made them unjoinable.
 
     Int32 is the width those assets carry and the width the R chain writes.
-    The only exemptions are WIDE_IDS -- ids that do not FIT Int32 -- and they
-    are asserted separately below rather than merely skipped here.
+    The only exemptions are WIDE_IDS (ids that do not FIT Int32) and TEXT_IDS
+    (the derived datasets' cross-league text ids), and both are asserted
+    separately below rather than merely skipped here.
     """
     schema = polars_schema(dataset)
     wrong = {
         c: str(t)
         for c, t in schema.items()
-        if is_id_column(c) and t != pl.Int32 and (dataset, c) not in WIDE_IDS
+        if is_id_column(c) and t != pl.Int32 and (dataset, c) not in WIDE_IDS | TEXT_IDS
     }
     assert wrong == {}, f"{dataset}: id columns not declared Int32: {wrong}"
 
@@ -69,6 +77,14 @@ def test_wide_ids_are_declared_int64_and_actually_need_it():
         assert polars_schema(dataset)[column] == pl.Int64, (dataset, column)
     assert ("schedules", "id") not in WIDE_IDS
     assert polars_schema("schedules")["id"] == pl.Int32
+
+
+def test_text_ids_are_declared_text_and_never_canonicalized():
+    assert TEXT_IDS
+    for dataset, column in TEXT_IDS:
+        assert polars_schema(dataset)[column] == pl.Utf8, (dataset, column)
+        assert REGISTRY[dataset].canonicalize is False
+        assert "id_source" in polars_schema(dataset)
 
 
 def test_model_rejects_type_coercion():

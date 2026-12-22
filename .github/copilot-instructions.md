@@ -52,6 +52,9 @@ Season convention: `-s` / `-e` are the *end year* of the season
 | `play_by_play` | `wbb/pbp/`          | `espn_womens_college_basketball_pbp`                    |
 | `team_box`     | `wbb/team_box/`     | `espn_womens_college_basketball_team_boxscores`         |
 | `player_box`   | `wbb/player_box/`   | `espn_womens_college_basketball_player_boxscores`       |
+| `rolling_windows` | `wbb/rolling_windows/` | `espn_womens_college_basketball_rolling_windows`  |
+| `metric_curves` | `wbb/metric_curves/` | `ncaa_wbb_metric_curves`                               |
+| `percentiles`  | `wbb/percentiles/`  | `espn_womens_college_basketball_percentiles`            |
 
 Release tags are load-bearing — renaming a tag breaks downstream
 `wehoop::load_wbb_*()` consumers.
