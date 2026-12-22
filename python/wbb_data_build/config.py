@@ -245,6 +245,13 @@ FIRST_SEASON: dict[str, int] = {
     "pbp": 2004,
     "team_box": 2004,
     "player_box": 2004,
+    # Nothing earlier: the raw repo has no captures, or they reshape to no rows, and the release
+    # starts here. Rosters start late because ESPN only serves today's roster, so a season nobody
+    # captured while it was on cannot be built.
+    "game_rosters": 2004,
+    "team_season_stats": 2010,
+    "officials": 2014,
+    "rosters": 2026,
     # rolling windows and percentiles read the 2004+ shots / team_box above; the
     # stats.ncaa.org shot charts behind metric_curves start in 2018-19.
     "rolling_windows": 2004,

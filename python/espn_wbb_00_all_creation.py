@@ -70,12 +70,12 @@ def main(argv: list[str] | None = None) -> int:
     not_rebuilt: set[tuple[str, int]] = set()
     for season in range(args.start, end + 1):
         for dataset in ORDER:
+            if season < FIRST_SEASON.get(dataset, 0):
+                log.info(
+                    "%s starts in %d; season %d skipped", dataset, FIRST_SEASON[dataset], season
+                )
+                continue
             if dataset in DERIVED_READS or dataset == "metric_curves":
-                if season < FIRST_SEASON[dataset]:
-                    log.info(
-                        "%s starts in %d; season %d skipped", dataset, FIRST_SEASON[dataset], season
-                    )
-                    continue
                 # rolling_windows reads every earlier season too
                 seasons = (
                     range(args.start, season + 1) if dataset == "rolling_windows" else (season,)
