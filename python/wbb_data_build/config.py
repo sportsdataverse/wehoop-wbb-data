@@ -260,7 +260,7 @@ FIRST_SEASON: dict[str, int] = {
 }
 
 #: Built from published data rather than the raw repo, in Python only. The daily run builds and
-#: publishes them only while ``SDV_PUBLISH_DERIVED`` is ``1``.
+#: publishes them unless the repo variable ``SDV_PUBLISH_DERIVED`` is ``0``.
 DERIVED_DATASETS: frozenset[str] = frozenset({"rolling_windows", "metric_curves", "percentiles"})
 
 # Keyed by tag, not dataset -- several datasets can share one tag.

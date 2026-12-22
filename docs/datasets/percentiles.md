@@ -19,7 +19,7 @@
 | **R** | `wehoop::load_wbb_percentiles()` |
 | **Python** | `sportsdataverse.wbb.load_wbb_percentiles()` |
 
-These loaders are not released yet; they follow the first published files.
+These loaders are in the GitHub versions of wehoop and sportsdataverse; they reach CRAN and PyPI with the next releases.
 
 ## Join keys
 
@@ -27,7 +27,7 @@ _No id columns._
 
 ## Automation
 
-`.github/workflows/daily_wbb.yml` — the daily `-l python` run builds and publishes this dataset only while the repository variable `SDV_PUBLISH_DERIVED` is `1`. `bash scripts/daily_wbb_data_processor.sh -s 2004 -e 2026 -l derived` (the workflow's `derived_only` input) builds and publishes past seasons. There is no R version.
+`.github/workflows/daily_wbb.yml` — the daily `-l python` run builds and publishes this dataset, unless the repository variable `SDV_PUBLISH_DERIVED` is `0`. `bash scripts/daily_wbb_data_processor.sh -s 2004 -e 2026 -l derived` (the workflow's `derived_only` input) builds and publishes past seasons. There is no R version.
 
 ## Columns
 
