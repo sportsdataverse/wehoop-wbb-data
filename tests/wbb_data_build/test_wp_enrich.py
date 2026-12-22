@@ -47,6 +47,7 @@ def _write_tree(tmp_path, *, aux=True):
 def _stub_gh(monkeypatch):
     calls = []
     monkeypatch.setattr(publish, "_gh", lambda args: calls.append(args))
+    monkeypatch.setattr(publish.publish_guard, "download_published", lambda *a: None)
     monkeypatch.setattr(publish, "_gh_release_exists", lambda tag, repo: True)
     return calls
 
