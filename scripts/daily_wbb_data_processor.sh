@@ -60,6 +60,18 @@ declare -A BUILD_DEPENDS_ON=(
     [player_core]="player_box"
     [player_season_stats]="player_box"
 )
+# First season of each dataset that has one (wbb_data_build.config.FIRST_SEASON): an older season
+# has nothing to build, which is not a failure (see run_py).
+declare -A BUILD_FIRST_SEASON=(
+    [pbp]=2004
+    [team_box]=2004
+    [player_box]=2004
+    [player_season_stats]=2010
+    [game_rosters]=2004
+    [team_season_stats]=2010
+    [officials]=2014
+    [rosters]=2026
+)
 # All three crosswalks (13/14/15) are Python in the default path; `-l R` still
 # runs R/wbb_1{3,4,5}_*.R unchanged (design D20 rollback).
 PY_CROSSWALKS="team_crosswalk schedule_crosswalk player_crosswalk"
@@ -189,6 +201,14 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
     run_py() {
       local ds="$1"
       local dep
+      # Before a dataset's first season there is nothing to build. Marked EMPTY, not failed, so its
+      # readers and wp_enrich skip while schedules still builds and publishes (a 2002 run used to
+      # lose its rebuilt schedule here).
+      if [ "$i" -lt "${BUILD_FIRST_SEASON[$ds]:-0}" ]; then
+          echo "::notice ::wbb_data_build $ds starts in ${BUILD_FIRST_SEASON[$ds]}; season $i skipped"
+          DS_EMPTY[$ds]=1
+          return
+      fi
       for dep in ${BUILD_DEPENDS_ON[$ds]:-}; do
           if [ -n "${DS_FAILED[$dep]:-}" ]; then
               echo "::error ::wbb_data_build $ds for season $i skipped: $dep failed this run and $ds reads its tree output"
@@ -210,7 +230,7 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
       if [ "$ds" != "schedules" ]; then
         for dep in ${BUILD_DEPENDS_ON[$ds]:-}; do
           if [ -n "${DS_EMPTY[$dep]:-}" ]; then
-            echo "::notice ::wbb_data_build $ds for season $i skipped: $dep built nothing this run (no final game listed) and $ds reads its tree output"
+            echo "::notice ::wbb_data_build $ds for season $i skipped: $dep built nothing this run and $ds reads its tree output"
             DS_EMPTY[$ds]=1
             return
           fi

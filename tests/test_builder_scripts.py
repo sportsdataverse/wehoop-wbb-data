@@ -139,6 +139,13 @@ def test_all_builder_skips_a_derived_dataset_before_its_first_season(monkeypatch
     assert ("metric_curves", 2018) not in built and ("rolling_windows", 2018) in built
 
 
+def test_all_builder_skips_every_dataset_before_its_first_season(monkeypatch):
+    rc, built = _run_all(monkeypatch, ["-s", "2002"])
+    assert rc == 0
+    assert ("schedules", 2002) in built
+    assert not {("pbp", 2002), ("team_box", 2002), ("officials", 2002)} & set(built)
+
+
 @pytest.mark.parametrize(
     "broken,skipped",
     [
@@ -155,7 +162,8 @@ def test_all_builder_skips_a_derived_dataset_whose_input_failed(monkeypatch, bro
     rc, built = _run_all(monkeypatch, ["-s", "2025", "-e", "2026"], {(broken, 2025)})
     assert rc == 1
     every = {(d, y) for d in NUMBERED for y in (2025, 2026)}
-    assert every - set(built) == skipped | {(broken, 2025)}
+    # rosters start in 2026, so 2025 is skipped whatever fails
+    assert every - set(built) == skipped | {(broken, 2025), ("rosters", 2025)}
 
 
 DAILY_SH = Path(__file__).resolve().parents[1] / "scripts" / "daily_wbb_data_processor.sh"
