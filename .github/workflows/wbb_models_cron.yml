@@ -1,9 +1,10 @@
 name: WBB Model Datasets
 
-# Refreshes the `wbb_ratings` + `wbb_player_value` dataset releases on
-# sportsdataverse-data: opponent-adjusted team ratings and per-player box
-# Plus/Minus, built by sdv-py's `wbb_team_ratings()` / `wbb_box_bpm()` over
-# the released ESPN schedule + boxscores (this job reads releases, it does
+# Refreshes the `wbb_ratings`, `wbb_player_value` and `wbb_team_adjustment_ledger`
+# dataset releases on sportsdataverse-data: opponent-adjusted team ratings,
+# per-player box Plus/Minus, and each game's share of a team's rating, built by
+# sdv-py's `wbb_team_ratings()` / `wbb_box_bpm()` / `wbb_adjustment_ledger()`
+# over the released ESPN schedule + boxscores (this job reads releases, it does
 # not scrape).
 #
 # Credential scoping: the cross-repo publish PAT (SDV_GH_TOKEN) is NOT
@@ -16,6 +17,16 @@ on:
         description: 'Season or inclusive range, wehoop end-year convention (e.g. 2026 or 2002:2026). Default: the current season.'
         required: false
         type: string
+      datasets:
+        description: 'Which dataset to build. Pick one to leave the other releases alone.'
+        required: false
+        type: choice
+        default: all
+        options:
+          - all
+          - ratings
+          - player_value
+          - adjustment_ledger
       dry_run:
         description: 'Build only; plan the uploads without publishing'
         required: false
@@ -66,7 +77,7 @@ jobs:
         run: |
           uv run --no-sync python -c "
           from sportsdataverse.wbb.wbb_team_ratings import wbb_team_ratings
-          from sportsdataverse.wbb import wbb_box_bpm
+          from sportsdataverse.wbb import wbb_adjustment_ledger, wbb_box_bpm
           import importlib.metadata as md
           print('wbb model surface OK (sportsdataverse', md.version('sportsdataverse'), ')')
           "
@@ -74,6 +85,7 @@ jobs:
       # wehoop end-year convention: the 2025-26 season is 2026, so Nov/Dec
       # belong to calendar year + 1 and Jan-Apr to the calendar year itself.
       - name: Resolve seasons
+        id: seasons
         env:
           # Via env, not `${{ }}` inline in the script: a dispatch input
           # interpolated straight into `run:` is a shell-injection sink.
@@ -92,6 +104,7 @@ jobs:
           echo "building wbb model datasets for seasons: $SEASONS"
 
       - name: Build + publish wbb_ratings ${{ env.SEASONS }}
+        if: (inputs.datasets || 'all') == 'all' || inputs.datasets == 'ratings'
         env:
           GH_TOKEN: ${{ secrets.SDV_GH_TOKEN }}
         run: |
@@ -108,6 +121,7 @@ jobs:
       # 2009:2027 doesn't fail this step; the builder's guard stays strict
       # for explicit requests.
       - name: Build + publish wbb_player_value ${{ env.SEASONS }}
+        if: (inputs.datasets || 'all') == 'all' || inputs.datasets == 'player_value'
         env:
           GH_TOKEN: ${{ secrets.SDV_GH_TOKEN }}
         run: |
@@ -125,5 +139,31 @@ jobs:
             --seasons "$LO:$HI" \
             --out out/wbb_player_value \
             --tag wbb_player_value \
+            --repo "$PUBLISH_REPO" \
+            ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      # Independent of the two steps above: a refused ratings season must not hold it back.
+      # Clamped to its own floor (MIN_SEASON_LEDGER) like player_value.
+      - name: Build + publish wbb_team_adjustment_ledger ${{ env.SEASONS }}
+        if: >-
+          !cancelled() && steps.seasons.outcome == 'success' &&
+          ((inputs.datasets || 'all') == 'all' || inputs.datasets == 'adjustment_ledger')
+        env:
+          GH_TOKEN: ${{ secrets.SDV_GH_TOKEN }}
+        run: |
+          FLOOR=$(uv run --no-sync python -c "from wbb_model_publish.builders import MIN_SEASON_LEDGER as m; print(m)")
+          LO=${SEASONS%%:*}; HI=${SEASONS##*:}
+          if [ "$HI" -lt "$FLOOR" ]; then
+            echo "wbb_team_adjustment_ledger: seasons $SEASONS all predate the $FLOOR floor -- skipping"
+            exit 0
+          fi
+          if [ "$LO" -lt "$FLOOR" ]; then
+            echo "wbb_team_adjustment_ledger: clamping $SEASONS to $FLOOR:$HI (floor $FLOOR)"
+            LO=$FLOOR
+          fi
+          uv run --no-sync python -m wbb_model_04_adjustment_ledger \
+            --seasons "$LO:$HI" \
+            --out out/wbb_team_adjustment_ledger \
+            --tag wbb_team_adjustment_ledger \
             --repo "$PUBLISH_REPO" \
             ${{ inputs.dry_run && '--dry-run' || '' }}

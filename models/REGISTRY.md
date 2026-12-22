@@ -79,10 +79,16 @@ op and its schedule.
   of the published `wbb_player_value_2015` carry a NaN box BPM. The cause is fixed in the engine (2026-09-02, above);
   the assets stay wrong until a republish.
 - **`espn_womens_college_basketball_pbp` — WP publish guard**: see the row above (`publish.assert_wp_enriched`).
+- **`wbb_team_adjustment_ledger`: sum gate** (`builders.assert_ledger_adds_up`): one row per side of every game,
+  finite ratings, a name on every row, at least 300 teams, and each team's shares within 1e-6 of its `adj_em`.
+  Observed on 2017 to 2027 built 2026-12-22: 354 to 663 teams, largest sum gap 9.5e-13. A season that can't be
+  rated before Dec 1 is skipped (in 2022, 2026 and 2027 the linked group reached 470+ teams by the tenth day); from
+  Dec 1 on it is an error. A season with enough teams that fails any other check is an error on every date. The card
+  records the sha256 of each season's file, so a published file can be matched to its gate record.
 
 ## Operability (Track C steps 2–6)
 
 - `models/manifest.yaml` — single home for the model/stage list (guarded by `tests/test_model_manifest.py`).
 - One model = one numbered pipeline, flat in `python/` beside the data stages; run subsets with `scripts/wbb_models.sh`.
 - Compute-on-demand / enrichment surfaces: no fitted artifacts to commit, no fingerprint skip (living upstream inputs), card sidecars carry per-publish metadata.
-- `wbb_ratings` + `wbb_player_value` rows: see `models/manifest.yaml` (stages 01/02 wrap `wbb_model_publish ratings` / `player-value`, wired via `wbb_models_cron.yml`); engines + gates live in sdv-py, card sidecars per publish.
+- `wbb_ratings` + `wbb_player_value` + `wbb_team_adjustment_ledger` rows: see `models/manifest.yaml` (stages 01/02/04 wrap `wbb_model_publish ratings` / `player-value` / `adjustment-ledger`, wired via `wbb_models_cron.yml`); engines + gates live in sdv-py, card sidecars per publish.
