@@ -24,6 +24,14 @@ _RELEASE_BODY = {
         "scores sum to the team's adjusted efficiency margin). Built by sdv-py "
         "`wbb_box_bpm()` over the released ESPN player boxscores."
     ),
+    "wbb_team_adjustment_ledger": (
+        "How each game adds up to a women's college basketball team's season "
+        "AdjEM, one row per team per game, 2017 on: the opponent-adjusted "
+        "offense, defense and margin, the game's share of the season rating "
+        "(`contribution_em`) and how far the game moved it (`loo_influence`). "
+        "Built by sdv-py `wbb_adjustment_ledger()` over the released ESPN "
+        "schedule + team boxscores."
+    ),
 }
 
 
@@ -35,6 +43,7 @@ _RELEASE_BODY = {
 PKG_FUNCTION: dict[str, str] = {
     "wbb_player_value": "sportsdataverse.wbb.load_wbb_player_value()",
     "wbb_ratings": "sportsdataverse.wbb.load_wbb_ratings()",
+    "wbb_team_adjustment_ledger": "sportsdataverse.wbb.load_wbb_team_adjustment_ledger()",
 }
 _PRODUCER = "python/wbb_model_publish/artifacts.py"
 

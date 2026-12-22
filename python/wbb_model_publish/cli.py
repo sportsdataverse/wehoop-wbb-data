@@ -4,8 +4,10 @@ import argparse
 
 from .artifacts import fetch_release_card, upload_artifacts
 from .builders import (
+    build_adjustment_ledger,
     build_player_value,
     build_ratings,
+    write_adjustment_ledger_card,
     write_player_value_card,
     write_player_value_coefficients,
     write_ratings_card,
@@ -54,6 +56,11 @@ def build_parser() -> argparse.ArgumentParser:
     v = sub.add_parser("player-value", help="build + publish per-player box Plus/Minus")
     _add_common(v, "out/wbb_player_value", "wbb_player_value")
 
+    a = sub.add_parser(
+        "adjustment-ledger", help="build + publish each game's share of a team's season AdjEM"
+    )
+    _add_common(a, "out/wbb_team_adjustment_ledger", "wbb_team_adjustment_ledger")
+
     return ap
 
 
@@ -64,6 +71,9 @@ def _run(args, builder, card_writer, stem: str) -> int:
         None if args.build_only else fetch_release_card(args.tag, args.repo, f"{stem}_card.json")
     )
     results = builder(_seasons(args.seasons), args.out)
+    if not results:
+        print(f"{stem}: nothing to publish")
+        return 0
     card_writer(results, args.out, existing=existing)
     total = sum(r["rows"] for r in results)
     if args.build_only:
@@ -90,4 +100,11 @@ def main(argv=None) -> int:
         return _run(args, build_ratings, write_ratings_card, "wbb_ratings")
     if args.cmd == "player-value":
         return _run(args, build_player_value, _write_player_value_sidecars, "wbb_player_value")
+    if args.cmd == "adjustment-ledger":
+        return _run(
+            args,
+            build_adjustment_ledger,
+            write_adjustment_ledger_card,
+            "wbb_team_adjustment_ledger",
+        )
     return 0

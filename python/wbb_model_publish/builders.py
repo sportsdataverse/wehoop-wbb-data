@@ -10,14 +10,19 @@ the cfb/pwhl `*_model_publish` builders:
   season (``wbb_box_bpm``: per-player-season box Plus/Minus) plus the ADDITIVE
   ``qualified`` flag; :func:`write_player_value_coefficients` ships the fitted
   coefficient vector beside the card.
+* :func:`build_adjustment_ledger` -> one ``wbb_team_adjustment_ledger_{season}.parquet``
+  per season (``wbb_adjustment_ledger``: one row per team per game, each game's
+  share of the team's season AdjEM and how far it moved it), checked by
+  :func:`assert_ledger_adds_up`.
 
-Both compute fns load the released ESPN inputs themselves (schedule + team
+The compute fns load the released ESPN inputs themselves (schedule + team
 boxscores / player boxscores), so the builder needs no local data tree and is
 GH-Actions friendly. Mirrors ``mbb_model_publish.builders`` in hoopR-mbb-data.
 """
 
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import json
 import time
@@ -50,7 +55,18 @@ MIN_SEASON_RATINGS = 2009
 # values need full-coverage seasons, which start at 2014.
 MIN_SEASON_PLAYER_VALUE = 2014
 
-# Backwards-compat alias (ratings floor, the wider of the two).
+# The adjustment ledger floors at 2017, the first season with a team box for nearly every
+# finished game (93.4%). ESPN has one for only 13% to 33% of games in 2009-2016, so most
+# teams there would be explained by 2 to 7 games.
+MIN_SEASON_LEDGER = 2017
+# Smallest season observed: 354 teams. Early in a season the linked group is tiny or the
+# solve does not settle; in 2022, 2026 and 2027 it held 470+ teams by the tenth day (Nov
+# 13-19). Before Dec 1 a season that falls short is therefore too young and is left
+# unpublished; from Dec 1 it is an error.
+MIN_LEDGER_TEAMS = 300
+LEDGER_SUM_TOL = 1e-6
+
+# Backwards-compat alias (ratings floor, the widest of the three).
 MIN_SEASON = MIN_SEASON_RATINGS
 
 # ---------------------------------------------------------------------------
@@ -273,6 +289,93 @@ def build_player_value(seasons: list[int], out_dir, *, compute=None) -> list[dic
     )
 
 
+def assert_ledger_adds_up(df: pl.DataFrame, season: int) -> dict:
+    """Refuse a ledger that does not add up to the season ratings it explains.
+
+    Returns the per-season gate record (teams, games, largest sum gap) for the card.
+
+    Raises:
+        ValueError: Fewer than :data:`MIN_LEDGER_TEAMS` teams, a game without exactly two
+            rows, a non-finite rating or share, a missing team name, or a team whose shares
+            miss its ``adj_em`` by more than :data:`LEDGER_SUM_TOL`.
+    """
+    problems = []
+    teams = df["team_id"].n_unique()
+    if teams < MIN_LEDGER_TEAMS:
+        problems.append(f"{teams} linked teams (< {MIN_LEDGER_TEAMS})")
+    sides = df.group_by("game_id").agg(pl.len().alias("rows"), pl.col("team_id").n_unique())
+    lopsided = sides.filter((pl.col("rows") != 2) | (pl.col("team_id") != 2)).height
+    if lopsided:
+        problems.append(f"{lopsided} games without one row per side")
+    for c in ("adj_o", "adj_d", "adj_em", "contribution_em"):
+        bad = df.filter(pl.col(c).is_null() | ~pl.col(c).is_finite()).height
+        if bad:
+            problems.append(f"{bad} rows with a non-finite {c}")
+    unnamed = df.filter(pl.col("team").is_null() | pl.col("opponent").is_null()).height
+    if unnamed:
+        problems.append(f"{unnamed} rows without a team name")
+    gap = (
+        df.group_by("team_id")
+        .agg((pl.col("contribution_em").sum() - pl.col("adj_em").first()).abs().alias("gap"))["gap"]
+        .max()
+    )
+    if gap is None or not gap <= LEDGER_SUM_TOL:
+        problems.append(f"shares miss adj_em by up to {gap}")
+    if problems:
+        raise ValueError(
+            f"wbb_team_adjustment_ledger: season {season}: {'; '.join(problems)}"
+            " -- refusing to publish"
+        )
+    return {"teams": teams, "games": sides.height, "max_sum_gap": gap}
+
+
+def build_adjustment_ledger(
+    seasons: list[int], out_dir, *, compute=None, today: dt.date | None = None
+) -> list[dict]:
+    """Build per-season adjustment ledgers and write ``wbb_team_adjustment_ledger_{season}.parquet``.
+
+    Args:
+        seasons: Seasons to build (wehoop end-year convention).
+        out_dir: Output directory (created if absent).
+        compute: Injectable ``wbb_adjustment_ledger``-shaped callable, for hermetic tests.
+            Defaults to sdv-py's ``wbb_adjustment_ledger(season, main_group=True, team_names=True)``.
+        today: The date that decides whether a season is too young to publish (default: today, UTC).
+
+    Returns:
+        List of ``{"season": int, "rows": int, "path": str, "gate": {...}}`` dicts, in input
+        order. A season that cannot be rated yet (before Dec 1) is reported and left out.
+
+    Raises:
+        ValueError: If a season is below :data:`MIN_SEASON_LEDGER`, or cannot be rated or fails
+            :func:`assert_ledger_adds_up` on or after Dec 1 of its first calendar year.
+    """
+    if compute is None:
+        from sportsdataverse.wbb import wbb_adjustment_ledger
+
+        def compute(season):
+            return wbb_adjustment_ledger(season, main_group=True, team_names=True)
+
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    results: list[dict] = []
+    for season in seasons:
+        try:
+            results += _build_seasonal(
+                [season],
+                out_dir,
+                stem="wbb_team_adjustment_ledger",
+                compute=compute,
+                gate=assert_ledger_adds_up,
+                min_season=MIN_SEASON_LEDGER,
+            )
+        except ValueError as exc:
+            if season < MIN_SEASON_LEDGER or today >= dt.date(season - 1, 12, 1):
+                raise
+            print(
+                f"wbb_team_adjustment_ledger: season {season} is too young to rate, skipped: {exc}"
+            )
+    return results
+
+
 def write_ratings_card(results: list[dict], out_dir, *, existing: dict | None = None) -> Path:
     """Write the ``wbb_ratings`` model card next to the season parquet, merged into ``existing``."""
     return _write_card(
@@ -317,6 +420,35 @@ def write_player_value_card(results: list[dict], out_dir, *, existing: dict | No
             f"`qualified` = min >= {QUALIFIED_MIN_MINUTES:g} (additive flag, no row"
             " dropped): the floor where sd(box_bpm) first sits within 2% of its"
             " high-minute plateau on the published 2014-2026 assets.",
+        ],
+    )
+
+
+def write_adjustment_ledger_card(
+    results: list[dict], out_dir, *, existing: dict | None = None
+) -> Path:
+    """Write the ``wbb_team_adjustment_ledger`` card next to the season parquet."""
+    return _write_card(
+        results,
+        out_dir,
+        existing=existing,
+        tag="wbb_team_adjustment_ledger",
+        grain="one row per (season, game_id, team_id)",
+        source=(
+            "sdv-py sportsdataverse.wbb.wbb_adjustment_ledger(main_group=True, team_names=True)"
+            " over the released ESPN schedule + team boxscores"
+        ),
+        notes=[
+            "contribution_em is the game's share of the team's season adj_em: the shares add up to"
+            " it. loo_influence is how far the game moved adj_em (null for a team's only game).",
+            "adj_em carries no preseason prior, as in wbb_ratings.",
+            "Teams with no schedule link to the rest cannot be rated on the same scale and are"
+            " left out of their season.",
+            f"Seasons start in {MIN_SEASON_LEDGER}: ESPN has a team box for only 13% to 33% of games in"
+            " 2009-2016.",
+            f"Publish gate: two rows per game, finite ratings, a name on every row, at least"
+            f" {MIN_LEDGER_TEAMS} teams, and shares within {LEDGER_SUM_TOL:g} of adj_em"
+            " (per-season record under gates_by_season).",
         ],
     )
 
