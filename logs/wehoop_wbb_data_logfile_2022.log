@@ -1,0 +1,47 @@
+From https://github.com/sportsdataverse/wehoop-wbb-data
+ * branch            main       -> FETCH_HEAD
+derived datasets only: every other dataset keeps its committed tree file
+::group::wbb_data_build rolling_windows 2022
+2026-12-22 10:15:14 [INFO] wbb_data_build: rolling_windows 2022: season-level build starting (raw=None via disk)
+2026-12-22 10:15:18 [INFO] wbb_data_build: wrote wbb/rolling_windows/parquet/rolling_windows_2022.parquet (270.7KB) + rolling_windows_2022.rds (410.2KB), 17604 rows x 21 cols; manifest wbb_rolling_windows_in_data_repo.csv upserted
+2026-12-22 10:15:19 [INFO] wbb_data_build: rolling_windows 2022: publish guard ok
+2026-12-22 10:15:19 [INFO] wbb_data_build: uploading rolling_windows_2022.parquet (270.7KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
+2026-12-22 10:15:21 [INFO] wbb_data_build: uploaded rolling_windows_2022.parquet -> espn_womens_college_basketball_rolling_windows (asset 1/3)
+2026-12-22 10:15:21 [INFO] wbb_data_build: uploading rolling_windows_2022.rds (410.2KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
+2026-12-22 10:15:22 [INFO] wbb_data_build: uploaded rolling_windows_2022.rds -> espn_womens_college_basketball_rolling_windows (asset 2/3)
+2026-12-22 10:15:22 [INFO] wbb_data_build: uploading rolling_windows_2022.csv (2.1MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
+2026-12-22 10:15:24 [INFO] wbb_data_build: uploaded rolling_windows_2022.csv -> espn_womens_college_basketball_rolling_windows (asset 3/3)
+2026-12-22 10:15:31 [INFO] wbb_data_build: stamped espn_womens_college_basketball_rolling_windows with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-22 10:15:31 [INFO] wbb_data_build: rolling_windows 2022: done -- 17604 rows in 17.3s
+2026-12-22 10:15:31 [INFO] wbb_data_build: rolling_windows 2022: season complete -- 17604 rows
+::endgroup::
+::group::wbb_data_build metric_curves 2022
+2026-12-22 10:15:33 [INFO] wbb_data_build: metric_curves 2022: season-level build starting (raw=None via disk)
+2026-12-22 10:15:37 [INFO] wbb_data_build: wrote wbb/metric_curves/parquet/metric_curves_2022.parquet (351.8KB) + metric_curves_2022.rds (432.6KB), 100890 rows x 14 cols; manifest wbb_metric_curves_in_data_repo.csv upserted
+2026-12-22 10:15:38 [INFO] wbb_data_build: metric_curves 2022: publish guard ok
+2026-12-22 10:15:38 [INFO] wbb_data_build: uploading metric_curves_2022.parquet (351.8KB) -> sportsdataverse/sportsdataverse-data:ncaa_wbb_metric_curves
+2026-12-22 10:15:39 [INFO] wbb_data_build: uploaded metric_curves_2022.parquet -> ncaa_wbb_metric_curves (asset 1/3)
+2026-12-22 10:15:39 [INFO] wbb_data_build: uploading metric_curves_2022.rds (432.6KB) -> sportsdataverse/sportsdataverse-data:ncaa_wbb_metric_curves
+2026-12-22 10:15:41 [INFO] wbb_data_build: uploaded metric_curves_2022.rds -> ncaa_wbb_metric_curves (asset 2/3)
+2026-12-22 10:15:41 [INFO] wbb_data_build: uploading metric_curves_2022.csv (8.8MB) -> sportsdataverse/sportsdataverse-data:ncaa_wbb_metric_curves
+2026-12-22 10:15:43 [INFO] wbb_data_build: uploaded metric_curves_2022.csv -> ncaa_wbb_metric_curves (asset 3/3)
+2026-12-22 10:15:51 [INFO] wbb_data_build: stamped ncaa_wbb_metric_curves with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-22 10:15:51 [INFO] wbb_data_build: metric_curves 2022: done -- 100890 rows in 17.4s
+2026-12-22 10:15:51 [INFO] wbb_data_build: metric_curves 2022: season complete -- 100890 rows
+::endgroup::
+::group::wbb_data_build percentiles 2022
+2026-12-22 10:15:52 [INFO] wbb_data_build: percentiles 2022: season-level build starting (raw=None via disk)
+2026-12-22 10:15:52 [INFO] wbb_data_build: wrote wbb/percentiles/parquet/percentiles_2022.parquet (19.8KB) + percentiles_2022.rds (9.4KB), 99 rows x 27 cols; manifest wbb_percentiles_in_data_repo.csv upserted
+2026-12-22 10:15:53 [INFO] wbb_data_build: percentiles 2022: publish guard ok
+2026-12-22 10:15:53 [INFO] wbb_data_build: uploading percentiles_2022.parquet (19.8KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
+2026-12-22 10:15:54 [INFO] wbb_data_build: uploaded percentiles_2022.parquet -> espn_womens_college_basketball_percentiles (asset 1/3)
+2026-12-22 10:15:54 [INFO] wbb_data_build: uploading percentiles_2022.rds (9.4KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
+2026-12-22 10:15:56 [INFO] wbb_data_build: uploaded percentiles_2022.rds -> espn_womens_college_basketball_percentiles (asset 2/3)
+2026-12-22 10:15:56 [INFO] wbb_data_build: uploading percentiles_2022.csv (33.2KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
+2026-12-22 10:15:57 [INFO] wbb_data_build: uploaded percentiles_2022.csv -> espn_womens_college_basketball_percentiles (asset 3/3)
+2026-12-22 10:16:04 [INFO] wbb_data_build: stamped espn_womens_college_basketball_percentiles with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-22 10:16:04 [INFO] wbb_data_build: percentiles 2022: done -- 99 rows in 12.1s
+2026-12-22 10:16:04 [INFO] wbb_data_build: percentiles 2022: season complete -- 99 rows
+::endgroup::
+season 2022 EXIT=0
+pushed: WBB Data update (Start: 2022 End: 2022) (attempt 1)
