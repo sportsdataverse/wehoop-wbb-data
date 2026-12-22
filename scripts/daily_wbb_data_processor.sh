@@ -164,7 +164,9 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
   # Tee inside the block writes to /tmp (untracked) so the `git pull` calls
   # don't trip over their own log output being written to a tracked file.
   {
-    git pull >/dev/null
+    # main only: a bare pull in CI's one-commit checkout fetches every other branch with its history
+    # (16 minutes a run, 2026-12-21)
+    git pull origin main >/dev/null
     git config --local user.email "action@github.com"
     git config --local user.name "Github Action"
     SEASON_RC=0
@@ -380,6 +382,11 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
     # point to split the season file before GitHub's 100 MiB limit refuses the push.
     find wbb/pbp -name '*.parquet' -size +97M -exec printf '::warning ::%s is over 97 MiB (GitHub refuses 100 MiB): split the season file\n' {} \; 2>/dev/null || true
     sdv_commit_push "WBB Data update (Start: $i End: $i)" wbb || echo 1 > "/tmp/_push_rc_${i}"
+    # A rejected push drops this season's rebuilt shots and schedules from the tree, and later
+    # rolling windows read them. A backfill rebuilds neither.
+    if [ -s "/tmp/_push_rc_$i" ] && [ "$LANG_MODE" != "derived" ]; then
+        echo "$i" >> "$STALE_HISTORY"
+    fi
   } 2>&1 | tee "$TMPLOG"
   # A pipeline stage is a subshell: a return code set inside the tee'd block is lost, so
   # the block records a failed tree push in this file and the parent reads it back.
