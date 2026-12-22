@@ -87,8 +87,8 @@ AUTOMATION = (
 AUTOMATION_DERIVED = (
     "`.github/workflows/daily_wbb.yml` — the daily `-l python` run builds and publishes this "
     "dataset only while the repository variable `SDV_PUBLISH_DERIVED` is `1`. "
-    "`scripts/daily_wbb_data_processor.sh -l derived` (the workflow's `derived_only` input) "
-    "builds and publishes past seasons. There is no R version."
+    "`bash scripts/daily_wbb_data_processor.sh -s 2004 -e 2026 -l derived` "
+    "(the workflow's `derived_only` input) builds and publishes past seasons. There is no R version."
 )
 
 #: dataset -> (R loader, Python loader) that reads its release. R names are
