@@ -437,9 +437,9 @@ inputs to repair, not reasons to lower a gate.
 
 Since 2026-12-23 the 2009–2016 input is repaired: 2011–2016 also rate
 the Division I games in the `ncaa_wbb_team_box` release, and 2009 and
-2010 are rated from final scores alone, with every column but the net
-rating null. Each season now has 342–349 core teams and the gate runs on
-it. The tables on this page were rendered before that change.
+2010 are rated from final scores alone: `adj_o`, `adj_d`, `adj_tempo`,
+`raw_o`, `raw_d`, `adj_o_blend` and `adj_d_blend` are null there. Each
+season now has 343–349 core teams and the gate runs on it. The tables on this page were rendered before that change.
 
 ## Results
 

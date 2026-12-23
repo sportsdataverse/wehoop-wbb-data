@@ -32,11 +32,14 @@ DL = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
 sys.path.insert(0, str(Path.cwd().parents[1] / "python"))
 try:
     from wbb_model_publish.builders import (
-        ADJ_EM_SD_BAND, MIN_GAMES_GATED, MIN_GATED_TEAMS, RATINGS_LEVEL_BANDS,
+        ADJ_EM_SD_BAND, MIN_GAMES_GATED, MIN_GATED_TEAMS, RATINGS_LEVEL_BANDS, gated_bands,
     )
 except Exception:  # noqa: BLE001
     RATINGS_LEVEL_BANDS = {"adj_o": (85.0, 105.0), "adj_d": (80.0, 100.0), "adj_em": (-12.0, 12.0), "adj_tempo": (64.0, 78.0)}
     ADJ_EM_SD_BAND, MIN_GAMES_GATED, MIN_GATED_TEAMS = (14.0, 28.0), 10, 150
+
+    def gated_bands(season):  # 2009 and 2010 are rated from final scores: net rating only
+        return {"adj_em": RATINGS_LEVEL_BANDS["adj_em"]} if season in (2009, 2010) else RATINGS_LEVEL_BANDS
 
 frames = []
 for season in range(2008, 2027):
@@ -214,19 +217,20 @@ time on the assets consumers download.
 def level_row(sub):
     q = sub.filter(pl.col("games") >= MIN_GAMES_GATED)
     row = {"season": int(sub["season"][0]), "core_teams": q.height}
+    bands = gated_bands(row["season"])
     # Mirror assert_ratings_level exactly: it refuses a qualified team with a
     # non-finite value in ANY gated metric, and is_null() | ~is_finite() (not
     # is_nan(), which misses +/-inf). Counting only adj_em here would report
     # non_finite = 0 while the publish gate refuses the same frame.
     bad = pl.any_horizontal(
-        [pl.col(c).is_null() | ~pl.col(c).is_finite() for c in RATINGS_LEVEL_BANDS]
+        [pl.col(c).is_null() | ~pl.col(c).is_finite() for c in bands]
     )
     finite = q.filter(~bad)
     row["non_finite"] = q.height - finite.height
     for c in RATINGS_LEVEL_BANDS:
-        row[f"mean_{c}"] = float(finite[c].mean()) if finite.height else float("nan")
+        row[f"mean_{c}"] = float(finite[c].mean()) if finite.height and c in bands else float("nan")
     row["sd_adj_em"] = float(finite["adj_em"].std()) if finite.height > 1 else float("nan")
-    checks = {f"mean_{c}": b for c, b in RATINGS_LEVEL_BANDS.items()} | {"sd_adj_em": ADJ_EM_SD_BAND}
+    checks = {f"mean_{c}": b for c, b in bands.items()} | {"sd_adj_em": ADJ_EM_SD_BAND}
     # order matches the builder: finiteness is refused at ANY core-team count,
     # the band check is what waits for the applicability floor.
     if row["non_finite"]:
@@ -270,8 +274,9 @@ to lower a gate.
 
 Since 2026-12-23 the 2009–2016 input is repaired: 2011–2016 also rate the
 Division I games in the `ncaa_wbb_team_box` release, and 2009 and 2010 are
-rated from final scores alone, with every column but the net rating null.
-Each season now has 342–349 core teams and the gate runs on it. The tables on
+rated from final scores alone: `adj_o`, `adj_d`, `adj_tempo`, `raw_o`,
+`raw_d`, `adj_o_blend` and `adj_d_blend` are null there.
+Each season now has 343–349 core teams and the gate runs on it. The tables on
 this page were rendered before that change.
 
 ## Results

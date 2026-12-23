@@ -141,6 +141,19 @@ def add_qualified(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def score_only_season(season: int) -> bool:
+    """Whether sportsdataverse-py rates ``season`` from final scores alone."""
+    from sportsdataverse.mbb.mbb_rating_sources import SCORE_ONLY_SEASONS
+
+    return season in SCORE_ONLY_SEASONS["womens"]
+
+
+def gated_bands(season: int) -> dict[str, tuple[float, float]]:
+    """The level bands ``season`` must meet: all of them, less :data:`SCORE_ONLY_NULL` in a score-only season."""
+    drop = SCORE_ONLY_NULL if score_only_season(season) else ()
+    return {c: b for c, b in RATINGS_LEVEL_BANDS.items() if c not in drop}
+
+
 def assert_ratings_level(df: pl.DataFrame, season: int) -> dict:
     """Refuse a ratings frame whose qualified-subset levels sit outside the observed bands.
 
@@ -155,17 +168,14 @@ def assert_ratings_level(df: pl.DataFrame, season: int) -> dict:
     needed = ["games", *RATINGS_LEVEL_BANDS]
     if any(c not in df.columns for c in needed):
         raise ValueError(f"wbb_ratings: season {season}: frame lacks {needed}; cannot level-gate")
-    from sportsdataverse.mbb.mbb_rating_sources import SCORE_ONLY_SEASONS
-
-    bands = RATINGS_LEVEL_BANDS
-    score_only = season in SCORE_ONLY_SEASONS["womens"]
+    bands = gated_bands(season)
+    score_only = score_only_season(season)
     if score_only:
         filled = [c for c in SCORE_ONLY_NULL if c in df.columns and df[c].null_count() < df.height]
         if filled:
             raise ValueError(
                 f"wbb_ratings: season {season} is rated from final scores, so {filled} must be null"
             )
-        bands = {c: b for c, b in RATINGS_LEVEL_BANDS.items() if c not in SCORE_ONLY_NULL}
     basis = {"basis": "final scores"} if score_only else {}
     q = df.filter(pl.col("games") >= MIN_GAMES_GATED)
     # Finiteness is checked on ANY qualified team, before the applicability floor:
@@ -437,9 +447,10 @@ def write_ratings_card(results: list[dict], out_dir, *, existing: dict | None = 
             f" >= {MIN_GAMES_GATED} games, mean adj_o/adj_d/adj_em/adj_tempo and sd adj_em"
             f" must sit inside {RATINGS_LEVEL_BANDS} / {ADJ_EM_SD_BAND}; applied once"
             f" >= {MIN_GATED_TEAMS} teams qualify (per-season record under gates_by_season).",
-            "2011-2016: ESPN has a team box for 13% to 33% of games, so the Division I games also come"
-            " from the ncaa_wbb_team_box release. 2009 and 2010 are rated from final scores alone:"
-            f" adj_em, its rank, z-score and blend only; {', '.join(SCORE_ONLY_NULL)} are null.",
+            "ESPN has a team box for only 13% to 33% of the 2009-2016 games. Files built since 2026-12-23"
+            " also rate the Division I games of the ncaa_wbb_team_box release in 2011-2016. A season whose"
+            " gates_by_season record has basis 'final scores' is rated from final scores alone:"
+            f" {', '.join(SCORE_ONLY_NULL)} are null and only adj_em is gated.",
         ],
     )
 
