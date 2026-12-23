@@ -435,6 +435,12 @@ the pre-2013 box schema under-counts possessions) and is **refused**;
 gate reports that it did not apply rather than pretending to. Both are
 inputs to repair, not reasons to lower a gate.
 
+Since 2026-12-23 the 2009–2016 input is repaired: 2011–2016 also rate
+the Division I games in the `ncaa_wbb_team_box` release, and 2009 and
+2010 are rated from final scores alone, with every column but the net
+rating null. Each season now has 342–349 core teams and the gate runs on
+it. The tables on this page were rendered before that change.
+
 ## Results
 
 <div id="xnhvlbutnl" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
