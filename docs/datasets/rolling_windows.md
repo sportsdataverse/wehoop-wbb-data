@@ -8,7 +8,7 @@
 | **Release tag** | [`espn_womens_college_basketball_rolling_windows`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_rolling_windows) |
 | **File stem** | `rolling_windows_{season}.{parquet,csv,rds}` |
 | **Seasons built** | 2004–2027 (24 seasons) |
-| **Last published** | 2026-12-22 (newest release asset) |
+| **Last published** | 2026-12-23 (newest release asset) |
 | **Tag created** | 2026-12-22 |
 | **Release assets** | 76 |
 
@@ -85,4 +85,4 @@ These loaders are in the GitHub versions of wehoop and sportsdataverse; they rea
 | 2024 | 17,340 | 2026-12-22 10:17:11 UTC |
 | 2025 | 17,644 | 2026-12-22 10:18:07 UTC |
 | 2026 | 17,548 | 2026-12-22 10:19:03 UTC |
-| 2027 | 17,202 | 2026-12-22 15:19:29 UTC |
+| 2027 | 17,218 | 2026-12-23 13:36:47 UTC |

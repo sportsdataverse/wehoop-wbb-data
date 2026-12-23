@@ -8,7 +8,7 @@
 | **Release tag** | [`espn_womens_college_basketball_percentiles`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_percentiles) |
 | **File stem** | `percentiles_{season}.{parquet,csv,rds}` |
 | **Seasons built** | 2004–2027 (24 seasons) |
-| **Last published** | 2026-12-22 (newest release asset) |
+| **Last published** | 2026-12-23 (newest release asset) |
 | **Tag created** | 2026-12-22 |
 | **Release assets** | 76 |
 
@@ -88,4 +88,4 @@ _No id columns._
 | 2024 | 99 | 2026-12-22 10:17:44 UTC |
 | 2025 | 99 | 2026-12-22 10:18:40 UTC |
 | 2026 | 99 | 2026-12-22 10:19:36 UTC |
-| 2027 | 99 | 2026-12-22 15:20:10 UTC |
+| 2027 | 99 | 2026-12-23 13:37:22 UTC |
