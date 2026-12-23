@@ -101,7 +101,8 @@ QUALIFIED_MIN_MINUTES = 300.0
 # under-counted) was REFUSED, and 2009-2016 (45-101 qualified teams) are below
 # the applicability floor. Both were repaired at the input, not by widening the
 # band: 2008 withdrawn, 2009-2012 re-rated from ``team_turnovers`` (see
-# MIN_SEASON_RATINGS and models/REGISTRY.md).
+# MIN_SEASON_RATINGS and models/REGISTRY.md). Since 2026-12-23 those seasons rate about 30
+# games a team (NCAA box 2011-2016, final scores 2009-2010) and the gate runs on all of them.
 RATINGS_LEVEL_BANDS: dict[str, tuple[float, float]] = {
     "adj_o": (85.0, 105.0),
     "adj_d": (80.0, 100.0),
@@ -110,6 +111,18 @@ RATINGS_LEVEL_BANDS: dict[str, tuple[float, float]] = {
 }
 ADJ_EM_SD_BAND = (14.0, 28.0)
 MIN_GAMES_GATED = 10
+# What a season rated from final scores alone cannot have (sportsdataverse-py SCORE_ONLY_SEASONS, 2009 and
+# 2010): a tempo, or an offense/defense split. They must be null for every team, never a number at
+# an assumed pace; adj_em keeps its full gate.
+SCORE_ONLY_NULL = (
+    "adj_o",
+    "adj_d",
+    "adj_tempo",
+    "raw_o",
+    "raw_d",
+    "adj_o_blend",
+    "adj_d_blend",
+)
 # Below this many qualified teams (early season / thin-coverage archives) the
 # season has no level yet; the gate logs that it did not apply instead of
 # pretending to.
@@ -128,11 +141,25 @@ def add_qualified(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def score_only_season(season: int) -> bool:
+    """Whether sportsdataverse-py rates ``season`` from final scores alone."""
+    from sportsdataverse.mbb.mbb_rating_sources import SCORE_ONLY_SEASONS
+
+    return season in SCORE_ONLY_SEASONS["womens"]
+
+
+def gated_bands(season: int) -> dict[str, tuple[float, float]]:
+    """The level bands ``season`` must meet: all of them, less :data:`SCORE_ONLY_NULL` in a score-only season."""
+    drop = SCORE_ONLY_NULL if score_only_season(season) else ()
+    return {c: b for c, b in RATINGS_LEVEL_BANDS.items() if c not in drop}
+
+
 def assert_ratings_level(df: pl.DataFrame, season: int) -> dict:
     """Refuse a ratings frame whose qualified-subset levels sit outside the observed bands.
 
     Returns the per-season gate record (``applied``, the team count and, when
-    applied, the measured means/sd) for the card sidecar.
+    applied, the measured means/sd) for the card sidecar. A season rated from final
+    scores also records ``basis`` and must have :data:`SCORE_ONLY_NULL` null.
 
     Raises:
         ValueError: A qualified team carries a non-finite rating, or a level or
@@ -141,13 +168,22 @@ def assert_ratings_level(df: pl.DataFrame, season: int) -> dict:
     needed = ["games", *RATINGS_LEVEL_BANDS]
     if any(c not in df.columns for c in needed):
         raise ValueError(f"wbb_ratings: season {season}: frame lacks {needed}; cannot level-gate")
+    bands = gated_bands(season)
+    score_only = score_only_season(season)
+    if score_only:
+        filled = [c for c in SCORE_ONLY_NULL if c in df.columns and df[c].null_count() < df.height]
+        if filled:
+            raise ValueError(
+                f"wbb_ratings: season {season} is rated from final scores, so {filled} must be null"
+            )
+    basis = {"basis": "final scores"} if score_only else {}
     q = df.filter(pl.col("games") >= MIN_GAMES_GATED)
     # Finiteness is checked on ANY qualified team, before the applicability floor:
     # an all-NaN fixed point (two such seasons are published today) must not ship
     # in November either. NaN is not null in polars, so both predicates are needed.
     # is_nan() does NOT match +/-inf, so the predicate is is_null() | ~is_finite():
     # on [1.0, nan, inf, -inf, null] the old form caught 2 of 4 (polars 1.42.1).
-    for c in RATINGS_LEVEL_BANDS:
+    for c in bands:
         bad = q.filter(pl.col(c).is_null() | ~pl.col(c).is_finite()).height
         if bad:
             raise ValueError(
@@ -159,10 +195,10 @@ def assert_ratings_level(df: pl.DataFrame, season: int) -> dict:
             f"wbb_ratings: season {season}: level gate NOT applied -- {q.height} teams with "
             f">= {MIN_GAMES_GATED} games (< {MIN_GATED_TEAMS}); the season has no level yet"
         )
-        return {"applied": False, "teams": q.height}
-    stats = {f"mean_{c}": float(q[c].mean()) for c in RATINGS_LEVEL_BANDS}
+        return {"applied": False, "teams": q.height, **basis}
+    stats = {f"mean_{c}": float(q[c].mean()) for c in bands}
     stats["sd_adj_em"] = float(q["adj_em"].std())
-    checks = {f"mean_{c}": band for c, band in RATINGS_LEVEL_BANDS.items()}
+    checks = {f"mean_{c}": band for c, band in bands.items()}
     checks["sd_adj_em"] = ADJ_EM_SD_BAND
     out_of_band = {
         k: (round(stats[k], 3), band)
@@ -178,7 +214,7 @@ def assert_ratings_level(df: pl.DataFrame, season: int) -> dict:
         f"wbb_ratings: season {season}: level gate ok over {q.height} qualified teams: "
         + json.dumps({k: round(v, 3) for k, v in stats.items()})
     )
-    return {"applied": True, "teams": q.height, **stats}
+    return {"applied": True, "teams": q.height, **basis, **stats}
 
 
 def _build_seasonal(
@@ -411,6 +447,10 @@ def write_ratings_card(results: list[dict], out_dir, *, existing: dict | None = 
             f" >= {MIN_GAMES_GATED} games, mean adj_o/adj_d/adj_em/adj_tempo and sd adj_em"
             f" must sit inside {RATINGS_LEVEL_BANDS} / {ADJ_EM_SD_BAND}; applied once"
             f" >= {MIN_GATED_TEAMS} teams qualify (per-season record under gates_by_season).",
+            "ESPN has a team box for only 13% to 33% of the 2009-2016 games. Files built since 2026-12-23"
+            " also rate the Division I games of the ncaa_wbb_team_box release in 2011-2016. A season whose"
+            " gates_by_season record has basis 'final scores' is rated from final scores alone:"
+            f" {', '.join(SCORE_ONLY_NULL)} are null and only adj_em is gated.",
         ],
     )
 

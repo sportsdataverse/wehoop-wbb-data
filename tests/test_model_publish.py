@@ -329,6 +329,22 @@ def test_ratings_level_gate_refuses_a_rescaled_season_the_rank_gate_would_pass()
         assert_ratings_level(perg, 2025)
 
 
+def test_ratings_level_gate_on_a_season_rated_from_final_scores():
+    sides = ["adj_o", "adj_d", "adj_tempo"]
+    scored = _league_like_ratings().with_columns(pl.lit(None, pl.Float64).alias(c) for c in sides)
+    rec = assert_ratings_level(scored, 2010)
+    assert rec["applied"] and rec["basis"] == "final scores"
+    assert {"mean_adj_em", "sd_adj_em"} <= rec.keys() and "mean_adj_tempo" not in rec
+    # a number at an assumed pace must not ship, and a box season must not lose its columns
+    with pytest.raises(ValueError, match="must be null"):
+        assert_ratings_level(_league_like_ratings(), 2010)
+    with pytest.raises(ValueError, match="non-finite adj_o"):
+        assert_ratings_level(scored, 2011)
+    # the net rating keeps its whole gate
+    with pytest.raises(ValueError, match="level band violated"):
+        assert_ratings_level(scored.with_columns(pl.col("adj_em") * 100), 2010)
+
+
 def test_ratings_level_gate_refuses_a_nan_fixed_point():
     # The published wbb_ratings_2015 asset is 335/335 NaN; NaN is not null in polars.
     nan = _league_like_ratings().with_columns(pl.lit(float("nan")).alias("adj_em"))

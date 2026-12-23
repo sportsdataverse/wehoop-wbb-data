@@ -60,6 +60,12 @@ op and its schedule.
     asset: four per-game efficiencies over 200 (272.7, 258.6, 1176.5, 1452.2) and a season `raw_o` of 137.6.
     sdv-py now requires BOTH sides' possession estimates to be positive: 6 rows dropped from 3 games, max
     season raw_o 137.6 → 123.2, mean adj_o 93.040 → 92.768, tempo 70.000 → 70.021. Republished 2026-09-30.
+  - *2009–2016 (too few games, repaired 2026-12-23, NM-0563)*: ESPN has a team box for 13–33% of these games, so a team
+    was rated on 2 to 7. sdv-py #1842 and #1848 add the Division I games of the `ncaa_wbb_team_box` release for 2011–2016 and rate
+    2009 and 2010 from final scores (no NCAA box in 2009; the 2010 file holds real numbers for 109 of 5,398 games until its
+    2027 rebuild). Now 343–349 core teams on about 30 games each and the level gate runs on every season: 2011–2016 mean
+    adj_o 88.6–94.0, adj_d 89.6–95.1, adj_tempo 69.0–70.8, sd adj_em 17.3–18.7. In a score-only season adj_o, adj_d,
+    adj_tempo, raw_o, raw_d and the two side blends must be null (`SCORE_ONLY_NULL`); adj_em keeps its band and spread check.
   - *Gate note (not lowered):* the applicability floor (>= 150 qualified teams) meant only 2008 tripped the band —
     2009–2012, equally distorted, logged "not applied" (66–78 core teams). A level band cannot police a season the
     band never runs on; the input-schema guard is what closes that.
