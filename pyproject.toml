@@ -41,8 +41,10 @@ docs = [
 # probability step only carries fewer columns through its loop.
 # Moved to 43a48ae (sdv-py #1784) for the adjustment ledger; it also rates finished games with no ESPN team
 # box (#1777), so current-season ratings can move. No play-by-play module of this build changed.
+# Moved to 19048bf (sdv-py #1842), which rates women's 2009-2016 on full schedules. The play-by-play order step
+# only gained maintain_order=True in its fallback sort since 43a48ae.
 [tool.uv.sources]
-sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", rev = "43a48ae9b9cd11823fcb90f6d817adcac801096d" }
+sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", rev = "19048bf5cfb1f88eb8497efd90918d7689bfdb4d" }
 
 [build-system]
 requires = ["setuptools>=68"]
