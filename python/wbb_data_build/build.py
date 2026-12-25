@@ -88,6 +88,8 @@ def build_season(
             df = build_season("team_box", 2025)
             print(df.shape)
     """
+    if allow_blank_second_chance and publish_release:
+        raise ValueError("allow_blank_second_chance builds boxes to compare, not to publish")
     spec = REGISTRY[dataset]
     floor = FIRST_SEASON.get(dataset)
     if floor is not None and season < floor:
@@ -175,7 +177,8 @@ def build_season(
         if final is None:
             return ("missing", None, gid, None)
         if isinstance(final, dict) and final.get("plays"):
-            with_plays.append(gid)
+            # by the id the box rows carry, the payload's own
+            with_plays.append(int((final.get("header") or {}).get("id") or gid))
         try:
             frame = reshape(final, season=season, game_id=gid)
         except Exception as e:  # noqa: BLE001 - collected, then the season fails below
