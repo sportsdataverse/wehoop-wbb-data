@@ -307,6 +307,7 @@ stat_abbreviation: Statistic abbreviation (e.g. "OPP PPG").
 stat_type: Machine-readable standings statistic key (e.g. "avgpointsagainst").
 display_value: Statistic value formatted for display, as published by ESPN.
 value: Numeric value of the statistic.
+stat_source: "Where this value comes from: 'espn' (ESPN's own season line) or 'player_box' (counted from the season's box scores: double-doubles and triple-doubles where ESPN's count is too low, and stats or players ESPN leaves out)."
 type: Classification code for the row's entity.
 official_full_name: Official's full name.
 official_display_name: Official's name formatted for display.

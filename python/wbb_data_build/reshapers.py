@@ -364,14 +364,18 @@ def team_season_stats_builder(season: int, *, raw_root: Path, base: Path) -> pl.
     )
 
 
-def _player_box_identity(base: Path, season: int) -> dict:
+def _built_player_box(base: Path, season: int) -> pl.DataFrame | None:
+    """The season's built player_box, or ``None`` when it has not been built."""
+    pb = base / "player_box" / "parquet" / f"player_box_{season}.parquet"
+    return pl.read_parquet(pb) if pb.exists() else None
+
+
+def _player_box_identity(frame: pl.DataFrame | None) -> dict:
     """athlete_id -> identity from the season's built player_box (empty when absent)."""
     from sportsdataverse.nba import build_nba_player_identity_lookup
 
-    pb = base / "player_box" / "parquet" / f"player_box_{season}.parquet"
-    if not pb.exists():
+    if frame is None:
         return {}
-    frame = pl.read_parquet(pb)
     # The helper keeps each athlete's LAST row; player_box is written newest game
     # first, so sort oldest first to keep the latest team / jersey of the season.
     if "game_date" in frame.columns:
@@ -383,6 +387,7 @@ def player_season_stats_builder(season: int, *, raw_root: Path, base: Path) -> p
     from sportsdataverse.wbb import build_athlete_identity_lookup, helper_wbb_player_season_stats
 
     from wbb_data_build import ingest
+    from wbb_data_build.season_lines import complete_from_box
 
     team_ids = ingest.season_dir_ids("team_rosters", season, raw_root=raw_root)
     payloads = ingest.parallel_map(
@@ -393,7 +398,8 @@ def player_season_stats_builder(season: int, *, raw_root: Path, base: Path) -> p
     # Team rosters are current-only (ESPN ignores the season), so before them the
     # season's own player_box names the athlete, with their team and jersey that
     # season. A roster entry still wins where both exist.
-    lookup = _player_box_identity(base, season)
+    box = _built_player_box(base, season)
+    lookup = _player_box_identity(box)
     lookup.update(build_athlete_identity_lookup({t: r for t, r in rosters.items() if r}))
 
     def _helper(payload: dict, *, season: int, athlete_id: int) -> pl.DataFrame:
@@ -401,9 +407,11 @@ def player_season_stats_builder(season: int, *, raw_root: Path, base: Path) -> p
             payload, season=season, athlete_id=athlete_id, identity_lookup=lookup
         )
 
-    return _season_concat(
+    lines = _season_concat(
         _per_entity_frames("player_season_stats", season, raw_root, _helper, "athlete_id")
     )
+    # ESPN undercounts double-doubles in some seasons and has dropped some players: season_lines.py.
+    return complete_from_box(lines, box)
 
 
 def player_core_builder(season: int, *, raw_root: Path, base: Path) -> pl.DataFrame:

@@ -50,6 +50,7 @@
 | `stat_description` | String | Human-readable description of the statistic. |
 | `display_value` | String | Statistic value formatted for display, as published by ESPN. |
 | `value` | Float64 | Numeric value of the statistic. |
+| `stat_source` | String | Where this value comes from: 'espn' (ESPN's own season line) or 'player_box' (counted from the season's box scores: double-doubles and triple-doubles where ESPN's count is too low, and stats or players ESPN leaves out). |
 
 ## Coverage
 
