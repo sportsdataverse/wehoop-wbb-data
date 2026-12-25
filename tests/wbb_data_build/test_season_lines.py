@@ -7,6 +7,7 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from wbb_data_build import complete_season_lines, publish
 from wbb_data_build.season_lines import SOURCE_COL, complete_from_box
 
 FX = Path(__file__).parent / "fixtures" / "season_lines"
@@ -112,7 +113,10 @@ def test_a_game_that_lists_a_player_under_both_teams_counts_once():
     line = complete_from_box(_read("lines", 2024).filter(pl.col("athlete_id") != 4705632), box)
     got = _values(line, 4705632)
     assert got["averages", "gamesPlayed"] == str(box["game_id"].n_unique()) == "2"
-    assert got["averages", "gamesPlayed"] == _values(_read("lines", 2024), 4705632)["averages", "gamesPlayed"]
+    assert (
+        got["averages", "gamesPlayed"]
+        == _values(_read("lines", 2024), 4705632)["averages", "gamesPlayed"]
+    )
 
 
 @pytest.mark.parametrize("box", [None, "empty"])
@@ -136,3 +140,28 @@ def test_the_made_attempted_halves_follow_their_parent():
             assert [got[cat, p] for p in name.split("-")] == shown.split("-")
     else:  # published before the halves existed
         assert not split & set(added["stat_name"])
+
+
+def test_a_published_season_is_completed_once(tmp_path, monkeypatch):
+    """The by-hand tool starts from the committed file, publishes through the guard, and never runs twice."""
+    for kind, folder in (("lines", "player_season_stats"), ("box", "player_box")):
+        out = tmp_path / folder / "parquet"
+        out.mkdir(parents=True)
+        _read(kind, 2020).write_parquet(out / f"{folder}_2020.parquet")
+    runs = []
+    monkeypatch.setattr(
+        publish,
+        "publish_dataset",
+        lambda spec, season, **kw: runs.append((spec.dataset, season, kw)),
+    )
+
+    assert complete_season_lines.main(["2020", "--base", str(tmp_path)]) == 0
+    done = pl.read_parquet(
+        tmp_path / "player_season_stats/parquet/player_season_stats_2020.parquet"
+    )
+    want = _completed(2020)
+    assert done.select(want.columns).equals(want)
+    assert runs == [("player_season_stats", 2020, {"base": str(tmp_path), "dry_run": True})]
+
+    assert complete_season_lines.main(["2020", "--base", str(tmp_path), "--publish"]) == 0
+    assert len(runs) == 1, "a completed season was published again"

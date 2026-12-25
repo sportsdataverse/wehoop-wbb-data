@@ -83,6 +83,8 @@ metric_curves (`ncaa_wbb_metric_curves`) / percentiles tags (one per creation sc
   `workflow_dispatch`; Windows runner. Extracts years from the dispatch commit
   message (`Start:`/`End:` regex), defaulting to `wehoop::most_recent_wbb_season()`.
 - `.github/workflows/weekly_wbb.yml` — Sunday `0 6 UTC` roster refresh (runs `espn_wbb_07_rosters_creation.R`).
+- `.github/workflows/complete_season_lines.yml`: by hand, dry run by default. Completes past `player_season_stats` files from
+  the box scores (`season_lines.py`) and republishes them, from the committed files; a season with `stat_source` is skipped.
 
 ### Publish guard (`python/wbb_data_build/publish_guard.py`)
 
