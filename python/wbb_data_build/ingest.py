@@ -21,6 +21,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -87,6 +88,16 @@ _RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 _RETRY_ATTEMPTS = 5
 #: ``Retry-After`` is honoured up to this many seconds, so a hostile or odd header cannot stall a run.
 _RETRY_AFTER_CAP = 120.0
+#: A throttled read (429, a rate-limit 403) may go on past :data:`_RETRY_ATTEMPTS`, up to this many attempts.
+#: raw.githubusercontent throttles single reads while the others pass: 1 to 2 of 2,622 games got five 429s in
+#: a row on 2026-12-24, and each run failed the season.
+_THROTTLE_ATTEMPTS = 10
+#: Longest backoff between attempts when the server names no longer wait.
+_BACKOFF_CAP = 60.0
+#: Extra throttled attempts one process may spend, so an address that is refused outright still fails in minutes.
+_THROTTLE_EXTRA_BUDGET = 200
+_throttle_lock = threading.Lock()
+_throttle_extra_used = 0
 
 
 class RawFetchError(OSError):
@@ -106,6 +117,16 @@ def _is_rate_limit_403(resp) -> bool:
     return "rate limit" in (resp.text or "")[:500].lower()
 
 
+def _take_throttle_extra() -> bool:
+    """Spend one extra throttled attempt from the process budget; False when it is used up."""
+    global _throttle_extra_used
+    with _throttle_lock:
+        if _throttle_extra_used >= _THROTTLE_EXTRA_BUDGET:
+            return False
+        _throttle_extra_used += 1
+        return True
+
+
 def _http_get_bytes(url: str) -> bytes | None:
     """GET ``url`` -> bytes; ``None`` only for a 404; ``RawFetchError`` when the fetch failed.
 
@@ -114,9 +135,13 @@ def _http_get_bytes(url: str) -> bytes | None:
     those as "game does not exist" -- the 2003:2013 re-extraction silently
     compiled 2012/2013 to ~40 games each. A ``requests.RequestException`` (reset, truncated
     body), 429, 5xx and a rate-limit 403 retry with exponential backoff (``Retry-After``
-    honoured, capped at :data:`_RETRY_AFTER_CAP`); once the attempts run out, or on any other
-    non-200 (401, a plain 403), it raises :class:`RawFetchError` instead of returning ``None``.
+    honoured, capped at :data:`_RETRY_AFTER_CAP`), jittered so 16 throttled workers do not all
+    come back at once. A throttled read gets up to :data:`_THROTTLE_ATTEMPTS` attempts while the
+    process has :data:`_THROTTLE_EXTRA_BUDGET` left; everything else gets :data:`_RETRY_ATTEMPTS`.
+    Once the attempts run out, or on any other non-200 (401, a plain 403), it raises
+    :class:`RawFetchError` instead of returning ``None``.
     """
+    import random
     import time
 
     import requests
@@ -126,8 +151,9 @@ def _http_get_bytes(url: str) -> bytes | None:
     if pat and url.startswith("https://api.github.com/"):
         headers["Authorization"] = f"token {pat}"
     status: object = "request-error"
-    for attempt in range(_RETRY_ATTEMPTS):
+    for attempt in range(_THROTTLE_ATTEMPTS):
         resp = None
+        throttled = False
         try:
             resp = requests.get(url, headers=headers, timeout=60)
         except requests.RequestException as exc:
@@ -138,9 +164,11 @@ def _http_get_bytes(url: str) -> bytes | None:
                 return resp.content
             if resp.status_code == 404:
                 return None  # genuinely absent, not transient
-            if resp.status_code not in _RETRY_STATUSES and not _is_rate_limit_403(resp):
+            throttled = resp.status_code == 429 or _is_rate_limit_403(resp)
+            if not throttled and resp.status_code not in _RETRY_STATUSES:
                 raise RawFetchError(f"GET {url}: HTTP {resp.status_code}")
-        if attempt == _RETRY_ATTEMPTS - 1:
+        done = attempt + 1
+        if done == _THROTTLE_ATTEMPTS or (done >= _RETRY_ATTEMPTS and not (throttled and _take_throttle_extra())):
             break
         retry_after = 0.0
         if resp is not None:
@@ -148,9 +176,10 @@ def _http_get_bytes(url: str) -> bytes | None:
                 retry_after = min(float(resp.headers.get("Retry-After", 0)), _RETRY_AFTER_CAP)
             except (TypeError, ValueError):
                 retry_after = 0.0
-        time.sleep(max(retry_after, 2.0 * (2**attempt)))
-    log.warning("GET %s failed after %d attempts (last: %s)", url, _RETRY_ATTEMPTS, status)
-    raise RawFetchError(f"GET {url}: failed after {_RETRY_ATTEMPTS} attempts (last: {status})")
+        backoff = min(_BACKOFF_CAP, 2.0 * (2**attempt)) * random.uniform(1.0, 1.5)
+        time.sleep(max(retry_after, backoff))
+    log.warning("GET %s failed after %d attempts (last: %s)", url, done, status)
+    raise RawFetchError(f"GET {url}: failed after {done} attempts (last: {status})")
 
 
 def _cache_root() -> Path:

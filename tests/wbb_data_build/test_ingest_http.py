@@ -145,6 +145,33 @@ def test_http_get_retries_429_5xx_resets_and_rate_limit_403_then_succeeds(monkey
     assert len(calls) == 5 and len(sleeps) == 4
 
 
+def test_http_get_throttled_read_outlasts_five_429s(monkeypatch):
+    # Daily runs 51580095510 and 51607116741 (2026-12-24): one or two of 2,622 games got five 429s in a
+    # row while every other read passed, and the whole season went unpublished.
+    monkeypatch.setattr(ingest, "_throttle_extra_used", 0)
+    calls, sleeps = _serve(monkeypatch, [_Resp(429)] * 7 + [_Resp(200, body=b"ok")])
+    assert ingest._http_get_bytes("https://x.test/a") == b"ok"
+    assert len(calls) == 8
+    assert all(b <= s <= 1.5 * b for s, b in zip(sleeps, [2, 4, 8, 16, 32, 60, 60], strict=True))
+
+
+def test_http_get_throttled_read_still_fails_in_the_end(monkeypatch):
+    monkeypatch.setattr(ingest, "_throttle_extra_used", 0)
+    calls, _ = _serve(monkeypatch, [_Resp(429)] * ingest._THROTTLE_ATTEMPTS)
+    with pytest.raises(ingest.RawFetchError, match=r"after 10 attempts \(last: 429\)"):
+        ingest._http_get_bytes("https://x.test/a")
+    assert len(calls) == ingest._THROTTLE_ATTEMPTS
+
+
+def test_http_get_throttle_budget_bounds_a_full_block(monkeypatch):
+    monkeypatch.setattr(ingest, "_throttle_extra_used", ingest._THROTTLE_EXTRA_BUDGET - 1)
+    calls, _ = _serve(monkeypatch, [_Resp(429)] * 20)
+    for expected in (ingest._RETRY_ATTEMPTS + 1, 2 * ingest._RETRY_ATTEMPTS + 1):
+        with pytest.raises(ingest.RawFetchError, match="last: 429"):
+            ingest._http_get_bytes("https://x.test/a")
+        assert len(calls) == expected
+
+
 def test_http_get_404_is_none_without_retry(monkeypatch):
     calls, sleeps = _serve(monkeypatch, [_Resp(404)])
     assert ingest._http_get_bytes("https://x.test/a") is None
