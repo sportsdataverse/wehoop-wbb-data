@@ -62,7 +62,7 @@ def test_http_get_bytes_404_is_immediate_none(monkeypatch):
 
 
 def test_http_get_bytes_gives_up_after_exhausting_retries(monkeypatch):
-    calls = _patch_http(monkeypatch, [_FakeResp(429)] * ingest._RETRY_ATTEMPTS)
+    calls = _patch_http(monkeypatch, [_FakeResp(503)] * ingest._RETRY_ATTEMPTS)
 
     with pytest.raises(ingest.RawFetchError):  # a failed fetch is never "absent"
         ingest._http_get_bytes("https://raw.example/x.json")
