@@ -107,7 +107,7 @@ On the raw side `05` (draft) is WNBA-only and intentionally vacant;
 
 ## **What it produces**
 
-Each release holds one file per season, as `parquet`, `csv` and `rds`. A season is the year it ends in: 2027 is 2026-27.
+Each release holds one file per season, as `parquet`, `csv` and `rds`; the ratings, player value and adjustment ledger releases are `parquet` only. A season is the year it ends in: 2027 is 2026-27.
 
 | Release tag | What it holds | Seasons | R | Python |
 |---|---|---|---|---|
@@ -123,13 +123,15 @@ Each release holds one file per season, as `parquet`, `csv` and `rds`. A season 
 | [`espn_womens_college_basketball_team_season_stats`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_team_season_stats) | Season statistics by team | 2010 to current | `load_wbb_team_stats()` | `load_wbb_team_season_stats()` |
 | [`espn_womens_college_basketball_standings`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_standings) | Season standings | 2001 to current | `load_wbb_standings()` | `load_wbb_standings()` |
 | [`espn_womens_college_basketball_shots`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_shots) | Every shot, with its location | 2004 to current | `load_wbb_shots()` | `load_wbb_shots()` |
-| [`espn_womens_college_basketball_percentiles`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_percentiles) | Where each player's and team's numbers rank in the league | 2004 to current | `load_wbb_percentiles()` | `load_wbb_percentiles()` |
+| [`espn_womens_college_basketball_percentiles`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_percentiles) | The 1st to 99th percentile of team-game rates in each season, for example turnover rate | 2004 to current | `load_wbb_percentiles()` | `load_wbb_percentiles()` |
 | [`espn_womens_college_basketball_rolling_windows`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_rolling_windows) | Each shooter's last 50 and 200 attempts against the ones before | 2004 to current | `load_wbb_rolling_windows()` | `load_wbb_rolling_windows()` |
 | [`wbb_crosswalk`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_crosswalk) | Links between ESPN, Bart Torvik and Fox Sports ids for teams, games and players | 2002 to current | `load_wbb_team_crosswalk()`, `load_wbb_schedule_crosswalk()`, `load_wbb_player_crosswalk()` | `load_wbb_player_crosswalk()`, `load_wbb_schedule_crosswalk()`, `load_wbb_team_crosswalk()` |
 | [`ncaa_wbb_metric_curves`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_metric_curves) | Field-goal percentage by shot distance, from stats.ncaa.org shots | 2019 to current | `load_ncaa_wbb_metric_curves()` | `load_ncaa_wbb_metric_curves()` |
 | [`wbb_ratings`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_ratings) | Opponent-adjusted offense, defense and tempo by team | 2009 to current | `load_wbb_ratings()` | `load_wbb_ratings()` |
 | [`wbb_player_value`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_player_value) | Box plus/minus by player | 2014 to current | `load_wbb_player_value()` | `load_wbb_player_value()` |
 | [`wbb_team_adjustment_ledger`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_team_adjustment_ledger) | What each game added to a team's adjusted rating | 2017 to current | `load_wbb_team_adjustment_ledger()` | `load_wbb_team_adjustment_ledger()` |
+
+Some loaders are in the GitHub versions of the packages and reach CRAN and PyPI with the next releases.
 
 ### **Dataset inventory**
 
@@ -183,11 +185,12 @@ pbp = load_wbb_pbp(seasons=[2027])
 
 | Command | What it does |
 |---|---|
-| `bash scripts/daily_wbb_data_processor.sh -s 2027 -e 2027` | Builds every daily dataset for the season range, **publishes the releases** and commits the files |
+| `SDV_PUBLISH_DERIVED=1 bash scripts/daily_wbb_data_processor.sh -s 2027 -e 2027` | Builds every daily dataset for the season range, **publishes the releases** and commits the files |
 | `bash scripts/daily_wbb_data_processor.sh -s 2027 -e 2027 -l derived` | Builds and publishes only the rolling windows, shooting curves and percentiles |
-| `bash scripts/wbb_models.sh` | Runs the model stages in order; add stage numbers or names to run a few |
+| `WBB_MODELS_ARGS="--seasons 2027 --dry-run" bash scripts/wbb_models.sh 01` | Builds the team ratings and prints the upload plan. Without `--dry-run` it publishes. Stages 02 (player value) and 04 (adjustment ledger) take the same options |
 
-- **Reprocess or recreate:** the processor always rebuilds a season from the stored JSON in `wehoop-wbb-raw`. To fetch a game again, run the scraper there.
+- **Without `SDV_PUBLISH_DERIVED=1`** the processor skips the rolling windows, shooting curves and percentiles. The scheduled run sets it.
+- **Reprocess or recreate:** the processor rebuilds a season from the stored JSON in `wehoop-wbb-raw`. To fetch a game again, run the scraper there. Only the crosswalks read live sites (ESPN, Bart Torvik and Fox Sports).
 - **Python builds the data.** `-l R` runs the older R stages as a fallback.
 - **The ratings run on their own schedule**, daily at 13:00 UTC from November through April (`wbb_models_cron.yml`).
 
@@ -367,8 +370,9 @@ Model release tags published from here: `espn_womens_college_basketball_pbp`, `w
   ```
 
 - **Secrets (names only):** `SDV_GH_TOKEN` uploads to `sportsdataverse-data`; the built-in `GITHUB_TOKEN` commits to this repository.
+- **The tests also need R** with the `jsonlite`, `purrr`, `tibble`, `glue` and `rlang` packages.
 - **The dataset inventory above is generated** by `python -m wbb_data_build.docs`. Don't edit it by hand.
-- Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+- Contributions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the commit and pull request rules; run the checks above instead of its R package steps.
 
 ## **The SportsDataverse**
 
