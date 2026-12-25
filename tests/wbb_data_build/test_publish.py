@@ -55,10 +55,21 @@ def test_gh_release_exists_true_on_zero_exit(monkeypatch):
 
 def test_gh_release_exists_false_on_genuine_not_found(monkeypatch):
     def fake_run(*args, **kwargs):
-        return subprocess.CompletedProcess(args, 1, stdout="", stderr="release not found")
+        return subprocess.CompletedProcess(args, 1, stdout="", stderr="gh: Not Found (HTTP 404)")
 
     monkeypatch.setattr(publish.subprocess, "run", fake_run)
     assert publish._gh_release_exists("tag", "repo") is False
+
+
+def test_gh_release_exists_does_not_ask_gh_release_view(monkeypatch):
+    # at the request limit `gh release view` says "release not found" of a release that exists
+    def fake_run(args, **kwargs):
+        err = "release not found" if args[1] == "release" else "gh: API rate limit exceeded (HTTP 403)"
+        return subprocess.CompletedProcess(args, 1, stdout="", stderr=err)
+
+    monkeypatch.setattr(publish.subprocess, "run", fake_run)
+    with pytest.raises(RuntimeError, match="rate limit"):
+        publish._gh_release_exists("tag", "repo")
 
 
 def test_gh_release_exists_raises_loudly_on_other_failure(monkeypatch):
