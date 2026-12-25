@@ -68,6 +68,12 @@ def main(argv: list[str] | None = None) -> int:
         help="skip the release season-contiguity check after --publish (a backfill filling a hole season by season)",
     )
     p.add_argument(
+        "--allow-blank-second-chance",
+        action="store_true",
+        help="team_box / player_box: build without the season's built pbp under --base, second-chance columns "
+        "blank, instead of failing. For a comparison: not with --publish",
+    )
+    p.add_argument(
         "--allow-empty",
         action="store_true",
         help=(
@@ -82,6 +88,8 @@ def main(argv: list[str] | None = None) -> int:
         "each is logged. Also read from SDV_WBB_SKIP_GAMES.",
     )
     a = p.parse_args(argv)
+    if a.allow_blank_second_chance and a.publish:
+        p.error("--allow-blank-second-chance builds boxes to compare, not to --publish")
     try:
         parts = [x for x in a.skip_games.replace(" ", "").split(",") if x]
         if not all(x.isascii() and x.isdigit() and int(x) > 0 for x in parts):
@@ -103,6 +111,7 @@ def main(argv: list[str] | None = None) -> int:
                 publish_release=a.publish,
                 dry_run=a.dry_run,
                 allow_empty=a.allow_empty,
+                allow_blank_second_chance=a.allow_blank_second_chance,
                 skip_games=skip,
             )
         except SeasonBuildError as exc:
@@ -113,7 +122,9 @@ def main(argv: list[str] | None = None) -> int:
             log.exception("%s %s: build failed", a.dataset, season)
             failed.append(season)
             continue
-        if df.height == 0 and not (a.allow_empty and _empty_is_expected(a.dataset, season, a.raw_root)):
+        if df.height == 0 and not (
+            a.allow_empty and _empty_is_expected(a.dataset, season, a.raw_root)
+        ):
             # A season-level builder (schedules, shots, ...) with 0 rows, or a per-game build
             # whose schedule cannot be read: not an off-season date, so a failure (exit 1).
             log.error(
