@@ -135,6 +135,7 @@ class Pbp(WbbDataset):
     athlete_name_1: Optional[str] = None
     athlete_name_2: Optional[str] = None
     athlete_name_3: Optional[str] = None
+    score_source: Optional[str] = None
     # sportsdataverse-py #1412: second-chance play flags (reshapers.pbp_with_second_chance)
     possession_number: Optional[int] = None
     offense_team_id: Optional[int] = None

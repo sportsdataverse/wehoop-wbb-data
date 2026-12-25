@@ -101,6 +101,7 @@
 | `athlete_name_1` | String | Display name of the primary athlete involved in the play. |
 | `athlete_name_2` | String | Display name of the secondary athlete involved in the play. |
 | `athlete_name_3` | String | Display name of a third athlete involved in the play; rarely populated. |
+| `score_source` | String | Where this game's home_score and away_score come from: 'rebuilt' (added up by sportsdataverse from the scoring plays, and equal to the official final) or 'espn' (ESPN's own running score, kept as it is, falling values included). Seasons built with a newer sportsdataverse-py also carry 'patched' (scoring plays are missing from the feed: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls). One value per game. |
 | `possession_number` | Int64 | The play's possession, 1-based within the game (a field-goal attempt, a non-technical free throw, a turnover or a rebound names the offense; the possession runs until such a play is the other team's or the period ends). Null before the game's first play that names an offense. |
 | `offense_team_id` | Int32 | ESPN team id of the possession's offense. Null where possession_number is null. |
 | `chance_number` | Int64 | 1 + the possession's offensive rebounds before this play (team rebounds included; not the dead-ball one between two free throws, one after a technical free throw or one with no time left). Null where possession_number is null. |

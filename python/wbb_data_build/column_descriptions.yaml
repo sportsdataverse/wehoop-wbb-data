@@ -128,6 +128,7 @@ home_alternate_color: Home team secondary colour as a hex string.
 home_logo: URL of the home team's ESPN logo image.
 home_is_active: Whether ESPN lists the home team as currently active.
 home_score: Home team score at this point in the game (pbp) or final (schedules).
+score_source: "Where this game's home_score and away_score come from: 'rebuilt' (added up by sportsdataverse from the scoring plays, and equal to the official final) or 'espn' (ESPN's own running score, kept as it is, falling values included). Seasons built with a newer sportsdataverse-py also carry 'patched' (scoring plays are missing from the feed: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls). One value per game."
 home_winner: Whether the home team won.
 home_team_name: Home team location name.
 home_team_name_alt: Alternate home team name as published in the play feed.
