@@ -480,6 +480,7 @@ class PlayerSeasonStats(WbbDataset):
     stat_description: Optional[str] = None
     display_value: Optional[str] = None
     value: Optional[float] = None
+    stat_source: Optional[str] = None
 
 class PlayerCore(WbbDataset):
     """Released as ``espn_womens_college_basketball_player_core`` / ``player_core_{season}``."""
