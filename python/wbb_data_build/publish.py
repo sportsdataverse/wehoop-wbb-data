@@ -164,13 +164,14 @@ def _gh(args: list[str]) -> None:
 def _gh_release_exists(tag: str, repo: str) -> bool:
     """True when ``tag`` exists on ``repo``.
 
-    Only a genuine "not found" answer from ``gh`` counts as absence -- a rate
+    Asks REST, not ``gh release view``, which can say "release not found" of a release
+    that exists when the request limit is spent. Only a 404 counts as absence -- a rate
     limit / auth / network failure must never be read as "release missing"
     (that misreading is what makes the caller run ``release create`` on a tag
     that already exists and crash the whole publish run).
     """
     proc = subprocess.run(
-        ["gh", "release", "view", tag, "--repo", repo],
+        ["gh", "api", f"repos/{repo}/releases/tags/{tag}", "--silent"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
         text=True,
@@ -178,9 +179,9 @@ def _gh_release_exists(tag: str, repo: str) -> bool:
     if proc.returncode == 0:
         return True
     stderr = (proc.stderr or "").strip()
-    if "release not found" in stderr.lower():
+    if "HTTP 404" in stderr:
         return False
-    raise RuntimeError(f"gh release view {tag} --repo {repo} failed: {stderr}")
+    raise RuntimeError(f"could not check release {tag} on {repo}: {stderr}")
 
 
 def _dataset_files(spec: DatasetSpec, season: int, base: Path) -> list[Path]:
