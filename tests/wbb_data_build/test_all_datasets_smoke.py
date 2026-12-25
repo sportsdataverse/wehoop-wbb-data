@@ -52,16 +52,27 @@ def test_each_dataset_builds(dataset, tmp_path):
     if dataset == "shots":  # shots read the built pbp parquet
         build_season("pbp", season, base=tmp_path, raw_root=FX / "raw")
     if dataset == "player_core":  # player_core reads the built player_box parquet
-        build_season("player_box", season, base=tmp_path, raw_root=FX / "raw")
+        build_season(
+            "player_box", season, base=tmp_path, raw_root=FX / "raw", allow_blank_second_chance=True
+        )
     if dataset == "pbp":
         # pbp reaches the release only through wp_enrich: a publish of the plain
         # build is refused by design, dry runs included (see test_wp_enrich.py),
         # so this builds the tree and asserts that refusal instead.
-        df = build_season(dataset, season, base=tmp_path, raw_root=FX / "raw")
+        df = build_season(
+            dataset, season, base=tmp_path, raw_root=FX / "raw", allow_blank_second_chance=True
+        )
         with pytest.raises(publish.UnenrichedPbpError):
             publish.publish_dataset(REGISTRY["pbp"], season, base=tmp_path, dry_run=True)
     else:
-        df = build_season(dataset, season, base=tmp_path, raw_root=FX / "raw", dry_run=True)
+        df = build_season(
+            dataset,
+            season,
+            base=tmp_path,
+            raw_root=FX / "raw",
+            dry_run=True,
+            allow_blank_second_chance=True,
+        )
     assert df.height > 0
     spec = REGISTRY[dataset]
     assert (tmp_path / spec.dataset / "parquet" / f"{spec.stem}_{season}.parquet").exists()
