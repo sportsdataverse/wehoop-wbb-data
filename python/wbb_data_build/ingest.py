@@ -28,6 +28,7 @@ from pathlib import Path
 
 import polars as pl
 
+from wbb_data_build import raw_git
 from wbb_data_build._logging import get_logger
 from wbb_data_build.config import RAW_ROOT_ENV
 
@@ -58,6 +59,7 @@ def parallel_map(fn, items):
     byte-identical to the sequential build -- parallelism is a pure speedup.
     """
     items = list(items)
+    raw_git.expect(items)
     if len(items) <= 1:
         return [fn(x) for x in items]
     with ThreadPoolExecutor(max_workers=min(build_workers(), len(items))) as ex:
@@ -88,7 +90,8 @@ _RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 _RETRY_ATTEMPTS = 5
 #: ``Retry-After`` is honoured up to this many seconds, so a hostile or odd header cannot stall a run.
 _RETRY_AFTER_CAP = 120.0
-#: A throttled read (429, a rate-limit 403) may go on past :data:`_RETRY_ATTEMPTS`, up to this many attempts.
+#: A throttled API read (429, a rate-limit 403) may go on past :data:`_RETRY_ATTEMPTS`, up to this many
+#: attempts. A raw file goes to git instead (raw_git).
 #: raw.githubusercontent throttles single reads while the others pass: 1 to 2 of 2,622 games got five 429s in
 #: a row on 2026-12-24, and each run failed the season.
 _THROTTLE_ATTEMPTS = 10
@@ -138,7 +141,9 @@ def _http_get_bytes(url: str) -> bytes | None:
     honoured, capped at :data:`_RETRY_AFTER_CAP`), jittered so 16 throttled workers do not all
     come back at once. A throttled read gets up to :data:`_THROTTLE_ATTEMPTS` attempts while the
     process has :data:`_THROTTLE_EXTRA_BUDGET` left; everything else gets :data:`_RETRY_ATTEMPTS`.
-    Once the attempts run out, or on any other non-200 (401, a plain 403), it raises
+    A raw.githubusercontent.com file whose :data:`_RETRY_ATTEMPTS` run out is read with git instead
+    (:mod:`wbb_data_build.raw_git`), throttled or not, and after a few such files so is every later one in
+    this process. When git fails too, when any other URL's attempts run out, or on any other non-200 (401, a plain 403), it raises
     :class:`RawFetchError` instead of returning ``None``.
     """
     import random
@@ -146,11 +151,14 @@ def _http_get_bytes(url: str) -> bytes | None:
 
     import requests
 
+    if raw_git.refused(url):
+        return _read_with_git(url, "raw.githubusercontent.com refused earlier files")
     headers: dict[str, str] = {}
     pat = os.environ.get("GITHUB_PAT") or os.environ.get("GH_TOKEN")
     if pat and url.startswith("https://api.github.com/"):
         headers["Authorization"] = f"token {pat}"
     status: object = "request-error"
+    has_git = raw_git.handles(url)  # git is quicker than the extra throttled attempts
     for attempt in range(_THROTTLE_ATTEMPTS):
         resp = None
         throttled = False
@@ -168,7 +176,9 @@ def _http_get_bytes(url: str) -> bytes | None:
             if not throttled and resp.status_code not in _RETRY_STATUSES:
                 raise RawFetchError(f"GET {url}: HTTP {resp.status_code}")
         done = attempt + 1
-        if done == _THROTTLE_ATTEMPTS or (done >= _RETRY_ATTEMPTS and not (throttled and _take_throttle_extra())):
+        if done == _THROTTLE_ATTEMPTS or (
+            done >= _RETRY_ATTEMPTS and (has_git or not (throttled and _take_throttle_extra()))
+        ):
             break
         retry_after = 0.0
         if resp is not None:
@@ -179,7 +189,18 @@ def _http_get_bytes(url: str) -> bytes | None:
         backoff = min(_BACKOFF_CAP, 2.0 * (2**attempt)) * random.uniform(1.0, 1.5)
         time.sleep(max(retry_after, backoff))
     log.warning("GET %s failed after %d attempts (last: %s)", url, done, status)
+    if has_git:
+        raw_git.note_refusal()
+        return _read_with_git(url, f"{status} after {done} attempts")
     raise RawFetchError(f"GET {url}: failed after {done} attempts (last: {status})")
+
+
+def _read_with_git(url: str, why: str) -> bytes | None:
+    """``url`` through git, ``None`` only for an absent file; :class:`RawFetchError` when git fails too."""
+    try:
+        return raw_git.read(url)
+    except raw_git.GitReadError as e:
+        raise RawFetchError(f"{url}: {why}, and {e}") from e
 
 
 def _cache_root() -> Path:
