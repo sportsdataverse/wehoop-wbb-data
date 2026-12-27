@@ -43,8 +43,11 @@ docs = [
 # box (#1777), so current-season ratings can move. No play-by-play module of this build changed.
 # Moved to afe1e4f (sdv-py #1842, #1848), which rates women's 2009-2016 on full schedules. The play-by-play order step
 # only gained maintain_order=True in its fallback sort since 43a48ae.
+# Moved to bb59fec (#2167) for the prior-blended pregame number (wp_enrich). It also brings December's play
+# rules (#2011, #2031, #2034, #2052, #2081) and shot_value, which the men's files have: on 250 games of 2027 no row moved,
+# and is_transition, is_putback, possession_start_type and one substitution's names changed, on about 1% of plays.
 [tool.uv.sources]
-sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", rev = "afe1e4f46acdb8eb9e41c8e7c7037ec4aea2d397" }
+sportsdataverse = { git = "https://github.com/sportsdataverse/sportsdataverse-py", rev = "bb59fecde39251f05a07d65f74e931e2aa3d38b4" }
 
 [build-system]
 requires = ["setuptools>=68"]

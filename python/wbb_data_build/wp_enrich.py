@@ -14,6 +14,16 @@ built pbp/team_box/player_box). So the enrichment runs once every input is in
 the tree -- and reads all three inputs from the tree, never from the release
 (the release pbp is the PREVIOUS run's asset by construction now).
 
+The pregame number is sdv-py's prior-blended projection
+(``mbb_win_prob._season_projections``), the same one ``mbb_pregame_projections``
+gives the game page: rated on the games before each game's date with last
+season's rating blended in. Last season is read from the release. Women's seasons
+through 2008 have no turnovers in the box and keep the weekly ratings.
+
+``--from-release`` rescores a season that is already published: all three inputs
+come from the release, because a correction uploaded there does not always reach
+the tree, and only the WP columns may change (``RESCORED_COLS``).
+
 History: between 2026-07-12 (columns verified present) and 2026-08-02 (absent
 from every season) the nightly published the plain pbp and re-applied WP
 afterwards, so every publish briefly stripped the columns and a failed
@@ -31,6 +41,8 @@ release that looks fresh. Mirrors ``mbb_data_build.wp_enrich`` in hoopR-mbb-data
 
 from __future__ import annotations
 
+import hashlib
+import tempfile
 from pathlib import Path
 from typing import Callable
 
@@ -44,6 +56,9 @@ log = get_logger()
 
 WP_COLS = publish.WP_COLS
 
+# What a rescore of a published season may change (``--from-release``).
+RESCORED_COLS = (*WP_COLS, "wp_pace_prior")
+
 # The identity of a play in the published pbp. A compile that drops one event and
 # duplicates another keeps the row count, the schema and the dtypes -- every check
 # below the row count would pass it -- so the identities are compared as a multiset.
@@ -55,15 +70,44 @@ def _tree_parquet(dataset: str, season: int, base: Path) -> Path:
     return io.dataset_dir(spec, base) / "parquet" / f"{spec.stem}_{season}.parquet"
 
 
-def _default_compile() -> Callable[[pl.DataFrame, pl.DataFrame, pl.DataFrame], pl.DataFrame]:
+def _release_frame(dataset: str, season: int) -> pl.DataFrame:
+    """The season's published parquet. Raises when it can't be read or was never published."""
+    spec = REGISTRY[dataset]
+    name = f"{spec.stem}_{season}.parquet"
+    with tempfile.TemporaryDirectory(prefix="wp_release_") as tmp:
+        got = publish.publish_guard.download_published(
+            spec.tag, name, publish.DEFAULT_REPO, Path(tmp)
+        )
+        if got is None:
+            raise FileNotFoundError(f"{spec.tag} has no {name}")
+        with open(got, "rb") as fh:
+            sha = hashlib.file_digest(fh, "sha256").hexdigest()
+        # The published file is about to be replaced: its hash says what to put back.
+        log.info("wp %s: read %s from the release (sha256 %s)", season, name, sha)
+        return pl.read_parquet(got)
+
+
+def _default_compile(
+    season: int,
+) -> Callable[[pl.DataFrame, pl.DataFrame, pl.DataFrame], pl.DataFrame]:
     # Frame-level entry of the sdv-py season WP builder (``build_wbb_season_wp``
     # is this exact call over the RELEASE loaders). Private names, deliberately:
     # the release-based public entry would enrich the previous run's pbp here.
-    from sportsdataverse.mbb.mbb_team_ratings import _normalize_schedule
-    from sportsdataverse.mbb.mbb_win_prob import _compile_season_wp
+    from sportsdataverse.mbb.mbb_team_ratings import _filled_team_box, _normalize_schedule
+    from sportsdataverse.mbb.mbb_win_prob import _compile_season_wp, _season_projections
+    from sportsdataverse.wbb.wbb_loaders import load_wbb_player_boxscore
 
     def compile_(pbp: pl.DataFrame, schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.DataFrame:
-        return _compile_season_wp(pbp, _normalize_schedule(schedule), team_box, league="womens")
+        # The finished games ESPN has no team box for count in the ratings, as they do on the game page.
+        team_box = _filled_team_box(team_box, schedule, load_wbb_player_boxscore, league="womens")
+        projections = _season_projections(season, schedule, team_box, league="womens")
+        return _compile_season_wp(
+            pbp,
+            _normalize_schedule(schedule),
+            team_box,
+            league="womens",
+            projections=projections,
+        )
 
     return compile_
 
@@ -73,6 +117,7 @@ def enrich_and_publish(
     *,
     base: str | Path = "wbb",
     dry_run: bool = False,
+    from_release: bool = False,
     compile: Callable[[pl.DataFrame, pl.DataFrame, pl.DataFrame], pl.DataFrame] | None = None,
 ) -> bool:
     """Append the WP columns to the season's tree pbp and publish all three formats.
@@ -90,19 +135,24 @@ def enrich_and_publish(
             the sdv-py era boosters own that distinction).
         base: Tree root holding ``pbp/``, ``schedules/``, ``team_box/``.
         dry_run: Plan the publish without ``gh`` calls (still writes nothing).
+        from_release: Rescore a published season: read the three inputs from the release, not the
+            tree, and refuse a frame that differs from the published one outside ``RESCORED_COLS``.
         compile: Injectable ``(pbp, schedule, team_box) -> enriched pbp`` for
             hermetic tests; defaults to the sdv-py season compile.
     """
     base = Path(base)
     spec = REGISTRY["pbp"]
     pq = _tree_parquet("pbp", season, base)
-    if not pq.exists():
+    if not from_release and not pq.exists():
         log.info("wp %s: no pbp built under %s; nothing to enrich", season, base)
         return True
     try:
-        pbp = pl.read_parquet(pq)
+        pbp = _release_frame("pbp", season) if from_release else pl.read_parquet(pq)
         aux = {}
         for ds in ("schedules", "team_box"):
+            if from_release:
+                aux[ds] = _release_frame(ds, season)
+                continue
             p = _tree_parquet(ds, season, base)
             if not p.exists():
                 # Built minutes earlier in the same run: absence is an upstream
@@ -116,7 +166,7 @@ def enrich_and_publish(
                 )
                 return False
             aux[ds] = pl.read_parquet(p)
-        run = compile or _default_compile()
+        run = compile or _default_compile(season)
         frame = run(pbp, aux["schedules"], aux["team_box"])
     except Exception as exc:  # noqa: BLE001 - reported as a failed season by the caller
         log.error("wp %s: enrichment failed (%s); pbp NOT published this run", season, exc)
@@ -150,6 +200,19 @@ def enrich_and_publish(
         )
         return False
 
+    if from_release:
+        kept = [c for c in pbp.columns if c not in RESCORED_COLS]
+        moved = [c for c in kept if not frame[c].equals(pbp[c])]
+        moved += [c for c in frame.columns if c not in pbp.columns and c not in RESCORED_COLS]
+        if moved:
+            log.error(
+                "wp %s: the rescore changed more than %s: %s; pbp NOT published",
+                season,
+                list(RESCORED_COLS),
+                moved,
+            )
+            return False
+
     if dry_run:
         log.info(
             "wp %s: would rewrite + publish %s_%s parquet/csv/rds (%d rows)",
@@ -182,10 +245,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("-e", "--end", type=int, required=True)
     p.add_argument("--base", default="wbb")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument(
+        "--from-release",
+        action="store_true",
+        help="rescore published seasons from the release's own files; only the WP columns may change",
+    )
     a = p.parse_args(argv)
     ok = True
     for season in range(a.start, a.end + 1):
-        ok = enrich_and_publish(season, base=a.base, dry_run=a.dry_run) and ok
+        done = enrich_and_publish(
+            season,
+            base=a.base,
+            dry_run=a.dry_run,
+            from_release=a.from_release,
+        )
+        ok = done and ok
     return 0 if ok else 1
 
 

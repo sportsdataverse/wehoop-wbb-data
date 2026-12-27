@@ -1,0 +1,95 @@
+name: Rescore WBB pbp
+
+# Scores published play-by-play seasons again with the win probability of python/wbb_data_build/wp_enrich.py,
+# no rebuild from raw. Run it by hand after a win probability change in sportsdataverse-py has been pinned in
+# pyproject.toml.
+#
+# It reads the plays, schedule and team box from the release, not the tree: a correction uploaded to the release
+# does not always reach the tree, and scoring the tree's copy would undo it. A season is refused when anything but
+# the win probability columns would change. The log has the SHA-256 of each file it replaces.
+#
+# One season at a time: publish parquet + rds + csv, then commit that season's parquet, so the tree and
+# the release never differ by more than the season in progress. A failed season is reported and skipped.
+
+# Same group as daily_wbb.yml: both commit to main. Start this well clear of the 07:00 UTC daily build.
+concurrency:
+  group: ${{ github.repository }}-commit
+  cancel-in-progress: false
+
+on:
+  workflow_dispatch:
+    inputs:
+      seasons:
+        description: "Seasons, space separated (e.g. 2003 2006 2007)"
+        required: true
+        type: string
+      dry_run:
+        description: "Score and check only: publish nothing, commit nothing"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  rescore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      SEASONS: ${{ inputs.seasons }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: |
+            python
+            wbb/pbp
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v8.1.0
+        with:
+          cache-dependency-glob: uv.lock
+
+      - name: Sync deps
+        run: uv sync --frozen
+
+      - name: Rescore, publish and commit
+        env:
+          GH_TOKEN: ${{ secrets.SDV_GH_TOKEN }}
+        run: |
+          git config user.name "Github Action"
+          git config user.email "action@github.com"
+          failed=""
+          for season in $SEASONS; do
+            [[ "$season" =~ ^20[0-9]{2}$ ]] || { echo "::error ::not a season: $season"; exit 1; }
+          done
+          for season in $SEASONS; do
+            echo "::group::$season"
+            # the publish step leaves each season's csv (up to 1 GB) in its temp dir
+            export TMPDIR="$RUNNER_TEMP/pbp_$season"; mkdir -p "$TMPDIR"
+            args=(-s "$season" -e "$season" --base ../wbb --from-release)
+            [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+            if ! uv run --no-sync --directory python python -m wbb_model_03_wp_enrich "${args[@]}"; then
+              echo "::error ::season $season failed: a check refused it, or its upload stopped part way (run it again)"
+              failed="$failed $season"
+              git checkout -q -- "wbb/pbp/parquet/play_by_play_${season}.parquet"
+            elif [ "$DRY_RUN" != "true" ]; then
+              git add "wbb/pbp/parquet/play_by_play_${season}.parquet"
+              if ! git diff --cached --quiet; then
+                git commit -q -m "fix(pbp): rescore ${season} play-by-play"
+                pushed=""
+                for attempt in 1 2 3; do
+                  git push -q origin HEAD:main && { pushed=1; break; }
+                  git fetch -q origin main && git rebase -q --merge --autostash origin/main || { git rebase --abort || true; break; }
+                done
+                [ -n "$pushed" ] || { echo "::error ::season $season is published but its commit did not reach main"; failed="$failed $season"; }
+              fi
+            fi
+            rm -rf "$TMPDIR" "wbb/pbp/rds/play_by_play_${season}.rds" "wbb/pbp/csv"
+            df -h / | tail -1
+            echo "::endgroup::"
+          done
+          [ -z "$failed" ] || { echo "::error ::failed seasons:$failed"; exit 1; }

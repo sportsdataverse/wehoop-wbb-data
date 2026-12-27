@@ -200,7 +200,7 @@ def test_enrich_with_no_pbp_built_is_not_a_failure(tmp_path, monkeypatch):
 def test_main_exit_code_reflects_a_failed_season(tmp_path, monkeypatch):
     _write_tree(tmp_path)
     _stub_gh(monkeypatch)
-    monkeypatch.setattr(wp_enrich, "_default_compile", lambda: lambda p, s, t: p)
+    monkeypatch.setattr(wp_enrich, "_default_compile", lambda season: lambda p, s, t: p)
     assert wp_enrich.main(["-s", "2025", "-e", "2025", "--base", str(tmp_path)]) == 1
 
 
@@ -237,3 +237,76 @@ def test_a_season_the_publish_guard_refuses_fails_without_stopping_the_range(tmp
     monkeypatch.setattr(publish.publish_guard, "check", refuse)
     assert wp_enrich.enrich_and_publish(2025, base=tmp_path, compile=_compile) is False
     assert not [c for c in calls if c[:2] == ["release", "upload"]]
+
+
+# ---- rescoring a published season (--from-release) ---------------------------------------
+
+
+def _published(monkeypatch, frames):
+    """Serve ``frames`` as the release's files; anything else was never published."""
+
+    def download(tag, name, repo, into):
+        for dataset, frame in frames.items():
+            spec = REGISTRY[dataset]
+            if (tag, name) == (spec.tag, f"{spec.stem}_2025.parquet"):
+                frame.write_parquet(into / name)
+                return into / name
+        return None
+
+    monkeypatch.setattr(publish.publish_guard, "download_published", download)
+    monkeypatch.setattr(publish.publish_guard, "check", lambda *a, **k: None)
+
+
+def _release():
+    old = _pbp().with_columns(
+        pl.lit(0.9).alias("pregame_home_prob"), pl.lit(0.8).alias("home_win_prob")
+    )
+    return {
+        "pbp": old,
+        "schedules": pl.DataFrame({"game_id": [1, 2, 3]}),
+        "team_box": pl.DataFrame({"game_id": [1, 1]}),
+    }
+
+
+def test_from_release_scores_the_published_files_not_the_tree(tmp_path, monkeypatch):
+    # The tree holds plays from before a correction that went to the release only.
+    stale = _pbp().with_columns(pl.lit(0).alias("home_score"))
+    io.write_dataset(stale, REGISTRY["pbp"], 2025, base=tmp_path)
+    calls = _stub_gh(monkeypatch)
+    _published(monkeypatch, _release())
+    seen = {}
+
+    def compile_(pbp, schedule, team_box):
+        seen.update(schedule=schedule.height, team_box=team_box.height)
+        return _compile(pbp, schedule, team_box)
+
+    assert wp_enrich.enrich_and_publish(2025, base=tmp_path, compile=compile_, from_release=True)
+    assert seen == {"schedule": 3, "team_box": 2}
+    out = pl.read_parquet(tmp_path / "pbp" / "parquet" / "play_by_play_2025.parquet")
+    assert out["home_score"].to_list() == [0, 2, 0, 3]
+    assert out["pregame_home_prob"].to_list() == [0.6] * 4
+    assert [c for c in calls if c[:2] == ["release", "upload"]]
+
+
+def test_from_release_refuses_a_change_outside_the_wp_columns(tmp_path, monkeypatch):
+    calls = _stub_gh(monkeypatch)
+    _published(monkeypatch, _release())
+    clock = lambda p, s, t: _compile(p, s, t).with_columns(pl.col("away_score") + 1)  # noqa: E731
+    extra = lambda p, s, t: _compile(p, s, t).with_columns(new=pl.lit(1))  # noqa: E731
+    order = lambda p, s, t: _compile(p, s, t).reverse()  # noqa: E731
+    for compile_ in (clock, extra, order):
+        assert not wp_enrich.enrich_and_publish(
+            2025, base=tmp_path, compile=compile_, from_release=True
+        )
+    assert calls == [] and not list(tmp_path.rglob("*.parquet"))
+
+
+def test_from_release_fails_a_season_that_was_never_published(tmp_path, monkeypatch):
+    _write_tree(tmp_path)  # a tree build is not a published season
+    calls = _stub_gh(monkeypatch)
+    for missing in ("pbp", "schedules", "team_box"):
+        _published(monkeypatch, {k: v for k, v in _release().items() if k != missing})
+        assert not wp_enrich.enrich_and_publish(
+            2025, base=tmp_path, compile=_compile, from_release=True
+        )
+    assert calls == []
