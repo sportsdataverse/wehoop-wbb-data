@@ -7,6 +7,8 @@ injectable for hermetic tests.
 
 from __future__ import annotations
 
+import gzip
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -184,31 +186,59 @@ def _gh_release_exists(tag: str, repo: str) -> bool:
     raise RuntimeError(f"could not check release {tag} on {repo}: {stderr}")
 
 
+#: GitHub refuses a release asset of 2 GiB or more.
+ASSET_LIMIT = 2 * 1024**3
+
+
+def _csv_asset(csv: Path) -> Path:
+    """``csv``, or a ``.csv.gz`` of it in a temp dir when GitHub would refuse the plain file.
+
+    The 2026 play-by-play is the first season over the limit (2.6 GB). The release then carries the
+    ``.csv.gz`` in place of the ``.csv`` (owner's rule, 2026-12-12); no loader reads either.
+    """
+    if csv.stat().st_size < ASSET_LIMIT:
+        return csv
+    gz = Path(tempfile.mkdtemp(prefix="wbb_publish_")) / f"{csv.name}.gz"
+    # mtime=0: the same data gives the same bytes
+    with (
+        open(csv, "rb") as src,
+        open(gz, "wb") as out,
+        gzip.GzipFile(csv.name, "wb", 6, out, mtime=0) as dst,
+    ):
+        shutil.copyfileobj(src, dst, 1 << 20)
+    log.warning(
+        "%s is over GitHub's 2 GiB limit: %s goes up instead; a plain csv the release still has is old",
+        csv.name,
+        gz.name,
+    )
+    return gz
+
+
 def _dataset_files(spec: DatasetSpec, season: int, base: Path) -> list[Path]:
     root = build_io.dataset_dir(spec, base)
     pq = root / "parquet" / f"{spec.stem}_{season}.parquet"
     cands = [
-        pq,
         # .rds is wehoop::load_wbb_*'s ONLY read path -- publishing the parquet
         # without it silently freezes every downstream loader.
         root / "rds" / f"{spec.stem}_{season}.rds",
         root / "csv" / f"{spec.stem}_{season}.csv",
     ]
-    files = [f for f in cands if f.exists()]
+    files = [_csv_asset(f) if f.suffix == ".csv" else f for f in cands if f.exists()]
     if not spec.write_tree_csv and pq.exists():
         # Crosswalks commit no tree csv (their crosswalk/*.csv IS the
         # manifest), but R's file_types = c("rds", "csv", "parquet") still
         # ships a plain .csv asset -- generate it from the parquet.
         tmp = Path(tempfile.mkdtemp(prefix="wbb_publish_")) / f"{spec.stem}_{season}.csv"
         pl.read_parquet(pq).write_csv(tmp)
-        files.append(tmp)
+        files.append(_csv_asset(tmp))
     if spec.publish_manifest:
         # R's upload_wbb_manifest ships the manifest csv to the same release
         # tag; only the crosswalk scripts call it. Asset name == file name.
         manifest = build_io.manifest_path(spec, base)
         if manifest.exists():
             files.append(manifest)
-    return files
+    # Last: a rescore reads the published parquet, so it changes only once its rds and csv are up.
+    return [*files, pq] if pq.exists() else files
 
 
 def _built_files(spec: DatasetSpec, season: int, base: Path) -> list[Path]:
