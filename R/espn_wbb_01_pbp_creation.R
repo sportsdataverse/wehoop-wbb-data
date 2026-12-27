@@ -37,11 +37,12 @@ opt <- parse_args(OptionParser(option_list = option_list))
 options(stringsAsFactors = FALSE)
 options(scipen = 999)
 years_vec <- opt$s:opt$e
+source(file.path("R", "raw_download_helper.R"))
 
 # --- compile into play_by_play_{year}.parquet ---------
 wbb_pbp_games <- function(y) {
   espn_df <- data.frame()
-  sched <- wehoop:::rds_from_url(paste0(
+  sched <- raw_schedule(paste0(
     "https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main/wbb/schedules/rds/wbb_schedule_",
     y,
     ".rds"
@@ -78,27 +79,19 @@ wbb_pbp_games <- function(y) {
     )
 
     future::plan("multisession")
-    espn_df <- furrr::future_map_dfr(
+    reads <- furrr::future_map(
       season_pbp_list,
       function(x) {
-        tryCatch(
-          expr = {
-            resp <- glue::glue(
-              "https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main/wbb/json/final/{x}.json"
-            )
-            tryCatch(
-              wehoop:::helper_espn_wbb_pbp(resp),
-              error = function(e) NULL,
-              warning = function(w) NULL
-            )
-          },
-          error = function(e) {
-            message(glue::glue("{Sys.time()}: PBP data issue for {x}!"))
-          }
+        raw_read(
+          x,
+          glue::glue("https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main/wbb/json/final/{x}.json"),
+          function(path) wehoop:::helper_espn_wbb_pbp(path)
         )
       },
       .options = furrr::furrr_options(seed = TRUE)
     )
+    # the schedule says every one of these files exists
+    espn_df <- raw_bind(reads, glue::glue("pbp {y}"), absent = "fail")
 
     if (!("coordinate_x" %in% colnames(espn_df)) && length(espn_df) > 1) {
       espn_df <- espn_df %>%

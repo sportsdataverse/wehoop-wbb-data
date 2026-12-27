@@ -8,6 +8,7 @@ parquets, so those have to exist first.
 from __future__ import annotations
 
 import importlib.util
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -182,5 +183,6 @@ def test_wp_enrich_is_gated_on_every_input_it_reads():
         assert ds in sh
     # GAP_RC (3) = built + published, only the release check failed: inputs stay fresh
     assert 'if [ "$rc" -ne 3 ]; then WP_INPUT_RC=$rc; fi;;' in sh
-    assert "*01_pbp*|*02_team_box*) WP_INPUT_RC=$rc" in sh
+    arm = r"\*_01_pbp\*\|\*_02_team_box\*\|\*_03_player_box\*\)((?!;;).)*?WP_INPUT_RC=\$rc"
+    assert re.search(arm, sh, flags=re.S)
     assert 'if [ "${WP_INPUT_RC:-0}" != "0" ]; then' in sh

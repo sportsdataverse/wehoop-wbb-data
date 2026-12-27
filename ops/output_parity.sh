@@ -38,6 +38,9 @@
 # Neither pipeline is authoritative. A divergence is a review item: decide which
 # side is right, then fix the other. Do not "fix" it by editing one to match.
 #
+# Exit 0: they agree. 1: they differ. 2: the check could not run, for example
+# because a raw file the R stages need could not be downloaded.
+#
 # Usage:
 #   ops/output_parity.sh -d team_box -s 2025
 #   RSCRIPT="/c/Program Files/R/R-4.6.1/bin/Rscript.exe" ops/output_parity.sh -d team_box -s 2025
@@ -121,21 +124,20 @@ echo "=== python build: ${DATASET} ${SEASON} ==="
 ( cd "${REPO_DIR}" && SDV_PBP_EVENT_ORDER=0 uv run python -m wbb_data_build \
     --dataset "${DATASET}" --base "${PY_OUT}" -s "${SEASON}" -e "${SEASON}" \
     --allow-blank-second-chance ) || {
-  echo "::error ::python build failed for ${DATASET} ${SEASON}" >&2; exit 1; }
+  echo "::error ::python build failed for ${DATASET} ${SEASON}" >&2; exit 2; }
 
 echo "=== R chain: stages 01..${TARGET_NN} (they feed each other) ==="
 # The R stages call dir.create() one level at a time, which is NOT recursive, so
 # `wbb/schedules` fails outright when `wbb/` is absent. In the repo that dir is
 # tracked and always present; in a clean temp tree it is not. Seed it.
 mkdir -p "${R_OUT}/wbb"
-# WBB-only wrinkle (verified absent from every other espn_wbb_NN_*_creation.R
-# and from the WNBA sibling entirely): espn_wbb_01_pbp_creation.R does
-# `source(file.path("R", "manifest_upload_helper.R"))` at top level, relative
-# to cwd. The chain runs with cwd=R_OUT (so the stages' own dir.create() calls
-# land under wbb/, not the repo root), so that relative path resolves to
-# nothing in a clean temp tree unless seeded here.
+# Every stage does `source(file.path("R", "raw_download_helper.R"))` at top level,
+# and 01 also sources manifest_upload_helper.R, relative to cwd. The chain runs
+# with cwd=R_OUT (so the stages' own dir.create() calls land under wbb/, not the
+# repo root), so those paths resolve to nothing in a clean temp tree unless
+# seeded here.
 mkdir -p "${R_OUT}/R"
-cp "${REPO_DIR}/R/manifest_upload_helper.R" "${R_OUT}/R/manifest_upload_helper.R"
+cp "${REPO_DIR}/R/manifest_upload_helper.R" "${REPO_DIR}/R/raw_download_helper.R" "${R_OUT}/R/" || exit 2
 cd "${R_OUT}" || exit 1
 for f in "${REPO_DIR}"/R/espn_wbb_[0-9][0-9]_*_creation.R; do
   nn="$(basename "$f" | sed -E 's/^espn_wbb_([0-9]{2})_.*/\1/')"
@@ -147,14 +149,14 @@ for f in "${REPO_DIR}"/R/espn_wbb_[0-9][0-9]_*_creation.R; do
     # aborts if that swap fails, so this fails closed.
     SDV_PARITY_STAGE="$f" "${RSCRIPT}" "${REPO_DIR}/ops/_r_no_publish.R" \
       -s "${SEASON}" -e "${SEASON}" || {
-      echo "::error ::R stage $(basename "$f") failed" >&2; exit 1; }
+      echo "::error ::R stage $(basename "$f") failed" >&2; exit 2; }
   fi
 done
 
 R_PARQUET="${R_OUT}/wbb/${DATASET}/parquet/${STEM}_${SEASON}.parquet"
 PY_PARQUET="${PY_OUT}/${DATASET}/parquet/${STEM}_${SEASON}.parquet"
 for p in "${R_PARQUET}" "${PY_PARQUET}"; do
-  [ -f "$p" ] || { echo "::error ::expected artifact missing: $p" >&2; exit 1; }
+  [ -f "$p" ] || { echo "::error ::expected artifact missing: $p" >&2; exit 2; }
 done
 
 # --- validation harness ------------------------------------------------------

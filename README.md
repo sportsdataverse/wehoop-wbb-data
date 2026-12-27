@@ -212,6 +212,7 @@ wehoop-wbb-data/
 │   ├── espn_wbb_11_game_rosters_creation.R
 │   ├── espn_wbb_12_officials_creation.R
 │   ├── manifest_upload_helper.R
+│   ├── raw_download_helper.R
 │   ├── wbb_13_team_crosswalk_creation.R
 │   ├── wbb_14_schedule_crosswalk_creation.R
 │   └── wbb_15_player_crosswalk_creation.R
@@ -250,11 +251,13 @@ wehoop-wbb-data/
 │   ├── wbb_data_build/
 │   ├── __init__.py
 │   ├── test_builder_scripts.py
+│   ├── test_daily_processor_r_chain.py
 │   ├── test_manifest_upsert.R
 │   ├── test_model_manifest.py
 │   ├── test_model_publish.py
 │   ├── test_model_registry.py
-│   └── test_r_python_parity.py
+│   ├── test_r_python_parity.py
+│   └── test_raw_download_helper_r.py
 └── wbb/
     ├── crosswalk/
     ├── game_rosters/
