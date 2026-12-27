@@ -30,6 +30,16 @@ player_core/schedules/shots). The crosswalks `wbb_13_team_crosswalk`,
 `wbb_14_schedule_crosswalk` and `wbb_15_player_crosswalk` are Python in the
 default path; their R scripts stay as the `-l R` rollback.
 
+A failed download never drops a game silently: the R stages read the raw repo only through `R/raw_download_helper.R`
+(the same file in hoopR-mbb-data, hoopR-nba-data, wehoop-wbb-data and wehoop-wnba-data: change all four), which retries a
+429, a 5xx, a rate-limit 403 or a broken transfer like the Python build does. A file that still cannot be downloaded stops
+that season's dataset before it is built, names the ids and ends the script with an error. For 01 to 03 a listed game with
+no file (404), or one that is not JSON, does the same. A game that downloads and cannot be parsed is left out and named in
+the log. When 01 or 02 fails, `-l R` skips the later ones of 01 to 03, which read its schedule, and puts back that season's
+earlier schedule. `wp_enrich` is skipped as well. The weekly roster refresh runs `espn_wbb_07` the same way: it fails instead
+of publishing a roster with teams missing. A GitHub contents listing ends at 1,000 files without saying so: list a bigger
+folder, like the season stats of about 8,700 players in `espn_wbb_08`, through the git trees address.
+
 Three **derived** datasets (16-18) come last, from sportsdataverse-py's
 `analytics` functions: `rolling_windows` (each shooter's last 50 / 200 attempts,
 from the tree's shots of every season since 2004 + schedules), `metric_curves`

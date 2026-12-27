@@ -34,6 +34,7 @@ opt <- parse_args(OptionParser(option_list = option_list))
 options(stringsAsFactors = FALSE)
 options(scipen = 999)
 years_vec <- opt$s:opt$e
+source(file.path("R", "raw_download_helper.R"))
 
 # --- compile into player_box_{year}.parquet ---------
 
@@ -52,29 +53,19 @@ wbb_player_box_games <- function(y) {
     )
 
     future::plan("multisession")
-    espn_df <- furrr::future_map_dfr(
+    reads <- furrr::future_map(
       season_player_box_list,
       function(x) {
-        tryCatch(
-          expr = {
-            resp <- glue::glue(
-              "https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main/wbb/json/final/{x}.json"
-            )
-            tryCatch(
-              wehoop:::helper_espn_wbb_player_box(resp),
-              error = function(e) NULL,
-              warning = function(w) NULL
-            )
-          },
-          error = function(e) {
-            message(glue::glue(
-              "{Sys.time()}: Player box score data for {x} issue!"
-            ))
-          }
+        raw_read(
+          x,
+          glue::glue("https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main/wbb/json/final/{x}.json"),
+          function(path) wehoop:::helper_espn_wbb_player_box(path)
         )
       },
       .options = furrr::furrr_options(seed = TRUE)
     )
+    # the schedule says every one of these files exists
+    espn_df <- raw_bind(reads, glue::glue("player_box {y}"), absent = "fail")
 
     cli::cli_progress_step(
       msg = "Updating {y} ESPN WBB Player Boxscores GitHub Release",

@@ -166,6 +166,32 @@ sdv_commit_push() {
   return 1
 }
 
+# The R stages 01 to 03 hand the season's schedule on through the tree, so a failed one can leave it without its
+# flags, and the commit below would push it. git cannot put it back alone (the rds copies are ignored), hence a copy.
+# keep_schedule fails when the copy is not complete.
+keep_schedule() {
+  local f
+  [ -d "$2" ] || return 1
+  for f in wbb/schedules/*/wbb_schedule_"$1".*; do
+    if [ -f "$f" ]; then
+      mkdir -p "$2/$(dirname "$f")" && cp -p "$f" "$2/$f" || return 1
+    fi
+  done
+}
+# The copy sits under .git, on the tree's own disk and never staged, so putting it back is a rename: it needs no free
+# space and never leaves half a file.
+put_schedule_back() {
+  local f
+  for f in wbb/schedules/*/wbb_schedule_"$1".*; do
+    [ -f "$2/$f" ] || rm -f "$f"
+  done
+  for f in "$2"/wbb/schedules/*/wbb_schedule_"$1".*; do
+    if [ -f "$f" ]; then
+      mv -f "$f" "${f#"$2"/}" || return 1
+    fi
+  done
+}
+
 # Seasons whose shots or schedules were not rebuilt in this run (run_py_derived). A file, because
 # each season's block runs in a subshell.
 STALE_HISTORY=$(mktemp "/tmp/wehoop_wbb_stale_history.XXXXXX")
@@ -182,10 +208,17 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
     git config --local user.email "action@github.com"
     git config --local user.name "Github Action"
     SEASON_RC=0
+    R_CHAIN_FAILED=0
     # Every input wp_enrich reads out of the tree (pbp, schedules, team_box).
     # A failed build leaves the PREVIOUS run's file in place, so enriching on
     # top of it would publish stale auxiliary data as fresh.
     WP_INPUT_RC=0
+    if [ "$LANG_MODE" = "R" ]; then
+      if ! SCHEDULE_KEPT=$(mktemp -d "$(git rev-parse --git-dir)/schedule_kept.XXXXXX") || ! keep_schedule "$i" "$SCHEDULE_KEPT"; then
+        echo "::warning ::season $i: could not copy the schedule aside, so stages 01 to 03, which change it, do not run"
+        SEASON_RC=1; R_CHAIN_FAILED=1; WP_INPUT_RC=1
+      fi
+    fi
     # Datasets whose build failed this run (rc != 3). A failed build leaves the PREVIOUS
     # tree file in place, so a dataset that reads it (BUILD_DEPENDS_ON) is skipped rather
     # than published from stale input: the boxes' second-chance columns and shots read
@@ -268,11 +301,37 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
     }
     run_r() {
       local script="$1"
+      # 01, 02 and 03 pass the season's schedule on through the tree, each adding its flag, and 03
+      # publishes it: after a failed 01 or 02 it would go out without that flag.
+      case "$script" in
+        *_01_pbp*|*_02_team_box*|*_03_player_box*)
+          if [ "$R_CHAIN_FAILED" = "1" ]; then
+            echo "::warning ::skipping $script for season $i: the season's schedule was not kept, or an earlier stage that passes it on failed"
+            return 0
+          fi
+          ;;
+      esac
+      local started
+      started=$(mktemp)
       echo "::group::$script $i"
       Rscript "$script" -s "$i" -e "$i" || {
         rc=$?; echo "::warning ::$script for season $i exited with code $rc"; SEASON_RC=$rc
-        case "$script" in *01_pbp*|*02_team_box*) WP_INPUT_RC=$rc;; esac
+        case "$script" in
+          *_01_pbp*|*_02_team_box*|*_03_player_box*)
+            R_CHAIN_FAILED=1
+            # 03 writes the season's schedule after publishing it and before the all-season files. If it
+            # got that far the schedule is complete; otherwise put the previous one back.
+            if [[ "$script" != *_03_player_box* ]] \
+              || [ -z "$started" ] \
+              || [ ! "wbb/schedules/parquet/wbb_schedule_$i.parquet" -nt "$started" ]; then
+              put_schedule_back "$i" "$SCHEDULE_KEPT" \
+                || echo "::error ::season $i: its earlier schedule could not be put back; check wbb/schedules before the next run"
+              WP_INPUT_RC=$rc  # wp_enrich would read the previous run's schedule
+            fi
+            ;;
+        esac
       }
+      rm -f "$started"
       echo "::endgroup::"
     }
 
@@ -342,6 +401,7 @@ for i in $(seq "${START_YEAR}" "${END_YEAR}"); do
       echo "derived datasets only: every other dataset keeps its committed tree file"
     elif [ "$LANG_MODE" = "R" ]; then
       for SCRIPT in "${R_DATASETS[@]}"; do run_r "$SCRIPT"; done
+      rm -rf "$SCHEDULE_KEPT"
       # Rollback path: every crosswalk, including stages 13-14, runs in R.
       for SCRIPT in "${R_ALL_CROSSWALKS[@]}"; do run_r_crosswalk "$SCRIPT"; done
     else
