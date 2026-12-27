@@ -8,7 +8,7 @@
 | **Release tag** | [`espn_womens_college_basketball_rolling_windows`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_rolling_windows) |
 | **File stem** | `rolling_windows_{season}.{parquet,csv,rds}` |
 | **Seasons built** | 2004–2027 (24 seasons) |
-| **Last published** | 2026-12-26 (newest release asset) |
+| **Last published** | 2026-12-27 (newest release asset) |
 | **Tag created** | 2026-12-22 |
 | **Release assets** | 76 |
 
@@ -77,12 +77,12 @@ These loaders are in the GitHub versions of wehoop and sportsdataverse; they rea
 | 2016 | 13,388 | 2026-12-22 10:10:34 UTC |
 | 2017 | 13,584 | 2026-12-22 10:11:10 UTC |
 | 2018 | 13,572 | 2026-12-22 10:11:50 UTC |
-| 2019 | 13,612 | 2026-12-22 10:12:25 UTC |
-| 2020 | 16,422 | 2026-12-22 10:13:24 UTC |
-| 2021 | 16,052 | 2026-12-22 10:14:23 UTC |
-| 2022 | 17,604 | 2026-12-22 10:15:18 UTC |
-| 2023 | 17,440 | 2026-12-22 10:16:14 UTC |
-| 2024 | 17,340 | 2026-12-22 10:17:11 UTC |
-| 2025 | 17,644 | 2026-12-22 10:18:07 UTC |
+| 2019 | 13,612 | 2026-12-27 10:22:18 UTC |
+| 2020 | 16,422 | 2026-12-27 10:23:10 UTC |
+| 2021 | 16,052 | 2026-12-27 10:24:04 UTC |
+| 2022 | 17,604 | 2026-12-27 10:24:59 UTC |
+| 2023 | 17,440 | 2026-12-27 10:26:18 UTC |
+| 2024 | 17,340 | 2026-12-27 10:27:16 UTC |
+| 2025 | 17,644 | 2026-12-27 10:28:25 UTC |
 | 2026 | 17,548 | 2026-12-22 10:19:03 UTC |
 | 2027 | 17,222 | 2026-12-26 14:30:47 UTC |
