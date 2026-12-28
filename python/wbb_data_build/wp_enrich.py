@@ -3,7 +3,7 @@
 The pbp release asset has exactly one writer: this step. The build stage
 (``wbb_data_build --dataset pbp``) writes the plain season parquet into the
 tree and does NOT publish it; this step reads that parquet back, appends the
-two WP columns, rewrites parquet/csv/rds together and uploads. ``publish.py``
+WP columns, rewrites parquet/csv/rds together and uploads. ``publish.py``
 refuses a pbp parquet without the WP columns, so no code path can ship an
 un-enriched asset.
 
@@ -29,8 +29,8 @@ from every season) the nightly published the plain pbp and re-applied WP
 afterwards, so every publish briefly stripped the columns and a failed
 re-application left them stripped -- which broke the platform's
 win-probability page. The 2026-08 whole-history republish then stripped every
-season but the in-season ones (2024-2026 carry the columns today; 2004-2020
-sampled seasons do not). Single writer + publish guard closes both windows.
+season but the in-season ones (all have them again since). Single writer +
+publish guard closes both windows.
 
 Publishing goes through the normal ``io.write_dataset`` + ``publish.publish_dataset``
 path so **parquet, csv and rds are all regenerated together**. Writing only the
