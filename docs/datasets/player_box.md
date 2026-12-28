@@ -66,7 +66,7 @@
 | `starter` | Boolean | Whether the athlete started the game. |
 | `ejected` | Boolean | Whether the athlete was ejected. |
 | `did_not_play` | Boolean | Whether the athlete was available but did not play. |
-| `active` | Boolean | Whether the athlete was active for the game. |
+| `active` | Boolean | ESPN active flag. A false value can occur with positive minutes. For participation, check did_not_play and minutes in player_box. |
 | `athlete_jersey` | String | Athlete's jersey number, as a string to preserve leading zeros. |
 | `athlete_short_name` | String | Athlete's abbreviated name (first initial plus surname). |
 | `athlete_headshot_href` | String | URL of the athlete's ESPN headshot image. |
