@@ -252,7 +252,7 @@ lead_percentage: Share of game time this team led.
 starter: Whether the athlete started the game.
 did_not_play: Whether the athlete was available but did not play.
 ejected: Whether the athlete was ejected.
-active: Whether the athlete was active for the game.
+active: ESPN active flag. A false value can occur with positive minutes. For participation, check did_not_play and minutes in player_box.
 home_away: Whether the athlete's team was the home or away side.
 reason: ESPN's stated reason the athlete did not play, when given.
 
