@@ -108,7 +108,7 @@ before that day, with last season's rating, pulled toward the average, blended
 in as if it were three extra games, so an early game between a strong and a
 weak team is no longer rated on a handful of results. Seasons through 2008
 have no turnovers in ESPN's box scores, so they keep the older weekly rating,
-and 2009 has no prior season to blend in.
+and 2009 has no rated season to blend in.
 
 This document is the model's **out-of-band evaluation**: it downloads a full
 published season at render time and holds the in-game probabilities against
