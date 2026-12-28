@@ -262,7 +262,8 @@ def _release():
         pl.lit(0.9).alias("pregame_home_prob"), pl.lit(0.8).alias("home_win_prob")
     )
     return {
-        "pbp": old,
+        # twice: the first pass adds the declared columns, the second gives their ids their width
+        "pbp": io.normalize(io.normalize(old, REGISTRY["pbp"]), REGISTRY["pbp"]),
         "schedules": pl.DataFrame({"game_id": [1, 2, 3]}),
         "team_box": pl.DataFrame({"game_id": [1, 1]}),
     }
@@ -312,14 +313,16 @@ def test_from_release_fails_a_season_that_was_never_published(tmp_path, monkeypa
     assert calls == []
 
 
-def test_from_release_keeps_the_parquet_it_replaces(tmp_path, monkeypatch):
-    _stub_gh(monkeypatch)
-    _published(monkeypatch, _release())
-    monkeypatch.setenv(wp_enrich.KEEP_ENV, str(tmp_path / "replaced"))
-    assert wp_enrich.enrich_and_publish(2025, base=tmp_path, compile=_compile, from_release=True)
-    kept = list((tmp_path / "replaced").iterdir())
-    assert [f.name for f in kept] == ["play_by_play_2025.parquet"]  # not the schedule or the box
-    assert pl.read_parquet(kept[0]).equals(_release()["pbp"])
+def test_from_release_refuses_what_the_writer_would_change(tmp_path, monkeypatch):
+    # The writer casts ids to Int32: a published Int64 game_id would come out retyped.
+    calls = _stub_gh(monkeypatch)
+    old = _release()
+    old["pbp"] = old["pbp"].with_columns(pl.col("game_id").cast(pl.Int64))
+    _published(monkeypatch, old)
+    assert not wp_enrich.enrich_and_publish(
+        2025, base=tmp_path, compile=_compile, from_release=True
+    )
+    assert calls == []
 
 
 def test_a_csv_over_the_asset_limit_goes_up_gzipped_and_the_parquet_last(tmp_path, monkeypatch):

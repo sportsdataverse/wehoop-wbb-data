@@ -85,6 +85,15 @@ def _append_manifest(spec: DatasetSpec, season: int, row_count: int, base: Path)
     return f
 
 
+def normalize(df: pl.DataFrame, spec: DatasetSpec) -> pl.DataFrame:
+    """The frame as :func:`write_dataset` writes it: canonical ids and the declared columns."""
+    if spec.canonicalize:
+        df = canonicalize_ids(df)
+    # Declared columns the payload did not carry are written as typed nulls, so a
+    # season's schema does not depend on how far into the calendar it was built.
+    return add_declared_columns(spec.dataset, df)
+
+
 def write_dataset(
     df: pl.DataFrame, spec: DatasetSpec, season: int, *, base: str | Path = "wbb"
 ) -> list[Path]:
@@ -99,11 +108,7 @@ def write_dataset(
     the width the R chain writes; see ``ids`` for why the target moved.
     """
     base = Path(base)
-    if spec.canonicalize:
-        df = canonicalize_ids(df)
-    # Declared columns the payload did not carry are written as typed nulls, so a
-    # season's schema does not depend on how far into the calendar it was built.
-    df = add_declared_columns(spec.dataset, df)
+    df = normalize(df, spec)
     root = dataset_dir(spec, base)
     pq_dir = root / "parquet"
     pq_dir.mkdir(parents=True, exist_ok=True)
