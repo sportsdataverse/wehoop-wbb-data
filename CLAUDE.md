@@ -95,6 +95,11 @@ metric_curves (`ncaa_wbb_metric_curves`) / percentiles tags (one per creation sc
 - `.github/workflows/weekly_wbb.yml` — Sunday `0 6 UTC` roster refresh (runs `espn_wbb_07_rosters_creation.R`).
 - `.github/workflows/complete_season_lines.yml`: by hand, dry run by default. Completes past `player_season_stats` files from
   the box scores (`season_lines.py`) and republishes them, from the committed files; a season with `stat_source` is skipped.
+- `.github/workflows/pbp_rescore.yml`: by hand, dry run by default. Scores published play-by-play seasons again
+  (`wbb_model_03_wp_enrich.py --from-release`), no rebuild from raw, after a win probability change in sportsdataverse-py has
+  been pinned. It reads the plays, schedule and team box from the release, since a correction uploaded there may not be in the
+  tree, and refuses a season where anything but `RESCORED_COLS` would change. `pregame_home_prob` is sportsdataverse-py's
+  prior-blended projection, which reads last season from the release; seasons through 2008 keep the weekly ratings.
 
 ### Publish guard (`python/wbb_data_build/publish_guard.py`)
 
