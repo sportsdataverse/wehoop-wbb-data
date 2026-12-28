@@ -282,7 +282,8 @@ applied surface, not just the tree.
   `espn_womens_college_basketball_pbp`, in place, columns
   `home_win_prob`, `pregame_home_prob` and `wp_pace_prior`, by the enrichment
   stage — the pbp asset's only publisher. `wbb_data_build.publish.assert_wp_enriched`
-  refuses any pbp parquet missing the columns or below a 0.999 finite-rate
+  refuses any pbp parquet missing either probability column or below a 0.999
+  finite-rate
   floor (observed 1.0 on 2024–2026), asserted on the file about to upload.
 - **Pipeline:** `scripts/wbb_models.sh 03` → stage
   `python/wbb_model_03_wp_enrich.py -s <season> -e <season>`, wired at the
