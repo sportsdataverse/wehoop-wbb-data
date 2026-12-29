@@ -8,7 +8,7 @@
 | **Release tag** | [`espn_womens_college_basketball_shots`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_shots) |
 | **File stem** | `shots_{season}.{parquet,csv,rds}` |
 | **Seasons built** | 2004–2027 (24 seasons) |
-| **Last published** | 2026-12-28 (newest release asset) |
+| **Last published** | 2026-12-29 (newest release asset) |
 | **Tag created** | 2026-05-11 |
 | **Release assets** | 77 |
 
@@ -82,4 +82,4 @@
 | 2024 | 867,657 | 2026-07-29 10:43:08 UTC |
 | 2025 | 853,602 | 2026-12-22 08:40:50 UTC |
 | 2026 | 907,805 | 2026-11-03 15:16:35 UTC |
-| 2027 | 396,798 | 2026-12-28 17:51:57 UTC |
+| 2027 | 401,568 | 2026-12-29 12:58:20 UTC |
