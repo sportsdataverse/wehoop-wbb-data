@@ -190,15 +190,15 @@ def _gh_release_exists(tag: str, repo: str) -> bool:
 ASSET_LIMIT = 2 * 1024**3
 
 
-def _csv_asset(csv: Path) -> Path:
-    """``csv``, or a ``.csv.gz`` of it in a temp dir when GitHub would refuse the plain file.
+def _csv_asset(csv: Path, tmp: Path) -> Path:
+    """``csv``, or a ``.csv.gz`` of it in ``tmp`` when GitHub would refuse the plain file.
 
     The 2026 play-by-play is the first season over the limit (2.6 GB). The release then carries the
     ``.csv.gz`` in place of the ``.csv`` (owner's rule, 2026-12-12); no loader reads either.
     """
     if csv.stat().st_size < ASSET_LIMIT:
         return csv
-    gz = Path(tempfile.mkdtemp(prefix="wbb_publish_")) / f"{csv.name}.gz"
+    gz = tmp / f"{csv.name}.gz"
     # mtime=0: the same data gives the same bytes
     with (
         open(csv, "rb") as src,
@@ -214,23 +214,27 @@ def _csv_asset(csv: Path) -> Path:
     return gz
 
 
-def _dataset_files(spec: DatasetSpec, season: int, base: Path) -> list[Path]:
+def _dataset_files(spec: DatasetSpec, season: int, base: Path, tmp: Path) -> list[Path]:
+    """The season's assets; a csv the tree does not keep is written to ``tmp``."""
     root = build_io.dataset_dir(spec, base)
     pq = root / "parquet" / f"{spec.stem}_{season}.parquet"
     cands = [
         # .rds is wehoop::load_wbb_*'s ONLY read path -- publishing the parquet
         # without it silently freezes every downstream loader.
         root / "rds" / f"{spec.stem}_{season}.rds",
-        root / "csv" / f"{spec.stem}_{season}.csv",
     ]
-    files = [_csv_asset(f) if f.suffix == ".csv" else f for f in cands if f.exists()]
-    if not spec.write_tree_csv and pq.exists():
-        # Crosswalks commit no tree csv (their crosswalk/*.csv IS the
-        # manifest), but R's file_types = c("rds", "csv", "parquet") still
-        # ships a plain .csv asset -- generate it from the parquet.
-        tmp = Path(tempfile.mkdtemp(prefix="wbb_publish_")) / f"{spec.stem}_{season}.csv"
-        pl.read_parquet(pq).write_csv(tmp)
-        files.append(_csv_asset(tmp))
+    files = [f for f in cands if f.exists()]
+    csv = root / "csv" / f"{spec.stem}_{season}.csv"
+    if spec.write_tree_csv:
+        if csv.exists():
+            files.append(_csv_asset(csv, tmp))
+    elif pq.exists():
+        # No tree csv: the crosswalks' crosswalk/*.csv IS the manifest, and the pbp's
+        # are gigabytes nobody reads back. The release still carries a plain .csv (R's
+        # file_types = c("rds", "csv", "parquet")), generated from the parquet. One left
+        # in the tree by an older run is not looked at: it would be out of date.
+        pl.read_parquet(pq).write_csv(tmp / csv.name)
+        files.append(_csv_asset(tmp / csv.name, tmp))
     if spec.publish_manifest:
         # R's upload_wbb_manifest ships the manifest csv to the same release
         # tag; only the crosswalk scripts call it. Asset name == file name.
@@ -300,8 +304,6 @@ def publish_dataset(
             from wbb_data_build import publish
             publish.publish_dataset(REGISTRY["team_box"], 2025)
     """
-    run = runner or _gh
-    exists = exists_check or _gh_release_exists
     if spec.dataset == "pbp":
         # Before anything else (before the on-the-fly csv is even generated):
         # the pbp asset ships WP-enriched or not at all. Applies to dry runs
@@ -314,7 +316,27 @@ def publish_dataset(
             )
         rates = assert_wp_enriched(pq)
         log.info("%s %s: WP contract ok -- finite rates %s", spec.dataset, season, rates)
-    files = _dataset_files(spec, season, Path(base))
+    with tempfile.TemporaryDirectory(prefix="wbb_publish_") as tmp:
+        return _publish(
+            spec, season, Path(base), Path(tmp), repo, dry_run, runner, exists_check, published
+        )
+
+
+def _publish(
+    spec: DatasetSpec,
+    season: int,
+    base: Path,
+    tmp: Path,
+    repo: str,
+    dry_run: bool,
+    runner: Callable[[list[str]], None] | None,
+    exists_check: Callable[[str, str], bool] | None,
+    published: Callable[[str, str, str, Path], Path | None] | None,
+) -> dict:
+    """:func:`publish_dataset` once the pbp contract holds; ``tmp`` is deleted when it returns."""
+    run = runner or _gh
+    exists = exists_check or _gh_release_exists
+    files = _dataset_files(spec, season, base, tmp)
     if not files:
         log.warning("%s %s: no files to publish under %s", spec.dataset, season, base)
     if not dry_run and not exists(spec.tag, repo):
@@ -351,11 +373,11 @@ def publish_dataset(
             pq_asset,
             tag=spec.tag,
             repo=repo,
-            base=Path(base),
+            base=base,
             league="wbb",
             fetch=published,
-            files=_built_files(spec, season, Path(base)),
-            manifest=build_io.manifest_path(spec, Path(base)),
+            files=_built_files(spec, season, base),
+            manifest=build_io.manifest_path(spec, base),
         )
     count = 0
     for f in files:

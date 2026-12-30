@@ -195,14 +195,22 @@ def test_the_release_files_say_the_same(tree, shot_release, dataset, season):
     df = build_season(dataset, season, base=tree)
     spec = REGISTRY[dataset]
     calls = []
+    csvs = []
+
+    def upload(args):
+        calls.append(args)
+        if args[1] == "upload" and args[3].endswith(".csv"):  # written for the upload alone
+            csvs.append(pl.read_csv(args[3], schema_overrides=df.schema))
+
     out = publish.publish_dataset(
-        spec, season, base=tree, runner=calls.append, exists_check=lambda tag, repo: True
+        spec, season, base=tree, runner=upload, exists_check=lambda tag, repo: True
     )
     assert {Path(f).suffix for f in out["files"]} == {".parquet", ".rds", ".csv"}
     assert all(c[2] == spec.tag for c in calls if c[1] == "upload")
     files = {Path(f).suffix: Path(f) for f in out["files"]}
     assert_frame_equal(pl.read_parquet(files[".parquet"]), df)
-    assert_frame_equal(pl.read_csv(files[".csv"], schema_overrides=df.schema), df)
+    (csv,) = csvs
+    assert_frame_equal(csv, df)
 
 
 def test_the_derived_datasets_never_open_the_raw_repo():
