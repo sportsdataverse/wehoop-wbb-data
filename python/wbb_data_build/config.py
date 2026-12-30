@@ -37,7 +37,8 @@ class DatasetSpec:
             The three crosswalks share one ``wbb/crosswalk/`` dir (their R
             scripts hard-code it); the manifest FILE name still carries the
             dataset (``wbb_team_crosswalk_in_data_repo.csv``).
-        write_tree_csv: whether a local csv copy is committed at all. The
+        write_tree_csv: whether a local csv copy is kept at all. The pbp
+            keeps none (gigabytes nobody reads back). The
             three crosswalks write none -- the ``wbb/crosswalk/*.csv`` files
             are the MANIFESTS, not a tree copy of the data -- but the release
             asset csv is still built from the parquet at publish time
@@ -76,7 +77,8 @@ class DatasetSpec:
 
 
 REGISTRY: dict[str, DatasetSpec] = {
-    "pbp": DatasetSpec("pbp", "play_by_play", _T + "pbp", "pbp"),
+    # No csv in the tree: 4.3 GB there on the data server, 2.6 GB for 2026 alone.
+    "pbp": DatasetSpec("pbp", "play_by_play", _T + "pbp", "pbp", write_tree_csv=False),
     "schedules": DatasetSpec("schedules", "wbb_schedule", _T + "schedules", "schedules"),
     "shots": DatasetSpec("shots", "shots", _T + "shots", "shots"),
     "team_box": DatasetSpec("team_box", "team_box", _T + "team_boxscores", "team_box"),

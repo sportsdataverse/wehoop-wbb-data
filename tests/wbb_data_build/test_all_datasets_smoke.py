@@ -76,4 +76,5 @@ def test_each_dataset_builds(dataset, tmp_path):
     assert df.height > 0
     spec = REGISTRY[dataset]
     assert (tmp_path / spec.dataset / "parquet" / f"{spec.stem}_{season}.parquet").exists()
-    assert (tmp_path / spec.dataset / "csv" / f"{spec.stem}_{season}.csv").exists()
+    csv = tmp_path / spec.dataset / "csv" / f"{spec.stem}_{season}.csv"
+    assert csv.exists() == spec.write_tree_csv

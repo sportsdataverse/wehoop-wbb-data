@@ -329,6 +329,15 @@ def test_a_csv_over_the_asset_limit_goes_up_gzipped_and_the_parquet_last(tmp_pat
     # 2026's plain csv is 2.6 GB and GitHub refuses an asset of 2 GiB, so a rescore stopped half way.
     _write_tree(tmp_path)
     calls = _stub_gh(monkeypatch)
+    # a csv is written for the upload alone, so read it while it goes up
+    gz: dict[str, pl.DataFrame] = {}
+
+    def upload(args):
+        calls.append(args)
+        if args[1] == "upload" and args[3].endswith(".gz"):
+            gz[args[3]] = pl.read_csv(args[3])
+
+    monkeypatch.setattr(publish, "_gh", upload)
     monkeypatch.setattr(publish, "ASSET_LIMIT", 10)
     assert wp_enrich.enrich_and_publish(2025, base=tmp_path, compile=_compile)
     sent = [Path(c[3]) for c in calls if c[:2] == ["release", "upload"]]
@@ -339,5 +348,25 @@ def test_a_csv_over_the_asset_limit_goes_up_gzipped_and_the_parquet_last(tmp_pat
         "play_by_play_2025.rds",
     ]
     assert sent[-1].suffix == ".parquet"
-    gz = next(f for f in sent if f.suffix == ".gz")
-    assert pl.read_csv(gz).to_dicts() == pl.read_parquet(sent[-1]).to_dicts()
+    ((path, frame),) = gz.items()
+    assert frame.to_dicts() == pl.read_parquet(sent[-1]).to_dicts()
+    assert not Path(path).parent.exists()  # and nothing is left behind
+
+
+def test_the_pbp_csv_comes_from_the_parquet_and_is_not_kept(tmp_path, monkeypatch):
+    _write_tree(tmp_path)
+    assert not (tmp_path / "pbp" / "csv").exists()
+    # one an older run left in the tree is out of date: never sent
+    (tmp_path / "pbp" / "csv").mkdir()
+    (tmp_path / "pbp" / "csv" / "play_by_play_2025.csv").write_text("stale\n1\n")
+    _stub_gh(monkeypatch)
+    sent = {}
+
+    def upload(args):
+        if args[1] == "upload" and args[3].endswith(".csv"):
+            sent[Path(args[3]).name] = Path(args[3]).read_text()
+
+    monkeypatch.setattr(publish, "_gh", upload)
+    assert wp_enrich.enrich_and_publish(2025, base=tmp_path, compile=_compile)
+    frame = pl.read_parquet(tmp_path / "pbp" / "parquet" / "play_by_play_2025.parquet")
+    assert sent == {"play_by_play_2025.csv": frame.write_csv()}
