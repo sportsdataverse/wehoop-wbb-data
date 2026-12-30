@@ -85,4 +85,4 @@ These loaders are in the GitHub versions of wehoop and sportsdataverse; they rea
 | 2024 | 17,340 | 2026-12-27 10:27:16 UTC |
 | 2025 | 17,644 | 2026-12-27 10:28:25 UTC |
 | 2026 | 17,548 | 2026-12-22 10:19:03 UTC |
-| 2027 | 17,282 | 2026-12-30 12:32:31 UTC |
+| 2027 | 17,282 | 2026-12-30 14:48:10 UTC |
