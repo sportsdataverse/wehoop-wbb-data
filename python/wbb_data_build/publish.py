@@ -8,6 +8,7 @@ injectable for hermetic tests.
 from __future__ import annotations
 
 import gzip
+import hashlib
 import shutil
 import subprocess
 import tempfile
@@ -161,6 +162,40 @@ def assert_wp_enriched(
 
 def _gh(args: list[str]) -> None:
     subprocess.run(["gh", *args], check=True, stderr=subprocess.PIPE, text=True)
+
+
+def _release_digests(tag: str, repo: str) -> dict[str, str] | None:
+    """``{asset name: "sha256:<hex>"}`` for *tag* in ONE API call; ``None`` = no release.
+
+    The release object embeds every asset with a GitHub-computed ``digest``, so
+    one listing answers both "does the release exist" and "which assets
+    changed" -- the droplet shares one 5,000/h quota. Only a 404 counts as
+    absence; a rate limit / auth / network failure raises.
+    """
+    proc = subprocess.run(
+        [
+            "gh",
+            "api",
+            f"repos/{repo}/releases/tags/{tag}",
+            "--jq",
+            r'.assets[] | "\(.name)\t\(.digest)"',
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    if proc.returncode:
+        if "HTTP 404" in (proc.stderr or ""):
+            return None
+        raise RuntimeError(
+            f"gh api releases/tags/{tag} --repo {repo} failed: {proc.stderr.strip()}"
+        )
+    return dict(ln.split("\t", 1) for ln in proc.stdout.splitlines() if "\t" in ln)
+
+
+def _sha256(path: Path) -> str:
+    with open(path, "rb") as fh:
+        return "sha256:" + hashlib.file_digest(fh, "sha256").hexdigest()
 
 
 def _gh_release_exists(tag: str, repo: str) -> bool:
@@ -339,7 +374,19 @@ def _publish(
     files = _dataset_files(spec, season, base, tmp)
     if not files:
         log.warning("%s %s: no files to publish under %s", spec.dataset, season, base)
-    if not dry_run and not exists(spec.tag, repo):
+    verify = spec.dataset.endswith("_crosswalk") and not dry_run and exists_check is None
+    assets = [p for p in files if p.stem == f"{spec.stem}_{season}"]
+    if verify and {p.suffix for p in assets} != {".csv", ".parquet", ".rds"}:
+        raise RuntimeError(f"incomplete {spec.dataset} for {season}")
+    remote = _release_digests(spec.tag, repo) if verify else None
+    if verify:
+        files.sort(key=lambda f: f.suffix == ".parquet")
+        if remote and all(f.name in remote for f in files) and all(
+            (remote.get(p.name) or "").startswith("sha256:") if p.suffix == ".rds"
+            else remote.get(p.name) == _sha256(p) for p in assets
+        ):
+            return {"tag": spec.tag, "files": [str(f) for f in files], "uploaded": 0}
+    if not dry_run and (remote is None if verify else not exists(spec.tag, repo)):
         log.info("release %s missing on %s -- creating it", spec.tag, repo)
         try:
             run(
@@ -389,6 +436,11 @@ def _publish(
         run(["release", "upload", spec.tag, str(f), "--repo", repo, "--clobber"])
         count += 1
         log.info("uploaded %s -> %s (asset %d/%d)", f.name, spec.tag, count, len(files))
+    if verify:
+        confirmed = _release_digests(spec.tag, repo) or {}
+        failed = [p.name for p in assets if confirmed.get(p.name) != _sha256(p)]
+        if failed:
+            raise RuntimeError(f"unverified release assets {failed}, retry season {season}")
     if count:
         _stamp(spec.tag, run, repo)
     return {"tag": spec.tag, "files": [str(f) for f in files], "uploaded": count}
