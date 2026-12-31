@@ -1,238 +1,238 @@
 From https://github.com/sportsdataverse/wehoop-wbb-data
  * branch            main       -> FETCH_HEAD
 ::group::wbb_data_build pbp 2027
-2026-12-31 14:18:59 [INFO] wbb_data_build: pbp 2027: per-game build starting -- 2758 games (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
-2026-12-31 14:23:43 [INFO] wbb_data_build: pbp 2027: 250/2758 games collected
-2026-12-31 14:23:43 [INFO] wbb_data_build: pbp 2027: 500/2758 games collected
-2026-12-31 14:23:43 [INFO] wbb_data_build: pbp 2027: 750/2758 games collected
-2026-12-31 14:23:43 [INFO] wbb_data_build: pbp 2027: 1000/2758 games collected
-2026-12-31 14:23:43 [INFO] wbb_data_build: pbp 2027: 1250/2758 games collected
-2026-12-31 14:23:43 [INFO] wbb_data_build: pbp 2027: 1500/2758 games collected
-2026-12-31 14:23:43 [INFO] wbb_data_build: pbp 2027: 1750/2758 games collected
-2026-12-31 14:23:43 [INFO] wbb_data_build: pbp 2027: 2000/2758 games collected
-2026-12-31 14:23:43 [INFO] wbb_data_build: pbp 2027: 2250/2758 games collected
-2026-12-31 14:23:43 [INFO] wbb_data_build: pbp 2027: 2500/2758 games collected
-2026-12-31 14:23:43 [INFO] wbb_data_build: pbp 2027: 2750/2758 games collected
-2026-12-31 14:27:01 [INFO] wbb_data_build: wrote wbb/pbp/parquet/play_by_play_2027.parquet (43.4MB) + play_by_play_2027.rds (59.5MB), 1319224 rows x 170 cols; manifest wbb_pbp_in_data_repo.csv upserted
-2026-12-31 14:27:01 [INFO] wbb_data_build: pbp 2027: done -- 1319224 rows from 2749/2758 games in 482.5s
-2026-12-31 14:27:01 [INFO] wbb_data_build: pbp 2027: season complete -- 1319224 rows
+2026-12-31 15:10:37 [INFO] wbb_data_build: pbp 2027: per-game build starting -- 2758 games (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
+2026-12-31 15:16:02 [INFO] wbb_data_build: pbp 2027: 250/2758 games collected
+2026-12-31 15:16:02 [INFO] wbb_data_build: pbp 2027: 500/2758 games collected
+2026-12-31 15:16:02 [INFO] wbb_data_build: pbp 2027: 750/2758 games collected
+2026-12-31 15:16:02 [INFO] wbb_data_build: pbp 2027: 1000/2758 games collected
+2026-12-31 15:16:02 [INFO] wbb_data_build: pbp 2027: 1250/2758 games collected
+2026-12-31 15:16:02 [INFO] wbb_data_build: pbp 2027: 1500/2758 games collected
+2026-12-31 15:16:02 [INFO] wbb_data_build: pbp 2027: 1750/2758 games collected
+2026-12-31 15:16:02 [INFO] wbb_data_build: pbp 2027: 2000/2758 games collected
+2026-12-31 15:16:02 [INFO] wbb_data_build: pbp 2027: 2250/2758 games collected
+2026-12-31 15:16:02 [INFO] wbb_data_build: pbp 2027: 2500/2758 games collected
+2026-12-31 15:16:02 [INFO] wbb_data_build: pbp 2027: 2750/2758 games collected
+2026-12-31 15:20:10 [INFO] wbb_data_build: wrote wbb/pbp/parquet/play_by_play_2027.parquet (43.4MB) + play_by_play_2027.rds (59.5MB), 1319224 rows x 170 cols; manifest wbb_pbp_in_data_repo.csv upserted
+2026-12-31 15:20:10 [INFO] wbb_data_build: pbp 2027: done -- 1319224 rows from 2749/2758 games in 573.1s
+2026-12-31 15:20:10 [INFO] wbb_data_build: pbp 2027: season complete -- 1319224 rows
 ::endgroup::
 ::group::wbb_data_build team_box 2027
-2026-12-31 14:27:04 [INFO] wbb_data_build: team_box 2027: per-game build starting -- 2758 games (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
-2026-12-31 14:27:25 [INFO] wbb_data_build: team_box 2027: 250/2758 games collected
-2026-12-31 14:27:25 [INFO] wbb_data_build: team_box 2027: 500/2758 games collected
-2026-12-31 14:27:25 [INFO] wbb_data_build: team_box 2027: 750/2758 games collected
-2026-12-31 14:27:25 [INFO] wbb_data_build: team_box 2027: 1000/2758 games collected
-2026-12-31 14:27:25 [INFO] wbb_data_build: team_box 2027: 1250/2758 games collected
-2026-12-31 14:27:25 [INFO] wbb_data_build: team_box 2027: 1500/2758 games collected
-2026-12-31 14:27:25 [INFO] wbb_data_build: team_box 2027: 1750/2758 games collected
-2026-12-31 14:27:25 [INFO] wbb_data_build: team_box 2027: 2000/2758 games collected
-2026-12-31 14:27:25 [INFO] wbb_data_build: team_box 2027: 2250/2758 games collected
-2026-12-31 14:27:25 [INFO] wbb_data_build: team_box 2027: 2500/2758 games collected
-2026-12-31 14:27:25 [INFO] wbb_data_build: team_box 2027: 2750/2758 games collected
-2026-12-31 14:27:26 [WARNING] wbb_data_build: team_box: 9 game(s) not in the built pbp; their second-chance columns are null
-2026-12-31 14:28:05 [INFO] wbb_data_build: wrote wbb/team_box/parquet/team_box_2027.parquet (456.8KB) + team_box_2027.rds (603.0KB) + team_box_2027.csv (3.1MB), 5516 rows x 87 cols; manifest wbb_team_box_in_data_repo.csv upserted
-2026-12-31 14:28:06 [INFO] wbb_data_build: team_box 2027: publish guard ok
-2026-12-31 14:28:06 [INFO] wbb_data_build: uploading team_box_2027.rds (603.0KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_team_boxscores
-2026-12-31 14:28:07 [INFO] wbb_data_build: uploaded team_box_2027.rds -> espn_womens_college_basketball_team_boxscores (asset 1/3)
-2026-12-31 14:28:07 [INFO] wbb_data_build: uploading team_box_2027.csv (3.1MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_team_boxscores
-2026-12-31 14:28:10 [INFO] wbb_data_build: uploaded team_box_2027.csv -> espn_womens_college_basketball_team_boxscores (asset 2/3)
-2026-12-31 14:28:10 [INFO] wbb_data_build: uploading team_box_2027.parquet (456.8KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_team_boxscores
-2026-12-31 14:28:11 [INFO] wbb_data_build: uploaded team_box_2027.parquet -> espn_womens_college_basketball_team_boxscores (asset 3/3)
-2026-12-31 14:28:18 [INFO] wbb_data_build: stamped espn_womens_college_basketball_team_boxscores with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:28:18 [INFO] wbb_data_build: team_box 2027: done -- 5516 rows from 2758/2758 games in 73.5s
-2026-12-31 14:28:18 [INFO] wbb_data_build: team_box 2027: season complete -- 5516 rows
-2026-12-31 14:28:18 [INFO] wbb_data_build: espn_womens_college_basketball_team_boxscores: release seasons are contiguous
+2026-12-31 15:20:13 [INFO] wbb_data_build: team_box 2027: per-game build starting -- 2758 games (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
+2026-12-31 15:20:36 [INFO] wbb_data_build: team_box 2027: 250/2758 games collected
+2026-12-31 15:20:36 [INFO] wbb_data_build: team_box 2027: 500/2758 games collected
+2026-12-31 15:20:36 [INFO] wbb_data_build: team_box 2027: 750/2758 games collected
+2026-12-31 15:20:36 [INFO] wbb_data_build: team_box 2027: 1000/2758 games collected
+2026-12-31 15:20:36 [INFO] wbb_data_build: team_box 2027: 1250/2758 games collected
+2026-12-31 15:20:36 [INFO] wbb_data_build: team_box 2027: 1500/2758 games collected
+2026-12-31 15:20:36 [INFO] wbb_data_build: team_box 2027: 1750/2758 games collected
+2026-12-31 15:20:36 [INFO] wbb_data_build: team_box 2027: 2000/2758 games collected
+2026-12-31 15:20:36 [INFO] wbb_data_build: team_box 2027: 2250/2758 games collected
+2026-12-31 15:20:36 [INFO] wbb_data_build: team_box 2027: 2500/2758 games collected
+2026-12-31 15:20:36 [INFO] wbb_data_build: team_box 2027: 2750/2758 games collected
+2026-12-31 15:20:37 [WARNING] wbb_data_build: team_box: 9 game(s) not in the built pbp; their second-chance columns are null
+2026-12-31 15:21:26 [INFO] wbb_data_build: wrote wbb/team_box/parquet/team_box_2027.parquet (456.8KB) + team_box_2027.rds (603.0KB) + team_box_2027.csv (3.1MB), 5516 rows x 87 cols; manifest wbb_team_box_in_data_repo.csv upserted
+2026-12-31 15:21:27 [INFO] wbb_data_build: team_box 2027: publish guard ok
+2026-12-31 15:21:27 [INFO] wbb_data_build: uploading team_box_2027.rds (603.0KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_team_boxscores
+2026-12-31 15:21:30 [INFO] wbb_data_build: uploaded team_box_2027.rds -> espn_womens_college_basketball_team_boxscores (asset 1/3)
+2026-12-31 15:21:30 [INFO] wbb_data_build: uploading team_box_2027.csv (3.1MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_team_boxscores
+2026-12-31 15:21:32 [INFO] wbb_data_build: uploaded team_box_2027.csv -> espn_womens_college_basketball_team_boxscores (asset 2/3)
+2026-12-31 15:21:32 [INFO] wbb_data_build: uploading team_box_2027.parquet (456.8KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_team_boxscores
+2026-12-31 15:21:34 [INFO] wbb_data_build: uploaded team_box_2027.parquet -> espn_womens_college_basketball_team_boxscores (asset 3/3)
+2026-12-31 15:21:41 [INFO] wbb_data_build: stamped espn_womens_college_basketball_team_boxscores with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:21:41 [INFO] wbb_data_build: team_box 2027: done -- 5516 rows from 2758/2758 games in 88.4s
+2026-12-31 15:21:42 [INFO] wbb_data_build: team_box 2027: season complete -- 5516 rows
+2026-12-31 15:21:42 [INFO] wbb_data_build: espn_womens_college_basketball_team_boxscores: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build player_box 2027
-2026-12-31 14:28:20 [INFO] wbb_data_build: player_box 2027: per-game build starting -- 2758 games (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
-2026-12-31 14:28:44 [INFO] wbb_data_build: player_box 2027: 250/2758 games collected
-2026-12-31 14:28:44 [INFO] wbb_data_build: player_box 2027: 500/2758 games collected
-2026-12-31 14:28:44 [INFO] wbb_data_build: player_box 2027: 750/2758 games collected
-2026-12-31 14:28:44 [INFO] wbb_data_build: player_box 2027: 1000/2758 games collected
-2026-12-31 14:28:44 [INFO] wbb_data_build: player_box 2027: 1250/2758 games collected
-2026-12-31 14:28:44 [INFO] wbb_data_build: player_box 2027: 1500/2758 games collected
-2026-12-31 14:28:44 [INFO] wbb_data_build: player_box 2027: 1750/2758 games collected
-2026-12-31 14:28:44 [INFO] wbb_data_build: player_box 2027: 2000/2758 games collected
-2026-12-31 14:28:44 [INFO] wbb_data_build: player_box 2027: 2250/2758 games collected
-2026-12-31 14:28:44 [INFO] wbb_data_build: player_box 2027: 2500/2758 games collected
-2026-12-31 14:28:44 [INFO] wbb_data_build: player_box 2027: 2750/2758 games collected
-2026-12-31 14:28:45 [WARNING] wbb_data_build: player_box: 9 game(s) not in the built pbp; their second-chance columns are null
-2026-12-31 14:29:30 [INFO] wbb_data_build: wrote wbb/player_box/parquet/player_box_2027.parquet (1.5MB) + player_box_2027.rds (3.0MB) + player_box_2027.csv (40.0MB), 76906 rows x 66 cols; manifest wbb_player_box_in_data_repo.csv upserted
-2026-12-31 14:29:31 [INFO] wbb_data_build: player_box 2027: publish guard ok
-2026-12-31 14:29:31 [INFO] wbb_data_build: uploading player_box_2027.rds (3.0MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_boxscores
-2026-12-31 14:29:34 [INFO] wbb_data_build: uploaded player_box_2027.rds -> espn_womens_college_basketball_player_boxscores (asset 1/3)
-2026-12-31 14:29:34 [INFO] wbb_data_build: uploading player_box_2027.csv (40.0MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_boxscores
-2026-12-31 14:29:53 [INFO] wbb_data_build: uploaded player_box_2027.csv -> espn_womens_college_basketball_player_boxscores (asset 2/3)
-2026-12-31 14:29:53 [INFO] wbb_data_build: uploading player_box_2027.parquet (1.5MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_boxscores
-2026-12-31 14:29:55 [INFO] wbb_data_build: uploaded player_box_2027.parquet -> espn_womens_college_basketball_player_boxscores (asset 3/3)
-2026-12-31 14:30:02 [INFO] wbb_data_build: stamped espn_womens_college_basketball_player_boxscores with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:30:02 [INFO] wbb_data_build: player_box 2027: done -- 76906 rows from 2758/2758 games in 101.3s
-2026-12-31 14:30:02 [INFO] wbb_data_build: player_box 2027: season complete -- 76906 rows
-2026-12-31 14:30:02 [INFO] wbb_data_build: espn_womens_college_basketball_player_boxscores: release seasons are contiguous
+2026-12-31 15:21:45 [INFO] wbb_data_build: player_box 2027: per-game build starting -- 2758 games (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
+2026-12-31 15:22:10 [INFO] wbb_data_build: player_box 2027: 250/2758 games collected
+2026-12-31 15:22:10 [INFO] wbb_data_build: player_box 2027: 500/2758 games collected
+2026-12-31 15:22:10 [INFO] wbb_data_build: player_box 2027: 750/2758 games collected
+2026-12-31 15:22:10 [INFO] wbb_data_build: player_box 2027: 1000/2758 games collected
+2026-12-31 15:22:10 [INFO] wbb_data_build: player_box 2027: 1250/2758 games collected
+2026-12-31 15:22:10 [INFO] wbb_data_build: player_box 2027: 1500/2758 games collected
+2026-12-31 15:22:10 [INFO] wbb_data_build: player_box 2027: 1750/2758 games collected
+2026-12-31 15:22:10 [INFO] wbb_data_build: player_box 2027: 2000/2758 games collected
+2026-12-31 15:22:10 [INFO] wbb_data_build: player_box 2027: 2250/2758 games collected
+2026-12-31 15:22:10 [INFO] wbb_data_build: player_box 2027: 2500/2758 games collected
+2026-12-31 15:22:10 [INFO] wbb_data_build: player_box 2027: 2750/2758 games collected
+2026-12-31 15:22:11 [WARNING] wbb_data_build: player_box: 9 game(s) not in the built pbp; their second-chance columns are null
+2026-12-31 15:23:08 [INFO] wbb_data_build: wrote wbb/player_box/parquet/player_box_2027.parquet (1.5MB) + player_box_2027.rds (3.0MB) + player_box_2027.csv (40.0MB), 76906 rows x 66 cols; manifest wbb_player_box_in_data_repo.csv upserted
+2026-12-31 15:23:09 [INFO] wbb_data_build: player_box 2027: publish guard ok
+2026-12-31 15:23:09 [INFO] wbb_data_build: uploading player_box_2027.rds (3.0MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_boxscores
+2026-12-31 15:23:11 [INFO] wbb_data_build: uploaded player_box_2027.rds -> espn_womens_college_basketball_player_boxscores (asset 1/3)
+2026-12-31 15:23:11 [INFO] wbb_data_build: uploading player_box_2027.csv (40.0MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_boxscores
+2026-12-31 15:23:28 [INFO] wbb_data_build: uploaded player_box_2027.csv -> espn_womens_college_basketball_player_boxscores (asset 2/3)
+2026-12-31 15:23:28 [INFO] wbb_data_build: uploading player_box_2027.parquet (1.5MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_boxscores
+2026-12-31 15:23:30 [INFO] wbb_data_build: uploaded player_box_2027.parquet -> espn_womens_college_basketball_player_boxscores (asset 3/3)
+2026-12-31 15:23:37 [INFO] wbb_data_build: stamped espn_womens_college_basketball_player_boxscores with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:23:37 [INFO] wbb_data_build: player_box 2027: done -- 76906 rows from 2758/2758 games in 112.4s
+2026-12-31 15:23:37 [INFO] wbb_data_build: player_box 2027: season complete -- 76906 rows
+2026-12-31 15:23:37 [INFO] wbb_data_build: espn_womens_college_basketball_player_boxscores: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build player_core 2027
-2026-12-31 14:30:04 [INFO] wbb_data_build: player_core 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
-2026-12-31 14:31:23 [INFO] wbb_data_build: wrote wbb/player_core/parquet/player_core_2027.parquet (631.2KB) + player_core_2027.rds (748.2KB) + player_core_2027.csv (2.6MB), 9845 rows x 36 cols; manifest wbb_player_core_in_data_repo.csv upserted
-2026-12-31 14:31:24 [INFO] wbb_data_build: player_core 2027: publish guard ok
-2026-12-31 14:31:24 [INFO] wbb_data_build: uploading player_core_2027.rds (748.2KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_core
-2026-12-31 14:31:26 [INFO] wbb_data_build: uploaded player_core_2027.rds -> espn_womens_college_basketball_player_core (asset 1/3)
-2026-12-31 14:31:26 [INFO] wbb_data_build: uploading player_core_2027.csv (2.6MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_core
-2026-12-31 14:31:33 [INFO] wbb_data_build: uploaded player_core_2027.csv -> espn_womens_college_basketball_player_core (asset 2/3)
-2026-12-31 14:31:33 [INFO] wbb_data_build: uploading player_core_2027.parquet (631.2KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_core
-2026-12-31 14:31:35 [INFO] wbb_data_build: uploaded player_core_2027.parquet -> espn_womens_college_basketball_player_core (asset 3/3)
-2026-12-31 14:31:42 [INFO] wbb_data_build: stamped espn_womens_college_basketball_player_core with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:31:42 [INFO] wbb_data_build: player_core 2027: done -- 9845 rows in 97.4s
-2026-12-31 14:31:42 [INFO] wbb_data_build: player_core 2027: season complete -- 9845 rows
-2026-12-31 14:31:42 [INFO] wbb_data_build: espn_womens_college_basketball_player_core: release seasons are contiguous
+2026-12-31 15:23:40 [INFO] wbb_data_build: player_core 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
+2026-12-31 15:25:03 [INFO] wbb_data_build: wrote wbb/player_core/parquet/player_core_2027.parquet (631.2KB) + player_core_2027.rds (748.2KB) + player_core_2027.csv (2.6MB), 9845 rows x 36 cols; manifest wbb_player_core_in_data_repo.csv upserted
+2026-12-31 15:25:04 [INFO] wbb_data_build: player_core 2027: publish guard ok
+2026-12-31 15:25:04 [INFO] wbb_data_build: uploading player_core_2027.rds (748.2KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_core
+2026-12-31 15:25:05 [INFO] wbb_data_build: uploaded player_core_2027.rds -> espn_womens_college_basketball_player_core (asset 1/3)
+2026-12-31 15:25:05 [INFO] wbb_data_build: uploading player_core_2027.csv (2.6MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_core
+2026-12-31 15:25:07 [INFO] wbb_data_build: uploaded player_core_2027.csv -> espn_womens_college_basketball_player_core (asset 2/3)
+2026-12-31 15:25:07 [INFO] wbb_data_build: uploading player_core_2027.parquet (631.2KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_core
+2026-12-31 15:25:09 [INFO] wbb_data_build: uploaded player_core_2027.parquet -> espn_womens_college_basketball_player_core (asset 3/3)
+2026-12-31 15:25:15 [INFO] wbb_data_build: stamped espn_womens_college_basketball_player_core with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:25:15 [INFO] wbb_data_build: player_core 2027: done -- 9845 rows in 95.2s
+2026-12-31 15:25:15 [INFO] wbb_data_build: player_core 2027: season complete -- 9845 rows
+2026-12-31 15:25:15 [INFO] wbb_data_build: espn_womens_college_basketball_player_core: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build schedules 2027
-2026-12-31 14:31:44 [INFO] wbb_data_build: schedules 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
-2026-12-31 14:31:49 [INFO] wbb_data_build: wrote wbb/schedules/parquet/wbb_schedule_2027.parquet (837.7KB) + wbb_schedule_2027.rds (1.2MB) + wbb_schedule_2027.csv (20.5MB), 5885 rows x 97 cols; manifest wbb_schedules_in_data_repo.csv upserted
-2026-12-31 14:31:50 [INFO] wbb_data_build: schedules 2027: publish guard ok
-2026-12-31 14:31:50 [INFO] wbb_data_build: uploading wbb_schedule_2027.rds (1.2MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_schedules
-2026-12-31 14:31:52 [INFO] wbb_data_build: uploaded wbb_schedule_2027.rds -> espn_womens_college_basketball_schedules (asset 1/3)
-2026-12-31 14:31:52 [INFO] wbb_data_build: uploading wbb_schedule_2027.csv (20.5MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_schedules
-2026-12-31 14:31:55 [INFO] wbb_data_build: uploaded wbb_schedule_2027.csv -> espn_womens_college_basketball_schedules (asset 2/3)
-2026-12-31 14:31:55 [INFO] wbb_data_build: uploading wbb_schedule_2027.parquet (837.7KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_schedules
-2026-12-31 14:31:58 [INFO] wbb_data_build: uploaded wbb_schedule_2027.parquet -> espn_womens_college_basketball_schedules (asset 3/3)
-2026-12-31 14:32:04 [INFO] wbb_data_build: stamped espn_womens_college_basketball_schedules with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:32:04 [INFO] wbb_data_build: schedules 2027: done -- 5885 rows in 19.7s
-2026-12-31 14:32:04 [INFO] wbb_data_build: schedules 2027: season complete -- 5885 rows
-2026-12-31 14:32:04 [INFO] wbb_data_build: espn_womens_college_basketball_schedules: release seasons are contiguous
+2026-12-31 15:25:18 [INFO] wbb_data_build: schedules 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
+2026-12-31 15:25:24 [INFO] wbb_data_build: wrote wbb/schedules/parquet/wbb_schedule_2027.parquet (837.7KB) + wbb_schedule_2027.rds (1.2MB) + wbb_schedule_2027.csv (20.5MB), 5885 rows x 97 cols; manifest wbb_schedules_in_data_repo.csv upserted
+2026-12-31 15:25:25 [INFO] wbb_data_build: schedules 2027: publish guard ok
+2026-12-31 15:25:25 [INFO] wbb_data_build: uploading wbb_schedule_2027.rds (1.2MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_schedules
+2026-12-31 15:25:27 [INFO] wbb_data_build: uploaded wbb_schedule_2027.rds -> espn_womens_college_basketball_schedules (asset 1/3)
+2026-12-31 15:25:27 [INFO] wbb_data_build: uploading wbb_schedule_2027.csv (20.5MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_schedules
+2026-12-31 15:25:43 [INFO] wbb_data_build: uploaded wbb_schedule_2027.csv -> espn_womens_college_basketball_schedules (asset 2/3)
+2026-12-31 15:25:43 [INFO] wbb_data_build: uploading wbb_schedule_2027.parquet (837.7KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_schedules
+2026-12-31 15:25:45 [INFO] wbb_data_build: uploaded wbb_schedule_2027.parquet -> espn_womens_college_basketball_schedules (asset 3/3)
+2026-12-31 15:25:53 [INFO] wbb_data_build: stamped espn_womens_college_basketball_schedules with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:25:53 [INFO] wbb_data_build: schedules 2027: done -- 5885 rows in 35.2s
+2026-12-31 15:25:53 [INFO] wbb_data_build: schedules 2027: season complete -- 5885 rows
+2026-12-31 15:25:54 [INFO] wbb_data_build: espn_womens_college_basketball_schedules: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build shots 2027
-2026-12-31 14:32:06 [INFO] wbb_data_build: shots 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
-2026-12-31 14:32:25 [INFO] wbb_data_build: wrote wbb/shots/parquet/shots_2027.parquet (4.4MB) + shots_2027.rds (5.6MB) + shots_2027.csv (48.5MB), 416978 rows x 20 cols; manifest wbb_shots_in_data_repo.csv upserted
-2026-12-31 14:32:26 [INFO] wbb_data_build: shots 2027: publish guard ok
-2026-12-31 14:32:26 [INFO] wbb_data_build: uploading shots_2027.rds (5.6MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_shots
-2026-12-31 14:32:28 [INFO] wbb_data_build: uploaded shots_2027.rds -> espn_womens_college_basketball_shots (asset 1/3)
-2026-12-31 14:32:28 [INFO] wbb_data_build: uploading shots_2027.csv (48.5MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_shots
-2026-12-31 14:32:32 [INFO] wbb_data_build: uploaded shots_2027.csv -> espn_womens_college_basketball_shots (asset 2/3)
-2026-12-31 14:32:32 [INFO] wbb_data_build: uploading shots_2027.parquet (4.4MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_shots
-2026-12-31 14:32:34 [INFO] wbb_data_build: uploaded shots_2027.parquet -> espn_womens_college_basketball_shots (asset 3/3)
-2026-12-31 14:32:40 [INFO] wbb_data_build: stamped espn_womens_college_basketball_shots with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:32:40 [INFO] wbb_data_build: shots 2027: done -- 416978 rows in 33.8s
-2026-12-31 14:32:40 [INFO] wbb_data_build: shots 2027: season complete -- 416978 rows
-2026-12-31 14:32:40 [INFO] wbb_data_build: espn_womens_college_basketball_shots: release seasons are contiguous
+2026-12-31 15:25:56 [INFO] wbb_data_build: shots 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
+2026-12-31 15:26:20 [INFO] wbb_data_build: wrote wbb/shots/parquet/shots_2027.parquet (4.4MB) + shots_2027.rds (5.6MB) + shots_2027.csv (48.5MB), 416978 rows x 20 cols; manifest wbb_shots_in_data_repo.csv upserted
+2026-12-31 15:26:22 [INFO] wbb_data_build: shots 2027: publish guard ok
+2026-12-31 15:26:22 [INFO] wbb_data_build: uploading shots_2027.rds (5.6MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_shots
+2026-12-31 15:26:24 [INFO] wbb_data_build: uploaded shots_2027.rds -> espn_womens_college_basketball_shots (asset 1/3)
+2026-12-31 15:26:24 [INFO] wbb_data_build: uploading shots_2027.csv (48.5MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_shots
+2026-12-31 15:26:38 [INFO] wbb_data_build: uploaded shots_2027.csv -> espn_womens_college_basketball_shots (asset 2/3)
+2026-12-31 15:26:38 [INFO] wbb_data_build: uploading shots_2027.parquet (4.4MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_shots
+2026-12-31 15:26:40 [INFO] wbb_data_build: uploaded shots_2027.parquet -> espn_womens_college_basketball_shots (asset 3/3)
+2026-12-31 15:26:48 [INFO] wbb_data_build: stamped espn_womens_college_basketball_shots with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:26:48 [INFO] wbb_data_build: shots 2027: done -- 416978 rows in 51.6s
+2026-12-31 15:26:48 [INFO] wbb_data_build: shots 2027: season complete -- 416978 rows
+2026-12-31 15:26:48 [INFO] wbb_data_build: espn_womens_college_basketball_shots: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build rosters 2027
-2026-12-31 14:32:43 [INFO] wbb_data_build: rosters 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
-2026-12-31 14:32:49 [INFO] wbb_data_build: wrote wbb/rosters/parquet/rosters_2027.parquet (762.6KB) + rosters_2027.rds (873.6KB) + rosters_2027.csv (3.9MB), 10018 rows x 36 cols; manifest wbb_rosters_in_data_repo.csv upserted
-2026-12-31 14:32:50 [INFO] wbb_data_build: rosters 2027: publish guard ok
-2026-12-31 14:32:50 [INFO] wbb_data_build: uploading rosters_2027.rds (873.6KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rosters
-2026-12-31 14:32:52 [INFO] wbb_data_build: uploaded rosters_2027.rds -> espn_womens_college_basketball_rosters (asset 1/3)
-2026-12-31 14:32:52 [INFO] wbb_data_build: uploading rosters_2027.csv (3.9MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rosters
-2026-12-31 14:32:54 [INFO] wbb_data_build: uploaded rosters_2027.csv -> espn_womens_college_basketball_rosters (asset 2/3)
-2026-12-31 14:32:54 [INFO] wbb_data_build: uploading rosters_2027.parquet (762.6KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rosters
-2026-12-31 14:32:56 [INFO] wbb_data_build: uploaded rosters_2027.parquet -> espn_womens_college_basketball_rosters (asset 3/3)
-2026-12-31 14:33:02 [INFO] wbb_data_build: stamped espn_womens_college_basketball_rosters with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:33:02 [INFO] wbb_data_build: rosters 2027: done -- 10018 rows in 19.4s
-2026-12-31 14:33:02 [INFO] wbb_data_build: rosters 2027: season complete -- 10018 rows
-2026-12-31 14:33:02 [INFO] wbb_data_build: espn_womens_college_basketball_rosters: release seasons are contiguous
+2026-12-31 15:26:51 [INFO] wbb_data_build: rosters 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
+2026-12-31 15:26:59 [INFO] wbb_data_build: wrote wbb/rosters/parquet/rosters_2027.parquet (762.6KB) + rosters_2027.rds (873.6KB) + rosters_2027.csv (3.9MB), 10018 rows x 36 cols; manifest wbb_rosters_in_data_repo.csv upserted
+2026-12-31 15:27:00 [INFO] wbb_data_build: rosters 2027: publish guard ok
+2026-12-31 15:27:00 [INFO] wbb_data_build: uploading rosters_2027.rds (873.6KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rosters
+2026-12-31 15:27:02 [INFO] wbb_data_build: uploaded rosters_2027.rds -> espn_womens_college_basketball_rosters (asset 1/3)
+2026-12-31 15:27:02 [INFO] wbb_data_build: uploading rosters_2027.csv (3.9MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rosters
+2026-12-31 15:27:04 [INFO] wbb_data_build: uploaded rosters_2027.csv -> espn_womens_college_basketball_rosters (asset 2/3)
+2026-12-31 15:27:04 [INFO] wbb_data_build: uploading rosters_2027.parquet (762.6KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rosters
+2026-12-31 15:27:06 [INFO] wbb_data_build: uploaded rosters_2027.parquet -> espn_womens_college_basketball_rosters (asset 3/3)
+2026-12-31 15:27:13 [INFO] wbb_data_build: stamped espn_womens_college_basketball_rosters with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:27:13 [INFO] wbb_data_build: rosters 2027: done -- 10018 rows in 22.1s
+2026-12-31 15:27:13 [INFO] wbb_data_build: rosters 2027: season complete -- 10018 rows
+2026-12-31 15:27:13 [INFO] wbb_data_build: espn_womens_college_basketball_rosters: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build player_season_stats 2027
-2026-12-31 14:33:04 [INFO] wbb_data_build: player_season_stats 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
-2026-12-31 14:34:09 [INFO] wbb_data_build: wrote wbb/player_season_stats/parquet/player_season_stats_2027.parquet (984.9KB) + player_season_stats_2027.rds (1.9MB) + player_season_stats_2027.csv (91.0MB), 459741 rows x 17 cols; manifest wbb_player_season_stats_in_data_repo.csv upserted
-2026-12-31 14:34:10 [INFO] wbb_data_build: player_season_stats 2027: publish guard ok
-2026-12-31 14:34:10 [INFO] wbb_data_build: uploading player_season_stats_2027.rds (1.9MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_season_stats
-2026-12-31 14:34:12 [INFO] wbb_data_build: uploaded player_season_stats_2027.rds -> espn_womens_college_basketball_player_season_stats (asset 1/3)
-2026-12-31 14:34:12 [INFO] wbb_data_build: uploading player_season_stats_2027.csv (91.0MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_season_stats
-2026-12-31 14:34:16 [INFO] wbb_data_build: uploaded player_season_stats_2027.csv -> espn_womens_college_basketball_player_season_stats (asset 2/3)
-2026-12-31 14:34:16 [INFO] wbb_data_build: uploading player_season_stats_2027.parquet (984.9KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_season_stats
-2026-12-31 14:34:18 [INFO] wbb_data_build: uploaded player_season_stats_2027.parquet -> espn_womens_college_basketball_player_season_stats (asset 3/3)
-2026-12-31 14:34:25 [INFO] wbb_data_build: stamped espn_womens_college_basketball_player_season_stats with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:34:25 [INFO] wbb_data_build: player_season_stats 2027: done -- 459741 rows in 80.5s
-2026-12-31 14:34:25 [INFO] wbb_data_build: player_season_stats 2027: season complete -- 459741 rows
-2026-12-31 14:34:25 [INFO] wbb_data_build: espn_womens_college_basketball_player_season_stats: release seasons are contiguous
+2026-12-31 15:27:16 [INFO] wbb_data_build: player_season_stats 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
+2026-12-31 15:28:38 [INFO] wbb_data_build: wrote wbb/player_season_stats/parquet/player_season_stats_2027.parquet (984.9KB) + player_season_stats_2027.rds (1.9MB) + player_season_stats_2027.csv (91.0MB), 459741 rows x 17 cols; manifest wbb_player_season_stats_in_data_repo.csv upserted
+2026-12-31 15:28:39 [INFO] wbb_data_build: player_season_stats 2027: publish guard ok
+2026-12-31 15:28:39 [INFO] wbb_data_build: uploading player_season_stats_2027.rds (1.9MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_season_stats
+2026-12-31 15:28:41 [INFO] wbb_data_build: uploaded player_season_stats_2027.rds -> espn_womens_college_basketball_player_season_stats (asset 1/3)
+2026-12-31 15:28:41 [INFO] wbb_data_build: uploading player_season_stats_2027.csv (91.0MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_season_stats
+2026-12-31 15:28:47 [INFO] wbb_data_build: uploaded player_season_stats_2027.csv -> espn_womens_college_basketball_player_season_stats (asset 2/3)
+2026-12-31 15:28:47 [INFO] wbb_data_build: uploading player_season_stats_2027.parquet (984.9KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_player_season_stats
+2026-12-31 15:28:48 [INFO] wbb_data_build: uploaded player_season_stats_2027.parquet -> espn_womens_college_basketball_player_season_stats (asset 3/3)
+2026-12-31 15:28:55 [INFO] wbb_data_build: stamped espn_womens_college_basketball_player_season_stats with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:28:55 [INFO] wbb_data_build: player_season_stats 2027: done -- 459741 rows in 99.1s
+2026-12-31 15:28:55 [INFO] wbb_data_build: player_season_stats 2027: season complete -- 459741 rows
+2026-12-31 15:28:55 [INFO] wbb_data_build: espn_womens_college_basketball_player_season_stats: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build team_season_stats 2027
-2026-12-31 14:34:27 [INFO] wbb_data_build: team_season_stats 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
-2026-12-31 14:34:33 [INFO] wbb_data_build: wrote wbb/team_season_stats/parquet/team_season_stats_2027.parquet (220.1KB) + team_season_stats_2027.rds (320.4KB) + team_season_stats_2027.csv (10.3MB), 51513 rows x 16 cols; manifest wbb_team_season_stats_in_data_repo.csv upserted
-2026-12-31 14:34:34 [INFO] wbb_data_build: team_season_stats 2027: publish guard ok
-2026-12-31 14:34:34 [INFO] wbb_data_build: uploading team_season_stats_2027.rds (320.4KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_team_season_stats
-2026-12-31 14:34:35 [INFO] wbb_data_build: uploaded team_season_stats_2027.rds -> espn_womens_college_basketball_team_season_stats (asset 1/3)
-2026-12-31 14:34:35 [INFO] wbb_data_build: uploading team_season_stats_2027.csv (10.3MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_team_season_stats
-2026-12-31 14:34:38 [INFO] wbb_data_build: uploaded team_season_stats_2027.csv -> espn_womens_college_basketball_team_season_stats (asset 2/3)
-2026-12-31 14:34:38 [INFO] wbb_data_build: uploading team_season_stats_2027.parquet (220.1KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_team_season_stats
-2026-12-31 14:34:39 [INFO] wbb_data_build: uploaded team_season_stats_2027.parquet -> espn_womens_college_basketball_team_season_stats (asset 3/3)
-2026-12-31 14:34:46 [INFO] wbb_data_build: stamped espn_womens_college_basketball_team_season_stats with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:34:46 [INFO] wbb_data_build: team_season_stats 2027: done -- 51513 rows in 18.5s
-2026-12-31 14:34:46 [INFO] wbb_data_build: team_season_stats 2027: season complete -- 51513 rows
-2026-12-31 14:34:46 [INFO] wbb_data_build: espn_womens_college_basketball_team_season_stats: release seasons are contiguous
+2026-12-31 15:28:58 [INFO] wbb_data_build: team_season_stats 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
+2026-12-31 15:29:05 [INFO] wbb_data_build: wrote wbb/team_season_stats/parquet/team_season_stats_2027.parquet (220.1KB) + team_season_stats_2027.rds (320.4KB) + team_season_stats_2027.csv (10.3MB), 51513 rows x 16 cols; manifest wbb_team_season_stats_in_data_repo.csv upserted
+2026-12-31 15:29:06 [INFO] wbb_data_build: team_season_stats 2027: publish guard ok
+2026-12-31 15:29:06 [INFO] wbb_data_build: uploading team_season_stats_2027.rds (320.4KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_team_season_stats
+2026-12-31 15:29:08 [INFO] wbb_data_build: uploaded team_season_stats_2027.rds -> espn_womens_college_basketball_team_season_stats (asset 1/3)
+2026-12-31 15:29:08 [INFO] wbb_data_build: uploading team_season_stats_2027.csv (10.3MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_team_season_stats
+2026-12-31 15:29:31 [INFO] wbb_data_build: uploaded team_season_stats_2027.csv -> espn_womens_college_basketball_team_season_stats (asset 2/3)
+2026-12-31 15:29:31 [INFO] wbb_data_build: uploading team_season_stats_2027.parquet (220.1KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_team_season_stats
+2026-12-31 15:29:33 [INFO] wbb_data_build: uploaded team_season_stats_2027.parquet -> espn_womens_college_basketball_team_season_stats (asset 3/3)
+2026-12-31 15:29:40 [INFO] wbb_data_build: stamped espn_womens_college_basketball_team_season_stats with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:29:40 [INFO] wbb_data_build: team_season_stats 2027: done -- 51513 rows in 42.0s
+2026-12-31 15:29:40 [INFO] wbb_data_build: team_season_stats 2027: season complete -- 51513 rows
+2026-12-31 15:29:40 [INFO] wbb_data_build: espn_womens_college_basketball_team_season_stats: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build standings 2027
-2026-12-31 14:34:48 [INFO] wbb_data_build: standings 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
-2026-12-31 14:34:49 [INFO] wbb_data_build: wrote wbb/standings/parquet/standings_2027.parquet (82.0KB) + standings_2027.rds (137.0KB) + standings_2027.csv (7.2MB), 30492 rows x 24 cols; manifest wbb_standings_in_data_repo.csv upserted
-2026-12-31 14:34:50 [INFO] wbb_data_build: standings 2027: publish guard ok
-2026-12-31 14:34:50 [INFO] wbb_data_build: uploading standings_2027.rds (137.0KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_standings
-2026-12-31 14:34:52 [INFO] wbb_data_build: uploaded standings_2027.rds -> espn_womens_college_basketball_standings (asset 1/3)
-2026-12-31 14:34:52 [INFO] wbb_data_build: uploading standings_2027.csv (7.2MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_standings
-2026-12-31 14:34:54 [INFO] wbb_data_build: uploaded standings_2027.csv -> espn_womens_college_basketball_standings (asset 2/3)
-2026-12-31 14:34:54 [INFO] wbb_data_build: uploading standings_2027.parquet (82.0KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_standings
-2026-12-31 14:34:55 [INFO] wbb_data_build: uploaded standings_2027.parquet -> espn_womens_college_basketball_standings (asset 3/3)
-2026-12-31 14:35:02 [INFO] wbb_data_build: stamped espn_womens_college_basketball_standings with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:35:02 [INFO] wbb_data_build: standings 2027: done -- 30492 rows in 13.7s
-2026-12-31 14:35:02 [INFO] wbb_data_build: standings 2027: season complete -- 30492 rows
-2026-12-31 14:35:02 [INFO] wbb_data_build: espn_womens_college_basketball_standings: release seasons are contiguous
+2026-12-31 15:29:42 [INFO] wbb_data_build: standings 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
+2026-12-31 15:29:44 [INFO] wbb_data_build: wrote wbb/standings/parquet/standings_2027.parquet (82.0KB) + standings_2027.rds (137.0KB) + standings_2027.csv (7.2MB), 30492 rows x 24 cols; manifest wbb_standings_in_data_repo.csv upserted
+2026-12-31 15:29:44 [INFO] wbb_data_build: standings 2027: publish guard ok
+2026-12-31 15:29:44 [INFO] wbb_data_build: uploading standings_2027.rds (137.0KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_standings
+2026-12-31 15:29:46 [INFO] wbb_data_build: uploaded standings_2027.rds -> espn_womens_college_basketball_standings (asset 1/3)
+2026-12-31 15:29:46 [INFO] wbb_data_build: uploading standings_2027.csv (7.2MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_standings
+2026-12-31 15:29:48 [INFO] wbb_data_build: uploaded standings_2027.csv -> espn_womens_college_basketball_standings (asset 2/3)
+2026-12-31 15:29:48 [INFO] wbb_data_build: uploading standings_2027.parquet (82.0KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_standings
+2026-12-31 15:29:50 [INFO] wbb_data_build: uploaded standings_2027.parquet -> espn_womens_college_basketball_standings (asset 3/3)
+2026-12-31 15:29:56 [INFO] wbb_data_build: stamped espn_womens_college_basketball_standings with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:29:56 [INFO] wbb_data_build: standings 2027: done -- 30492 rows in 14.0s
+2026-12-31 15:29:56 [INFO] wbb_data_build: standings 2027: season complete -- 30492 rows
+2026-12-31 15:29:57 [INFO] wbb_data_build: espn_womens_college_basketball_standings: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build game_rosters 2027
-2026-12-31 14:35:04 [INFO] wbb_data_build: game_rosters 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
-2026-12-31 14:35:37 [INFO] wbb_data_build: wrote wbb/game_rosters/parquet/game_rosters_2027.parquet (1.0MB) + game_rosters_2027.rds (3.5MB) + game_rosters_2027.csv (19.1MB), 76906 rows x 22 cols; manifest wbb_game_rosters_in_data_repo.csv upserted
-2026-12-31 14:35:38 [INFO] wbb_data_build: game_rosters 2027: publish guard ok
-2026-12-31 14:35:38 [INFO] wbb_data_build: uploading game_rosters_2027.rds (3.5MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_game_rosters
-2026-12-31 14:35:40 [INFO] wbb_data_build: uploaded game_rosters_2027.rds -> espn_womens_college_basketball_game_rosters (asset 1/3)
-2026-12-31 14:35:40 [INFO] wbb_data_build: uploading game_rosters_2027.csv (19.1MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_game_rosters
-2026-12-31 14:35:42 [INFO] wbb_data_build: uploaded game_rosters_2027.csv -> espn_womens_college_basketball_game_rosters (asset 2/3)
-2026-12-31 14:35:42 [INFO] wbb_data_build: uploading game_rosters_2027.parquet (1.0MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_game_rosters
-2026-12-31 14:35:44 [INFO] wbb_data_build: uploaded game_rosters_2027.parquet -> espn_womens_college_basketball_game_rosters (asset 3/3)
-2026-12-31 14:35:50 [INFO] wbb_data_build: stamped espn_womens_college_basketball_game_rosters with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:35:50 [INFO] wbb_data_build: game_rosters 2027: done -- 76906 rows in 46.0s
-2026-12-31 14:35:50 [INFO] wbb_data_build: game_rosters 2027: season complete -- 76906 rows
-2026-12-31 14:35:51 [INFO] wbb_data_build: espn_womens_college_basketball_game_rosters: release seasons are contiguous
+2026-12-31 15:29:59 [INFO] wbb_data_build: game_rosters 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
+2026-12-31 15:30:41 [INFO] wbb_data_build: wrote wbb/game_rosters/parquet/game_rosters_2027.parquet (1.0MB) + game_rosters_2027.rds (3.5MB) + game_rosters_2027.csv (19.1MB), 76906 rows x 22 cols; manifest wbb_game_rosters_in_data_repo.csv upserted
+2026-12-31 15:30:42 [INFO] wbb_data_build: game_rosters 2027: publish guard ok
+2026-12-31 15:30:42 [INFO] wbb_data_build: uploading game_rosters_2027.rds (3.5MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_game_rosters
+2026-12-31 15:30:44 [INFO] wbb_data_build: uploaded game_rosters_2027.rds -> espn_womens_college_basketball_game_rosters (asset 1/3)
+2026-12-31 15:30:44 [INFO] wbb_data_build: uploading game_rosters_2027.csv (19.1MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_game_rosters
+2026-12-31 15:30:49 [INFO] wbb_data_build: uploaded game_rosters_2027.csv -> espn_womens_college_basketball_game_rosters (asset 2/3)
+2026-12-31 15:30:49 [INFO] wbb_data_build: uploading game_rosters_2027.parquet (1.0MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_game_rosters
+2026-12-31 15:30:52 [INFO] wbb_data_build: uploaded game_rosters_2027.parquet -> espn_womens_college_basketball_game_rosters (asset 3/3)
+2026-12-31 15:30:59 [INFO] wbb_data_build: stamped espn_womens_college_basketball_game_rosters with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:30:59 [INFO] wbb_data_build: game_rosters 2027: done -- 76906 rows in 60.2s
+2026-12-31 15:30:59 [INFO] wbb_data_build: game_rosters 2027: season complete -- 76906 rows
+2026-12-31 15:31:00 [INFO] wbb_data_build: espn_womens_college_basketball_game_rosters: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build officials 2027
-2026-12-31 14:35:53 [INFO] wbb_data_build: officials 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
-2026-12-31 14:36:17 [INFO] wbb_data_build: wrote wbb/officials/parquet/officials_2027.parquet (84.5KB) + officials_2027.rds (115.2KB) + officials_2027.csv (650.6KB), 7926 rows x 11 cols; manifest wbb_officials_in_data_repo.csv upserted
-2026-12-31 14:36:18 [INFO] wbb_data_build: officials 2027: publish guard ok
-2026-12-31 14:36:18 [INFO] wbb_data_build: uploading officials_2027.rds (115.2KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_officials
-2026-12-31 14:36:19 [INFO] wbb_data_build: uploaded officials_2027.rds -> espn_womens_college_basketball_officials (asset 1/3)
-2026-12-31 14:36:19 [INFO] wbb_data_build: uploading officials_2027.csv (650.6KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_officials
-2026-12-31 14:36:21 [INFO] wbb_data_build: uploaded officials_2027.csv -> espn_womens_college_basketball_officials (asset 2/3)
-2026-12-31 14:36:21 [INFO] wbb_data_build: uploading officials_2027.parquet (84.5KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_officials
-2026-12-31 14:36:23 [INFO] wbb_data_build: uploaded officials_2027.parquet -> espn_womens_college_basketball_officials (asset 3/3)
-2026-12-31 14:36:29 [INFO] wbb_data_build: stamped espn_womens_college_basketball_officials with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:36:29 [INFO] wbb_data_build: officials 2027: done -- 7926 rows in 36.3s
-2026-12-31 14:36:29 [INFO] wbb_data_build: officials 2027: season complete -- 7926 rows
-2026-12-31 14:36:30 [INFO] wbb_data_build: espn_womens_college_basketball_officials: release seasons are contiguous
+2026-12-31 15:31:02 [INFO] wbb_data_build: officials 2027: season-level build starting (raw=https://raw.githubusercontent.com/sportsdataverse/wehoop-wbb-raw/main via http)
+2026-12-31 15:31:25 [INFO] wbb_data_build: wrote wbb/officials/parquet/officials_2027.parquet (84.5KB) + officials_2027.rds (115.2KB) + officials_2027.csv (650.6KB), 7926 rows x 11 cols; manifest wbb_officials_in_data_repo.csv upserted
+2026-12-31 15:31:26 [INFO] wbb_data_build: officials 2027: publish guard ok
+2026-12-31 15:31:26 [INFO] wbb_data_build: uploading officials_2027.rds (115.2KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_officials
+2026-12-31 15:31:28 [INFO] wbb_data_build: uploaded officials_2027.rds -> espn_womens_college_basketball_officials (asset 1/3)
+2026-12-31 15:31:28 [INFO] wbb_data_build: uploading officials_2027.csv (650.6KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_officials
+2026-12-31 15:31:30 [INFO] wbb_data_build: uploaded officials_2027.csv -> espn_womens_college_basketball_officials (asset 2/3)
+2026-12-31 15:31:30 [INFO] wbb_data_build: uploading officials_2027.parquet (84.5KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_officials
+2026-12-31 15:31:32 [INFO] wbb_data_build: uploaded officials_2027.parquet -> espn_womens_college_basketball_officials (asset 3/3)
+2026-12-31 15:31:39 [INFO] wbb_data_build: stamped espn_womens_college_basketball_officials with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:31:39 [INFO] wbb_data_build: officials 2027: done -- 7926 rows in 36.4s
+2026-12-31 15:31:39 [INFO] wbb_data_build: officials 2027: season complete -- 7926 rows
+2026-12-31 15:31:39 [INFO] wbb_data_build: espn_womens_college_basketball_officials: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build team_crosswalk 2027
-2026-12-31 14:36:32 [INFO] wbb_data_build: team_crosswalk 2027: season-level build starting (raw=None via disk)
-2026-12-31 14:36:41 [INFO] wbb_data_build: wrote wbb/crosswalk/parquet/wbb_team_crosswalk_2027.parquet (31.7KB) + wbb_team_crosswalk_2027.rds (21.6KB), 363 rows x 18 cols; manifest wbb_team_crosswalk_in_data_repo.csv upserted
-2026-12-31 14:36:42 [INFO] wbb_data_build: team_crosswalk 2027: done -- 363 rows in 9.8s
-2026-12-31 14:36:42 [INFO] wbb_data_build: team_crosswalk 2027: season complete -- 363 rows
-2026-12-31 14:36:42 [INFO] wbb_data_build: wbb_crosswalk: release seasons are contiguous
+2026-12-31 15:31:42 [INFO] wbb_data_build: team_crosswalk 2027: season-level build starting (raw=None via disk)
+2026-12-31 15:31:54 [INFO] wbb_data_build: wrote wbb/crosswalk/parquet/wbb_team_crosswalk_2027.parquet (31.7KB) + wbb_team_crosswalk_2027.rds (21.6KB), 363 rows x 18 cols; manifest wbb_team_crosswalk_in_data_repo.csv upserted
+2026-12-31 15:31:55 [INFO] wbb_data_build: team_crosswalk 2027: done -- 363 rows in 13.1s
+2026-12-31 15:31:55 [INFO] wbb_data_build: team_crosswalk 2027: season complete -- 363 rows
+2026-12-31 15:31:55 [INFO] wbb_data_build: wbb_crosswalk: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build schedule_crosswalk 2027
-2026-12-31 14:36:44 [INFO] wbb_data_build: schedule_crosswalk 2027: season-level build starting (raw=None via disk)
-2026-12-31 14:37:44 [INFO] wbb_data_build: schedule_crosswalk 2027: bart_winner filled from ESPN on 1613 rows
-2026-12-31 14:37:44 [INFO] wbb_data_build: schedule_crosswalk 2027: yahoo_game_id carried forward 8
-2026-12-31 14:37:44 [INFO] wbb_data_build: schedule_crosswalk 2027: fox_game_id carried forward 2
-2026-12-31 14:37:44 [INFO] wbb_data_build: schedule_crosswalk 2027: ncaa_contest_id 2698/6351 (pair 2273, single-team 425; NCAA contests 2698)
-2026-12-31 14:37:45 [INFO] wbb_data_build: wrote wbb/crosswalk/parquet/wbb_schedule_crosswalk_2027.parquet (130.0KB) + wbb_schedule_crosswalk_2027.rds (163.7KB), 6351 rows x 14 cols; manifest wbb_schedule_crosswalk_in_data_repo.csv upserted
-2026-12-31 14:37:45 [INFO] wbb_data_build: schedule_crosswalk 2027: done -- 6351 rows in 61.0s
-2026-12-31 14:37:45 [INFO] wbb_data_build: schedule_crosswalk 2027: season complete -- 6351 rows
-2026-12-31 14:37:45 [INFO] wbb_data_build: wbb_crosswalk: release seasons are contiguous
+2026-12-31 15:31:58 [INFO] wbb_data_build: schedule_crosswalk 2027: season-level build starting (raw=None via disk)
+2026-12-31 15:32:33 [INFO] wbb_data_build: schedule_crosswalk 2027: bart_winner filled from ESPN on 1613 rows
+2026-12-31 15:32:33 [INFO] wbb_data_build: schedule_crosswalk 2027: yahoo_game_id carried forward 8
+2026-12-31 15:32:33 [INFO] wbb_data_build: schedule_crosswalk 2027: fox_game_id carried forward 2
+2026-12-31 15:32:33 [INFO] wbb_data_build: schedule_crosswalk 2027: ncaa_contest_id 2698/6351 (pair 2273, single-team 425; NCAA contests 2698)
+2026-12-31 15:32:34 [INFO] wbb_data_build: wrote wbb/crosswalk/parquet/wbb_schedule_crosswalk_2027.parquet (130.0KB) + wbb_schedule_crosswalk_2027.rds (163.7KB), 6351 rows x 14 cols; manifest wbb_schedule_crosswalk_in_data_repo.csv upserted
+2026-12-31 15:32:34 [INFO] wbb_data_build: schedule_crosswalk 2027: done -- 6351 rows in 36.2s
+2026-12-31 15:32:34 [INFO] wbb_data_build: schedule_crosswalk 2027: season complete -- 6351 rows
+2026-12-31 15:32:34 [INFO] wbb_data_build: wbb_crosswalk: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build player_crosswalk 2027
-2026-12-31 14:37:47 [INFO] wbb_data_build: player_crosswalk 2027: season-level build starting (raw=None via disk)
-2026-12-31 14:39:35 [INFO] wbb_data_build: player_crosswalk 2027: yahoo_player_id carried forward 4996
-2026-12-31 14:39:35 [INFO] wbb_data_build: player_crosswalk 2027: fox_athlete_id carried forward 29
-2026-12-31 14:39:36 [INFO] wbb_data_build: player_crosswalk 2027: ncaa_player_id 4972/5017 (NCAA aliases for the season 4987)
-2026-12-31 14:39:36 [INFO] wbb_data_build: wrote wbb/crosswalk/parquet/wbb_player_crosswalk_2027.parquet (203.4KB) + wbb_player_crosswalk_2027.rds (236.1KB), 5017 rows x 18 cols; manifest wbb_player_crosswalk_in_data_repo.csv upserted
-2026-12-31 14:39:36 [INFO] wbb_data_build: player_crosswalk 2027: done -- 5017 rows in 108.7s
-2026-12-31 14:39:36 [INFO] wbb_data_build: player_crosswalk 2027: season complete -- 5017 rows
-2026-12-31 14:39:36 [INFO] wbb_data_build: wbb_crosswalk: release seasons are contiguous
+2026-12-31 15:32:37 [INFO] wbb_data_build: player_crosswalk 2027: season-level build starting (raw=None via disk)
+2026-12-31 15:33:43 [INFO] wbb_data_build: player_crosswalk 2027: yahoo_player_id carried forward 4996
+2026-12-31 15:33:43 [INFO] wbb_data_build: player_crosswalk 2027: fox_athlete_id carried forward 29
+2026-12-31 15:33:44 [INFO] wbb_data_build: player_crosswalk 2027: ncaa_player_id 4972/5017 (NCAA aliases for the season 4987)
+2026-12-31 15:33:44 [INFO] wbb_data_build: wrote wbb/crosswalk/parquet/wbb_player_crosswalk_2027.parquet (203.4KB) + wbb_player_crosswalk_2027.rds (236.1KB), 5017 rows x 18 cols; manifest wbb_player_crosswalk_in_data_repo.csv upserted
+2026-12-31 15:33:44 [INFO] wbb_data_build: player_crosswalk 2027: done -- 5017 rows in 67.5s
+2026-12-31 15:33:44 [INFO] wbb_data_build: player_crosswalk 2027: season complete -- 5017 rows
+2026-12-31 15:33:45 [INFO] wbb_data_build: wbb_crosswalk: release seasons are contiguous
 ::endgroup::
 ::group::schedule master 2027
 master:   144752 games across 27 seasons
@@ -286,62 +286,90 @@ coverage: 53 rows
   core = iterative_opponent_adjust(
 /home/runner/work/wehoop-wbb-data/wehoop-wbb-data/.venv/lib/python3.12/site-packages/sportsdataverse/mbb/mbb_team_ratings.py:374: RatingsConvergenceWarning: iterative_opponent_adjust: adj_net still moving after 100 iterations for 2 of 2 teams (largest last change 32.5, tol 0.0001); returning the last iterate (season 2027)
   core = iterative_opponent_adjust(
-2026-12-31 14:42:20 [INFO] wbb_data_build: wrote wbb/pbp/parquet/play_by_play_2027.parquet (44.3MB) + play_by_play_2027.rds (58.5MB), 1319224 rows x 173 cols; manifest wbb_pbp_in_data_repo.csv upserted
-2026-12-31 14:42:20 [INFO] wbb_data_build: pbp 2027: WP contract ok -- finite rates {'pregame_home_prob': 1.0, 'home_win_prob': 1.0}
-2026-12-31 14:42:29 [INFO] wbb_data_build: pbp 2027: publish guard ok
-2026-12-31 14:42:29 [INFO] wbb_data_build: uploading play_by_play_2027.rds (58.5MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_pbp
-2026-12-31 14:42:35 [INFO] wbb_data_build: uploaded play_by_play_2027.rds -> espn_womens_college_basketball_pbp (asset 1/3)
-2026-12-31 14:42:35 [INFO] wbb_data_build: uploading play_by_play_2027.csv (1.1GB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_pbp
-2026-12-31 14:43:57 [INFO] wbb_data_build: uploaded play_by_play_2027.csv -> espn_womens_college_basketball_pbp (asset 2/3)
-2026-12-31 14:43:57 [INFO] wbb_data_build: uploading play_by_play_2027.parquet (44.3MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_pbp
-2026-12-31 14:44:12 [INFO] wbb_data_build: uploaded play_by_play_2027.parquet -> espn_womens_college_basketball_pbp (asset 3/3)
-2026-12-31 14:44:19 [INFO] wbb_data_build: stamped espn_womens_college_basketball_pbp with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:44:19 [INFO] wbb_data_build: wp 2027: published parquet+csv+rds with ['pregame_home_prob', 'home_win_prob'] (1319224 rows)
+2026-12-31 15:37:07 [INFO] wbb_data_build: wrote wbb/pbp/parquet/play_by_play_2027.parquet (44.3MB) + play_by_play_2027.rds (58.5MB), 1319224 rows x 173 cols; manifest wbb_pbp_in_data_repo.csv upserted
+2026-12-31 15:37:07 [INFO] wbb_data_build: pbp 2027: WP contract ok -- finite rates {'pregame_home_prob': 1.0, 'home_win_prob': 1.0}
+2026-12-31 15:37:16 [INFO] wbb_data_build: pbp 2027: publish guard ok
+2026-12-31 15:37:16 [INFO] wbb_data_build: uploading play_by_play_2027.rds (58.5MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_pbp
+2026-12-31 15:37:20 [INFO] wbb_data_build: uploaded play_by_play_2027.rds -> espn_womens_college_basketball_pbp (asset 1/3)
+2026-12-31 15:37:20 [INFO] wbb_data_build: uploading play_by_play_2027.csv (1.1GB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_pbp
+2026-12-31 15:37:57 [INFO] wbb_data_build: uploaded play_by_play_2027.csv -> espn_womens_college_basketball_pbp (asset 2/3)
+2026-12-31 15:37:57 [INFO] wbb_data_build: uploading play_by_play_2027.parquet (44.3MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_pbp
+2026-12-31 15:38:13 [INFO] wbb_data_build: uploaded play_by_play_2027.parquet -> espn_womens_college_basketball_pbp (asset 3/3)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/wehoop-wbb-data/wehoop-wbb-data/python/wbb_model_03_wp_enrich.py", line 24, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/wehoop-wbb-data/wehoop-wbb-data/python/wbb_model_03_wp_enrich.py", line 20, in main
+    return _main(argv)
+           ^^^^^^^^^^^
+  File "/home/runner/work/wehoop-wbb-data/wehoop-wbb-data/python/wbb_data_build/wp_enrich.py", line 256, in main
+    done = enrich_and_publish(
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/wehoop-wbb-data/wehoop-wbb-data/python/wbb_data_build/wp_enrich.py", line 230, in enrich_and_publish
+    publish.publish_dataset(spec, season, base=base, dry_run=False)
+  File "/home/runner/work/wehoop-wbb-data/wehoop-wbb-data/python/wbb_data_build/publish.py", line 355, in publish_dataset
+    return _publish(
+           ^^^^^^^^^
+  File "/home/runner/work/wehoop-wbb-data/wehoop-wbb-data/python/wbb_data_build/publish.py", line 445, in _publish
+    _stamp(spec.tag, run, repo)
+  File "/home/runner/work/wehoop-wbb-data/wehoop-wbb-data/python/wbb_data_build/publish.py", line 298, in _stamp
+    uploaded = upload_release_sidecars(
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/wehoop-wbb-data/wehoop-wbb-data/.venv/lib/python3.12/site-packages/sportsdataverse/release.py", line 523, in upload_release_sidecars
+    runner(["release", "upload", tag, str(sidecar), "--repo", repo, "--clobber"])
+  File "/home/runner/work/wehoop-wbb-data/wehoop-wbb-data/python/wbb_data_build/publish.py", line 164, in _gh
+    subprocess.run(["gh", *args], check=True, stderr=subprocess.PIPE, text=True)
+  File "/home/runner/work/_temp/uv-python-dir/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['gh', 'release', 'upload', 'espn_womens_college_basketball_pbp', '/tmp/sdv_sidecars_u6l5sjsd/timestamp.txt', '--repo', 'sportsdataverse/sportsdataverse-data', '--clobber']' returned non-zero exit status 1.
+::error ::wp_enrich for season 2027 exited with code 1 -- pbp NOT published this run
 ::endgroup::
 ::group::wbb_data_build rolling_windows 2027
-2026-12-31 14:44:22 [INFO] wbb_data_build: rolling_windows 2027: season-level build starting (raw=None via disk)
-2026-12-31 14:44:28 [INFO] wbb_data_build: wrote wbb/rolling_windows/parquet/rolling_windows_2027.parquet (257.1KB) + rolling_windows_2027.rds (387.4KB), 17322 rows x 21 cols; manifest wbb_rolling_windows_in_data_repo.csv upserted
-2026-12-31 14:44:29 [INFO] wbb_data_build: rolling_windows 2027: publish guard ok
-2026-12-31 14:44:29 [INFO] wbb_data_build: uploading rolling_windows_2027.rds (387.4KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
-2026-12-31 14:44:31 [INFO] wbb_data_build: uploaded rolling_windows_2027.rds -> espn_womens_college_basketball_rolling_windows (asset 1/3)
-2026-12-31 14:44:31 [INFO] wbb_data_build: uploading rolling_windows_2027.csv (2.0MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
-2026-12-31 14:44:36 [INFO] wbb_data_build: uploaded rolling_windows_2027.csv -> espn_womens_college_basketball_rolling_windows (asset 2/3)
-2026-12-31 14:44:36 [INFO] wbb_data_build: uploading rolling_windows_2027.parquet (257.1KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
-2026-12-31 14:44:38 [INFO] wbb_data_build: uploaded rolling_windows_2027.parquet -> espn_womens_college_basketball_rolling_windows (asset 3/3)
-2026-12-31 14:44:45 [INFO] wbb_data_build: stamped espn_womens_college_basketball_rolling_windows with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:44:45 [INFO] wbb_data_build: rolling_windows 2027: done -- 17322 rows in 23.2s
-2026-12-31 14:44:45 [INFO] wbb_data_build: rolling_windows 2027: season complete -- 17322 rows
-2026-12-31 14:44:45 [INFO] wbb_data_build: espn_womens_college_basketball_rolling_windows: release seasons are contiguous
+2026-12-31 15:38:16 [INFO] wbb_data_build: rolling_windows 2027: season-level build starting (raw=None via disk)
+2026-12-31 15:38:24 [INFO] wbb_data_build: wrote wbb/rolling_windows/parquet/rolling_windows_2027.parquet (257.1KB) + rolling_windows_2027.rds (387.4KB), 17322 rows x 21 cols; manifest wbb_rolling_windows_in_data_repo.csv upserted
+2026-12-31 15:38:25 [INFO] wbb_data_build: rolling_windows 2027: publish guard ok
+2026-12-31 15:38:25 [INFO] wbb_data_build: uploading rolling_windows_2027.rds (387.4KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
+2026-12-31 15:38:27 [INFO] wbb_data_build: uploaded rolling_windows_2027.rds -> espn_womens_college_basketball_rolling_windows (asset 1/3)
+2026-12-31 15:38:27 [INFO] wbb_data_build: uploading rolling_windows_2027.csv (2.0MB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
+2026-12-31 15:38:28 [INFO] wbb_data_build: uploaded rolling_windows_2027.csv -> espn_womens_college_basketball_rolling_windows (asset 2/3)
+2026-12-31 15:38:28 [INFO] wbb_data_build: uploading rolling_windows_2027.parquet (257.1KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_rolling_windows
+2026-12-31 15:38:30 [INFO] wbb_data_build: uploaded rolling_windows_2027.parquet -> espn_womens_college_basketball_rolling_windows (asset 3/3)
+2026-12-31 15:38:36 [INFO] wbb_data_build: stamped espn_womens_college_basketball_rolling_windows with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:38:36 [INFO] wbb_data_build: rolling_windows 2027: done -- 17322 rows in 20.3s
+2026-12-31 15:38:36 [INFO] wbb_data_build: rolling_windows 2027: season complete -- 17322 rows
+2026-12-31 15:38:37 [INFO] wbb_data_build: espn_womens_college_basketball_rolling_windows: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build metric_curves 2027
-2026-12-31 14:44:47 [INFO] wbb_data_build: metric_curves 2027: season-level build starting (raw=None via disk)
-2026-12-31 14:44:50 [INFO] wbb_data_build: wrote wbb/metric_curves/parquet/metric_curves_2027.parquet (282.8KB) + metric_curves_2027.rds (351.8KB), 84704 rows x 14 cols; manifest wbb_metric_curves_in_data_repo.csv upserted
-2026-12-31 14:44:50 [INFO] wbb_data_build: metric_curves 2027: publish guard ok
-2026-12-31 14:44:50 [INFO] wbb_data_build: uploading metric_curves_2027.rds (351.8KB) -> sportsdataverse/sportsdataverse-data:ncaa_wbb_metric_curves
-2026-12-31 14:44:53 [INFO] wbb_data_build: uploaded metric_curves_2027.rds -> ncaa_wbb_metric_curves (asset 1/3)
-2026-12-31 14:44:53 [INFO] wbb_data_build: uploading metric_curves_2027.csv (7.3MB) -> sportsdataverse/sportsdataverse-data:ncaa_wbb_metric_curves
-2026-12-31 14:44:55 [INFO] wbb_data_build: uploaded metric_curves_2027.csv -> ncaa_wbb_metric_curves (asset 2/3)
-2026-12-31 14:44:55 [INFO] wbb_data_build: uploading metric_curves_2027.parquet (282.8KB) -> sportsdataverse/sportsdataverse-data:ncaa_wbb_metric_curves
-2026-12-31 14:44:57 [INFO] wbb_data_build: uploaded metric_curves_2027.parquet -> ncaa_wbb_metric_curves (asset 3/3)
-2026-12-31 14:45:03 [INFO] wbb_data_build: stamped ncaa_wbb_metric_curves with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:45:03 [INFO] wbb_data_build: metric_curves 2027: done -- 84704 rows in 16.0s
-2026-12-31 14:45:03 [INFO] wbb_data_build: metric_curves 2027: season complete -- 84704 rows
-2026-12-31 14:45:03 [INFO] wbb_data_build: ncaa_wbb_metric_curves: release seasons are contiguous
+2026-12-31 15:38:39 [INFO] wbb_data_build: metric_curves 2027: season-level build starting (raw=None via disk)
+2026-12-31 15:38:42 [INFO] wbb_data_build: wrote wbb/metric_curves/parquet/metric_curves_2027.parquet (282.8KB) + metric_curves_2027.rds (351.8KB), 84704 rows x 14 cols; manifest wbb_metric_curves_in_data_repo.csv upserted
+2026-12-31 15:38:43 [INFO] wbb_data_build: metric_curves 2027: publish guard ok
+2026-12-31 15:38:43 [INFO] wbb_data_build: uploading metric_curves_2027.rds (351.8KB) -> sportsdataverse/sportsdataverse-data:ncaa_wbb_metric_curves
+2026-12-31 15:38:45 [INFO] wbb_data_build: uploaded metric_curves_2027.rds -> ncaa_wbb_metric_curves (asset 1/3)
+2026-12-31 15:38:45 [INFO] wbb_data_build: uploading metric_curves_2027.csv (7.3MB) -> sportsdataverse/sportsdataverse-data:ncaa_wbb_metric_curves
+2026-12-31 15:38:53 [INFO] wbb_data_build: uploaded metric_curves_2027.csv -> ncaa_wbb_metric_curves (asset 2/3)
+2026-12-31 15:38:53 [INFO] wbb_data_build: uploading metric_curves_2027.parquet (282.8KB) -> sportsdataverse/sportsdataverse-data:ncaa_wbb_metric_curves
+2026-12-31 15:38:55 [INFO] wbb_data_build: uploaded metric_curves_2027.parquet -> ncaa_wbb_metric_curves (asset 3/3)
+2026-12-31 15:39:01 [INFO] wbb_data_build: stamped ncaa_wbb_metric_curves with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:39:01 [INFO] wbb_data_build: metric_curves 2027: done -- 84704 rows in 22.1s
+2026-12-31 15:39:01 [INFO] wbb_data_build: metric_curves 2027: season complete -- 84704 rows
+2026-12-31 15:39:01 [INFO] wbb_data_build: ncaa_wbb_metric_curves: release seasons are contiguous
 ::endgroup::
 ::group::wbb_data_build percentiles 2027
-2026-12-31 14:45:06 [INFO] wbb_data_build: percentiles 2027: season-level build starting (raw=None via disk)
-2026-12-31 14:45:06 [INFO] wbb_data_build: wrote wbb/percentiles/parquet/percentiles_2027.parquet (20.0KB) + percentiles_2027.rds (9.7KB), 99 rows x 27 cols; manifest wbb_percentiles_in_data_repo.csv upserted
-2026-12-31 14:45:07 [INFO] wbb_data_build: percentiles 2027: publish guard ok
-2026-12-31 14:45:07 [INFO] wbb_data_build: uploading percentiles_2027.rds (9.7KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
-2026-12-31 14:45:08 [INFO] wbb_data_build: uploaded percentiles_2027.rds -> espn_womens_college_basketball_percentiles (asset 1/3)
-2026-12-31 14:45:08 [INFO] wbb_data_build: uploading percentiles_2027.csv (33.6KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
-2026-12-31 14:45:10 [INFO] wbb_data_build: uploaded percentiles_2027.csv -> espn_womens_college_basketball_percentiles (asset 2/3)
-2026-12-31 14:45:10 [INFO] wbb_data_build: uploading percentiles_2027.parquet (20.0KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
-2026-12-31 14:45:11 [INFO] wbb_data_build: uploaded percentiles_2027.parquet -> espn_womens_college_basketball_percentiles (asset 3/3)
-2026-12-31 14:45:18 [INFO] wbb_data_build: stamped espn_womens_college_basketball_percentiles with timestamp.txt, timestamp.json, package_function.txt, package_function.json
-2026-12-31 14:45:18 [INFO] wbb_data_build: percentiles 2027: done -- 99 rows in 12.3s
-2026-12-31 14:45:18 [INFO] wbb_data_build: percentiles 2027: season complete -- 99 rows
-2026-12-31 14:45:18 [INFO] wbb_data_build: espn_womens_college_basketball_percentiles: release seasons are contiguous
+2026-12-31 15:39:04 [INFO] wbb_data_build: percentiles 2027: season-level build starting (raw=None via disk)
+2026-12-31 15:39:04 [INFO] wbb_data_build: wrote wbb/percentiles/parquet/percentiles_2027.parquet (20.0KB) + percentiles_2027.rds (9.7KB), 99 rows x 27 cols; manifest wbb_percentiles_in_data_repo.csv upserted
+2026-12-31 15:39:05 [INFO] wbb_data_build: percentiles 2027: publish guard ok
+2026-12-31 15:39:05 [INFO] wbb_data_build: uploading percentiles_2027.rds (9.7KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
+2026-12-31 15:39:07 [INFO] wbb_data_build: uploaded percentiles_2027.rds -> espn_womens_college_basketball_percentiles (asset 1/3)
+2026-12-31 15:39:07 [INFO] wbb_data_build: uploading percentiles_2027.csv (33.6KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
+2026-12-31 15:39:08 [INFO] wbb_data_build: uploaded percentiles_2027.csv -> espn_womens_college_basketball_percentiles (asset 2/3)
+2026-12-31 15:39:08 [INFO] wbb_data_build: uploading percentiles_2027.parquet (20.0KB) -> sportsdataverse/sportsdataverse-data:espn_womens_college_basketball_percentiles
+2026-12-31 15:39:10 [INFO] wbb_data_build: uploaded percentiles_2027.parquet -> espn_womens_college_basketball_percentiles (asset 3/3)
+2026-12-31 15:39:16 [INFO] wbb_data_build: stamped espn_womens_college_basketball_percentiles with timestamp.txt, timestamp.json, package_function.txt, package_function.json
+2026-12-31 15:39:16 [INFO] wbb_data_build: percentiles 2027: done -- 99 rows in 12.1s
+2026-12-31 15:39:16 [INFO] wbb_data_build: percentiles 2027: season complete -- 99 rows
+2026-12-31 15:39:16 [INFO] wbb_data_build: espn_womens_college_basketball_percentiles: release seasons are contiguous
 ::endgroup::
-season 2027 EXIT=0
+season 2027 EXIT=1
 pushed: WBB Data update (Start: 2027 End: 2027) (attempt 1)
