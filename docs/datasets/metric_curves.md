@@ -8,7 +8,7 @@
 | **Release tag** | [`ncaa_wbb_metric_curves`](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_metric_curves) |
 | **File stem** | `metric_curves_{season}.{parquet,csv,rds}` |
 | **Seasons built** | 2019–2027 (9 seasons) |
-| **Last published** | 2027-01-01 (newest release asset) |
+| **Last published** | 2027-01-02 (newest release asset) |
 | **Tag created** | 2026-12-22 |
 | **Release assets** | 31 |
 
@@ -63,4 +63,4 @@ These loaders are in the GitHub versions of wehoop and sportsdataverse; they rea
 | 2024 | 103,896 | 2026-12-27 10:27:39 UTC |
 | 2025 | 104,327 | 2026-12-27 10:28:45 UTC |
 | 2026 | 103,695 | 2026-12-22 10:19:21 UTC |
-| 2027 | 85,847 | 2027-01-01 16:09:59 UTC |
+| 2027 | 85,847 | 2027-01-02 12:36:28 UTC |
