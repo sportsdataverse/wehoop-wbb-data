@@ -1,4 +1,10 @@
 season,row_count,generated_at_utc,source_endpoint
+2015,5603,2027-01-02 17:49:13 UTC,wehoop::wbb_schedule_crosswalk()
+2016,5619,2027-01-02 17:49:38 UTC,wehoop::wbb_schedule_crosswalk()
+2017,5622,2027-01-02 17:50:04 UTC,wehoop::wbb_schedule_crosswalk()
+2018,5630,2027-01-02 17:50:30 UTC,wehoop::wbb_schedule_crosswalk()
+2019,5658,2027-01-02 17:51:05 UTC,wehoop::wbb_schedule_crosswalk()
+2020,5434,2027-01-02 17:51:37 UTC,wehoop::wbb_schedule_crosswalk()
 2021,5028,2026-12-31 13:10:01 UTC,wehoop::wbb_schedule_crosswalk()
 2022,6420,2026-12-31 13:10:01 UTC,wehoop::wbb_schedule_crosswalk()
 2023,6299,2026-12-31 13:10:01 UTC,wehoop::wbb_schedule_crosswalk()
