@@ -513,6 +513,33 @@ def team_crosswalk_builder(season: int, *, raw_root: Path, base: Path) -> pl.Dat
     return wbb_team_crosswalk(season=season, bart=bart_teams(season), yahoo=True)
 
 
+def _espn_schedule_spine(season: int, base: Path) -> pl.DataFrame:
+    """The season's committed ESPN schedule as an all-``espn_only`` schedule crosswalk.
+
+    Torvik's women's data starts in 2021, so an earlier season has no Torvik game list to join
+    onto: every ESPN game becomes a row with null Torvik columns, and ``alt_fill`` adds the Fox /
+    Yahoo ids from the harvested history. Offline. A missing schedule raises.
+    """
+    from sportsdataverse.wbb.wbb_crosswalk import SCHEDULE_COLUMNS
+
+    games = _tree_season(base, "schedules", season)
+    out = games.select(
+        pl.lit(season, dtype=pl.Int32).alias("season"),
+        "game_date",
+        pl.col("home_id").cast(pl.Int32).alias("home_espn_team_id"),
+        pl.col("away_id").cast(pl.Int32).alias("away_espn_team_id"),
+        pl.col("game_id").cast(pl.Int64).cast(pl.Utf8).alias("espn_game_id"),
+        pl.lit("espn_only").alias("match_method"),
+        pl.lit(None, dtype=pl.Float64).alias("match_confidence"),
+    ).unique("espn_game_id", keep="first", maintain_order=True)
+    null = [c for c in SCHEDULE_COLUMNS if c not in out.columns]
+    return (
+        out.with_columns(pl.lit(None, dtype=pl.Utf8).alias(c) for c in null)
+        .select(SCHEDULE_COLUMNS)
+        .sort("game_date", "espn_game_id")
+    )
+
+
 def schedule_crosswalk_builder(season: int, *, raw_root: Path, base: Path) -> pl.DataFrame:
     """ESPN/Torvik schedule crosswalk -- ``sportsdataverse.wbb.wbb_schedule_crosswalk``.
 
@@ -528,16 +555,22 @@ def schedule_crosswalk_builder(season: int, *, raw_root: Path, base: Path) -> pl
 
     Like the team crosswalk, sdv-py raises ``CrosswalkSourceError`` when a
     source returns nothing, so a silently-empty crosswalk cannot reach the tree.
-    ``ncaa.add_ncaa_contest_id`` adds the stats.ncaa.org contest id last.
+    ``ncaa.add_ncaa_contest_id`` adds the stats.ncaa.org contest id last. A season before
+    Torvik's first (2021) is built offline from the committed ESPN schedule instead
+    (:func:`_espn_schedule_spine`).
     """
+    from sportsdataverse._crosswalk_basketball_sources import TORVIK_FIRST_SEASON
     from sportsdataverse.wbb import wbb_schedule_crosswalk
 
     from wbb_data_build.alt_fill import carry_forward
     from wbb_data_build.ncaa import add_ncaa_contest_id
     from wbb_data_build.torvik_snapshot import fill_bart_winner, schedule_inputs
 
-    df = wbb_schedule_crosswalk(season=season, fox=True, yahoo=True, **schedule_inputs(season))
-    df = fill_bart_winner(df, season, base)  # games finished since the Torvik snapshot
+    if season < TORVIK_FIRST_SEASON["wbb"]:
+        df = _espn_schedule_spine(season, Path(base))
+    else:
+        df = wbb_schedule_crosswalk(season=season, fox=True, yahoo=True, **schedule_inputs(season))
+        df = fill_bart_winner(df, season, base)  # games finished since the Torvik snapshot
     df = carry_forward(df, "schedule_crosswalk", season, base)  # alt_fill's Fox / Yahoo ids
     path = Path(base) / "schedules" / "parquet" / f"wbb_schedule_{season}.parquet"
     if not path.exists():
